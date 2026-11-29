@@ -1,0 +1,21 @@
+{
+  "run": 46243757978,
+  "prompt_sha256": "2252aafb177ab24149bb8d2208f01d44e98b4d328d6268d62491dc246c5ff5ac",
+  "response_sha256": "7616fba182aea4af620485abf128607354d826b0c28c56698c2a4efc6c38211f",
+  "model_calls": 0,
+  "network_requests": 0,
+  "required_item_ids": [],
+  "documents": 14,
+  "classification_error": null,
+  "events": 1,
+  "facts": 1,
+  "decision_hints": 1,
+  "status": "actual",
+  "predicate": "decision",
+  "exact_arg_offsets": true,
+  "status_citation_matches_body": true,
+  "completed_easing_display_rejected": true,
+  "canonical_fact_id": "5aeae03c632b43618939c414b1f40ac6cb2c7c88439d74691593ef72fdb4777c",
+  "baseline_failure": "context.status_unbound",
+  "baseline_application_sha": "46b943dbfe531808d50633cba3e8c61505e837a1"
+}

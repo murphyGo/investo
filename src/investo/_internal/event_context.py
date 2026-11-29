@@ -17,6 +17,7 @@ from investo._internal.event_text_proof import (
     SOURCE_SENTENCE_BREAK,
     SOURCE_STATEMENT_BREAK,
     TextFactFrame,
+    listing_decision_spans,
     prove_text_assertion,
 )
 from investo.models.event_context import (
@@ -208,6 +209,23 @@ def text_fact_frame(fact: ContextFactDraft, documents: ContextLookup) -> TextFac
     )
     if frame is None:
         raise ContextEvidenceError("context.status_unbound")
+    spans = listing_decision_spans(assertion)
+    if spans:
+        # A repeated actor, action or rule in another chunk is not the
+        # occurrence that proved this particular decision.
+        offset = chunk.text.index(assertion, start, end)
+        components = [
+            (fact.subject_refs, spans["subject"]),
+            (fact.predicate_refs, spans["action"]),
+            (fact.value_refs, spans["value"]),
+        ]
+        if fact.object_refs:
+            components.append((fact.object_refs, spans["value"]))
+        for refs, (begin, finish) in components:
+            if len(refs) != 1 or refs[0] != value_ref.model_copy(
+                update={"start": offset + begin, "end": offset + finish}
+            ):
+                raise ContextEvidenceError("context.status_unbound")
     return frame
 
 

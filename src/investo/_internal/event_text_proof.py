@@ -136,7 +136,9 @@ _BASE_ACTIONS = {
     "status_change": ("complete", "cancel", "terminate", "resume", "gain", "receive"),
     "result": ("report", "rise", "fall", "increase", "decrease"),
 }
+_EASING_DECISIONS = ("완화하기로 했다", "완화하기로 했습니다")
 _ACTION_EQUIVALENTS = (
+    _EASING_DECISIONS,
     ("launched", "launches", "출시했다", "출시했습니다"),
     ("introduced", "introduces", "선보였다", "선보였습니다"),
     ("unveiled", "unveils", "공개했다", "공개했습니다"),
@@ -196,6 +198,24 @@ _KOREAN_DATELINE = re.compile(
 _KOREAN_REPORT_DAY = r"(?:[1-9]|[12][0-9]|3[01])일"
 
 
+# A threshold attached to a listing rule describes that rule. A condition
+# on the decision itself cannot occupy this slot or disappear from its proof.
+_LISTING_DECISION = re.compile(
+    rf"(?:{_KOREAN_DATELINE.pattern})?(?P<body>"
+    r"(?P<subject>[가-힣]{0,24}(?:거래소|위원회|이사회))(?:이|가|은|는) "
+    r"(?P<value>(?:(?:시가총액(?:\(시총\))?|매출액) 미달 시 "
+    r"(?:증시|시장)에서 퇴출하는 )?상장(?:폐지|유지)? 요건)을 "
+    rf"(?P<action>{'|'.join(_EASING_DECISIONS)})[.。]?)"
+)
+
+
+def listing_decision_spans(assertion: str) -> dict[str, tuple[int, int]]:
+    match = _LISTING_DECISION.fullmatch(assertion)
+    if match is None:
+        return {}
+    return {field: match.span(field) for field in ("subject", "action", "value", "body")}
+
+
 def action_equivalents(action: str) -> tuple[str, ...]:
     return next((group for group in _ACTION_EQUIVALENTS if action.casefold() in group), (action,))
 
@@ -214,6 +234,7 @@ def performed_actions(text: str) -> tuple[str, ...]:
     actions = {
         action for group in (*_ACTIONS.values(), *_BASE_ACTIONS.values()) for action in group
     }
+    actions.update(_EASING_DECISIONS)
     found: list[str] = []
     for clause in SOURCE_STATEMENT_BREAK.split(text):
         for action in sorted(actions):
@@ -241,6 +262,20 @@ def assertion_span_hints(text: str) -> tuple[dict[str, object], ...]:
         start = end
         assertion = text[left:right]
         if not assertion or len(assertion) > 240 or assertion.endswith(("?", "\uff1f")):
+            continue
+        spans = listing_decision_spans(assertion)
+        if spans:
+            decision_hint: dict[str, object] = {
+                "predicate": "decision",
+                "status": "actual",
+                **{
+                    ("assertion" if field == "body" else field): [left + begin, left + finish]
+                    for field, (begin, finish) in spans.items()
+                },
+            }
+            hints.append(decision_hint)
+            if len(hints) == 6:
+                return tuple(hints)
             continue
         for action in sorted(set(performed_actions(assertion))):
             pattern = re.escape(action)
@@ -357,6 +392,19 @@ def prove_text_assertion(
     """Accept only complete, literal source frames with their own status proof."""
     if not subject or not value or not assertion or len(assertion) > 240:
         return None
+    if action in _EASING_DECISIONS:
+        decision = _LISTING_DECISION.fullmatch(assertion)
+        if (
+            decision is None
+            or (predicate, status) != ("decision", "actual")
+            or (subject, value, action) != decision.group("subject", "value", "action")
+            or object_label not in ("", value)
+        ):
+            return None
+        proofs = {assertion, decision["body"], decision["body"].rstrip(".。")}
+        if not status_proofs or not all(proof in proofs for proof in status_proofs):
+            return None
+        return TextFactFrame(predicate, status, subject, action, value, assertion)
     numbers = list(re.finditer(r"(?<![\w.])[+-]?\d+(?:,\d{3})*(?:\.\d+)?%?", value))
     if numbers and (
         not any(char.isalpha() for char in value)
