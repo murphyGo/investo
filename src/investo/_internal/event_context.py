@@ -17,6 +17,7 @@ from investo._internal.event_text_proof import (
     SOURCE_SENTENCE_BREAK,
     SOURCE_STATEMENT_BREAK,
     TextFactFrame,
+    decision_outside_quotes,
     listing_decision_spans,
     prove_text_assertion,
 )
@@ -214,6 +215,8 @@ def text_fact_frame(fact: ContextFactDraft, documents: ContextLookup) -> TextFac
         # A repeated actor, action or rule in another chunk is not the
         # occurrence that proved this particular decision.
         offset = chunk.text.index(assertion, start, end)
+        if not decision_outside_quotes(chunk.text, offset, offset + len(assertion)):
+            raise ContextEvidenceError("context.status_unbound")
         components = [
             (fact.subject_refs, spans["subject"]),
             (fact.predicate_refs, spans["action"]),

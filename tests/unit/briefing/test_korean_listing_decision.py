@@ -118,3 +118,18 @@ def test_identical_text_in_another_sentence_cannot_stand_in_for_a_decision_compo
     replacement = ref.model_copy(update={"start": ref.start + offset, "end": ref.end + offset})
     with pytest.raises(ContextEvidenceError, match="status_unbound"):
         text_fact_frame(fact.model_copy(update={name: (replacement,)}), lookup)
+
+
+@pytest.mark.parametrize(("opening", "closing"), [("“", "”"), ('"', '"'), ("「", "」"), ("‘", "’")])
+def test_a_middle_sentence_in_a_quoted_or_denied_account_is_not_a_decision(opening, closing):
+    text = f"부인된 주장이다. {opening}사전 합의가 있었다. {BODY} 곧 시행된다.{closing}"
+    assert not assertion_span_hints(text)
+    with pytest.raises(ContextEvidenceError, match="status_unbound"):
+        source_fact(text, selected_assertion=BODY)
+
+
+def test_separate_completed_quotation_does_not_disqualify_an_independent_decision():
+    text = "담당자는 “이전 절차다”라고 설명했다. " + BODY
+    assert any(h["predicate"] == "decision" for h in assertion_span_hints(text))
+    fact, lookup = source_fact(text, selected_assertion=BODY)
+    assert text_fact_frame(fact, lookup).action == DECISION

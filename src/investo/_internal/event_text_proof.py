@@ -209,6 +209,37 @@ _LISTING_DECISION = re.compile(
 )
 
 
+_QUOTE_PAIRS = {'"': '"', "'": "'", "“": "”", "‘": "’", "「": "」", "『": "』"}
+_QUOTE_MARK = re.compile(r"""["'“”‘’「」『』]""")
+
+
+def decision_outside_quotes(text: str, start: int, end: int) -> bool:
+    """Check the entire source chunk, including quotations across sentences."""
+    opened: list[tuple[str, int]] = []
+    for mark in _QUOTE_MARK.finditer(text):
+        char, pos = mark.group(), mark.start()
+        if (
+            char in ("'", "’")
+            and pos > 0
+            and pos + 1 < len(text)
+            and text[pos - 1].isascii()
+            and text[pos - 1].isalnum()
+            and text[pos + 1].isascii()
+            and text[pos + 1].isalnum()
+        ):
+            continue
+        if opened and char == opened[-1][0]:
+            _, begin = opened.pop()
+            if begin < end and start < pos:
+                return False
+        elif char in _QUOTE_PAIRS:
+            opened.append((_QUOTE_PAIRS[char], pos))
+        elif opened or pos >= end:
+            # A missing opening delimiter can fall outside a clipped source.
+            return False
+    return all(begin >= end for _, begin in opened)
+
+
 def listing_decision_spans(assertion: str) -> dict[str, tuple[int, int]]:
     match = _LISTING_DECISION.fullmatch(assertion)
     if match is None:
@@ -265,6 +296,8 @@ def assertion_span_hints(text: str) -> tuple[dict[str, object], ...]:
             continue
         spans = listing_decision_spans(assertion)
         if spans:
+            if not decision_outside_quotes(text, left, right):
+                continue
             decision_hint: dict[str, object] = {
                 "predicate": "decision",
                 "status": "actual",
