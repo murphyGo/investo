@@ -1,0 +1,116 @@
+{
+  "run_id": 46270778335,
+  "job_id": 141370975324,
+  "job_started": "2026-11-29T14:04:15Z",
+  "job_finished": "2026-11-29T14:06:11Z",
+  "conclusion": "success",
+  "application_sha": "ecd77ae8525992b4fc798623c4f9c3bc732703ec",
+  "workflow_head": "84c55ed2b38d2b606b34d0c525f941e9b40638b8",
+  "workflow_file_sha256": "f36c1a205cb16f0858385023b1f89fbeaa570e2f930f81793a4c62b23c38ad41",
+  "artifact_id": 15314316165,
+  "ciphertext_bytes": 52791,
+  "ciphertext_sha256": "5832aa7c3cd4ab208dbe24b1477a26072b7eee34368a04a24bc9363b94b0571c",
+  "files_sha256": {
+    "dart-http-recording.json": "55a89493eb0bcc9d025edc9386f84c1023883e3e55b6e7d69b8e6a0438c32492",
+    "edition.json": "31790beccecf0e2f2ae3e85d44b4e6868c03bb8ba44a583a924f0ce567b17cc6",
+    "manifest.json": "2b97095939ce17a099d72dbbaba6fe8522edcc9bd353c0039106e7135c3ab36e",
+    "model-recording.json": "18ab52edcfc0662f63cdf8f0a379ccde76717adc90cc37571264c757880caa10",
+    "preview.md": "ed06fae43567e398bef77da2dbb13fc3afe01c88ccfd8a76a89abae78628c26a",
+    "source-evidence.json": "5c5cf15433b094af7e8a29a1dd89120d4a0fc8e8b2ac700bee56b7948cec86ef"
+  },
+  "all_ten_variables_verified": true,
+  "empty_environment_verified": true,
+  "checkout_and_job_clocks_verified": true,
+  "receipt": {
+    "article_content_status": "brief_only",
+    "article_profile": "article_v2",
+    "availability": "source_limited",
+    "classified_event_count": 1,
+    "collected_item_count": 180,
+    "dart_body_preview": true,
+    "dart_discovery": {
+      "parser_version": "dart-trust-termination-notes-6.2-v2",
+      "query_scope": "B001:selected_parser",
+      "window_coverages": [
+        {
+          "basis": "provider_pagination",
+          "cap_reached": false,
+          "completeness": "full",
+          "earliest_observed": null,
+          "end_utc": "2026-11-29T15:00:00+00:00",
+          "latest_observed": null,
+          "pages": 1,
+          "parse_failures": 0,
+          "requested_start": "2026-11-28T15:00:00+00:00",
+          "source_name": "dart-disclosure"
+        }
+      ]
+    },
+    "dart_parser_profile": "trust-termination-notes",
+    "detailed_article_count": 0,
+    "document_schema": 3,
+    "enrichment_request_count": 0,
+    "input_manifest_hash": "5d04e7ca8e8198a0da80e876afeb1c12b9ea2466e33217eac1d43ac59e8109c1",
+    "markdown_sha256": "ed06fae43567e398bef77da2dbb13fc3afe01c88ccfd8a76a89abae78628c26a",
+    "model_call_count": 3,
+    "projection_sha256": "bcbbce8db7f3dec33fbcc367dc38593e5f8680f6d424ceb4d1a1202fec823f4a",
+    "routed_item_count": 46,
+    "segment": "domestic-equity",
+    "slot_qualification_sha256": "04a6f7a5ea982f7e63a85b982c9c8554569b0673ac30c0071346ec5103ad82b2",
+    "source_qualification_hash": "dceb120028f8b09ac4ba5e258411d4e9572e64cfe8baef233efeb4453b96e6a8",
+    "source_status_counts": {
+      "failed": 3,
+      "ok": 28,
+      "zero": 14
+    },
+    "status": "sealed",
+    "target_date": "2026-11-29",
+    "terminal_event_count": 1
+  },
+  "verification": {
+    "terminal_status": "sealed",
+    "target_date": "2026-11-29",
+    "routed_items": 46,
+    "selected_contexts": 37,
+    "prompt_documents": 14,
+    "prompt_dart_documents": 0,
+    "model_calls_started": 3,
+    "first_model_prompt_rebuilt": true,
+    "classified_events": 1,
+    "classified_dart_events": 0,
+    "edition_validated": true,
+    "draft_articles": 1,
+    "draft_digests": 0,
+    "draft_documents": 14,
+    "dart_articles": 0
+  },
+  "discovery_replayed": true,
+  "responses": {
+    "discovery": 1,
+    "preparation": 0,
+    "model": 3
+  },
+  "b001_returned_rows": 0,
+  "provider_status_codes": [
+    "013"
+  ],
+  "discovered_dart": 0,
+  "dart_body_ready": 0,
+  "decision_chain": {
+    "status": "sealed",
+    "terminal_edition_present": true,
+    "model_calls": 3,
+    "stage_one_documents": 14,
+    "listing_decision_hints_actually_transmitted": 1,
+    "first_response_proposed_events": 1,
+    "validated_listing_decision_facts": 1,
+    "validated_events": 1,
+    "terminal_listing_decision_articles": 1,
+    "terminal_articles_total": 1,
+    "detail_count": 0,
+    "availability": "source_limited",
+    "content_status": "brief_only"
+  },
+  "production_code_sha": "4fd7d4ac2e705b8d01827f242e2ef074d751438e",
+  "changed_variable": "REVIEWED_EVENT_PREVIEW_SHA"
+}

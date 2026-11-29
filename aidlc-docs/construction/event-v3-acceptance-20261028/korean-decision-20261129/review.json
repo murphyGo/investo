@@ -1,0 +1,54 @@
+{
+  "application_sha": "ecd77ae8525992b4fc798623c4f9c3bc732703ec",
+  "independent_source_review": {
+    "focused_tests": 104,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "corrected_findings": [
+      "A middle sentence inside a multi-sentence quotation could look like an independent direct decision.",
+      "When the source was clipped before a straight opening quote, an unmatched closing quote could appear to start a new quotation."
+    ]
+  },
+  "local_validation": {
+    "new_tests": 41,
+    "focused_tests": 165,
+    "mypy_files": 376,
+    "ruff_format_files": 892
+  },
+  "workflow_review": {
+    "reviewed_private_workflow": "84c55ed2b38d2b606b34d0c525f941e9b40638b8",
+    "workflow_sha256": "f36c1a205cb16f0858385023b1f89fbeaa570e2f930f81793a4c62b23c38ad41",
+    "dedicated_pin": "REVIEWED_EVENT_PREVIEW_SHA",
+    "other_variables_preserved": 9,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0
+  },
+  "superseded_quality": {
+    "run": 46245451616,
+    "result": "failed",
+    "step": "Ruff check",
+    "code": "RUF001",
+    "resolution": "Explicit Unicode escapes for quote characters; corrected revision tested separately."
+  },
+  "independent_live_review": {
+    "run": 46270778335,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "decrypted_files_verified": 6,
+    "model_io_pairs_verified": 3,
+    "exact_source_and_prompt_rebuilt": true,
+    "packet_composition_review_linked": true,
+    "markdown_matches_validated_headline_and_sentence": true,
+    "actor_criterion_condition_and_decision_preserved": true,
+    "additional_completed_action_or_market_reaction": false,
+    "readiness": "brief_ready",
+    "detail_basis": "context_only",
+    "dart_rows": 0
+  }
+}

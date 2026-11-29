@@ -97,3 +97,9 @@ In progress — 5/9; actual acceptance pending. [공통 검증](../event-news-v3
 
 
 2026-11-23 기사 preview 후속: 명시적 DART schedule 연결·실제 검수 중 core-only 상세 오판을 발견해 brief 상한으로 수리했다. exact5d9885d2/CI45123784115(8,238PASS/1skip)·실제45125524648(3calls/brief_ready1/detailed0)과 독립C/H/M/L0이다. 현재지원DART기사양성0·human0/12·v3예약0 및 이 상위 plan의 남은 수용 단계는 유지한다. [하위계획/증거](../event-v3-acceptance-20261028/article-preview-20261123/plan.md).
+
+### 2026-11-29 — 국내 주식 상장 요건 완화 결정 문형 검증
+
+11월 29일 국내 주식 미리보기에서 거부된 상장 요건 완화 결정 문형을 수정했다. 보관 응답에서 결정 사실 1건을 재현했고, 새 비공개 실행 46270778335에서 실제 모델이 같은 문형을 선택해 시장 뉴스 단신 1건을 생성했다. 본문에 결정과 조건이 남았다. 당일 OpenDART B001은 0건으로 상세 기사 대조는 미완료다. 전체 CI 46245672157은 Python 8,425개 통과·1개 건너뜀, JavaScript 39개 통과였다.
+
+[검증 결과](../event-v3-acceptance-20261028/korean-decision-20261129/handoff.json)
