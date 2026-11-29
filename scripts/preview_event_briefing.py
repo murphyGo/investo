@@ -71,6 +71,7 @@ from investo.publisher.errors import PublisherGitError
 from investo.publisher.public_document import PublicDocumentFinalizationError
 from investo.sources import collect_sources
 from investo.sources._dart_discovery import DartDiscoveryAdapter
+from investo.sources._dart_preview_profiles import DART_PREVIEW_PROFILES
 from investo.sources.event_evidence import _dart_transport_allowed, load_source_slot_qualification
 
 _REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
@@ -272,7 +273,9 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--official-body-preview", action="store_true")
     parser.add_argument("--dart-body-preview", action="store_true")
     parser.add_argument(
-        "--dart-parser-profile", choices=("price", "schedule", "trust-termination"), default="price"
+        "--dart-parser-profile",
+        choices=("price", "schedule", "trust-termination", "trust-termination-notes"),
+        default="price",
     )
     parser.add_argument("--dart-parser-version", choices=("v1", "v2"), default="v1")
     parser.add_argument("--article-profile", choices=("role_v1", "article_v2"), default="role_v1")
@@ -550,7 +553,9 @@ async def run_preview(
     article_profile: EventProfile = "role_v1",
     official_body_preview: bool = False,
     dart_body_preview: bool = False,
-    dart_parser_profile: Literal["price", "schedule", "trust-termination"] = "price",
+    dart_parser_profile: Literal[
+        "price", "schedule", "trust-termination", "trust-termination-notes"
+    ] = "price",
     dart_parser_version: Literal["v1", "v2"] = "v1",
     enrichment_policy: EnrichmentPolicy = DEFAULT_ENRICHMENT_POLICY,
     enrichment_qualification: EnrichmentQualification | None = None,
@@ -575,7 +580,12 @@ async def run_preview(
         dart_parser_version != "v1" and not dart_body_preview
     ):
         raise PreviewInputError
-    if dart_parser_profile not in {"price", "schedule", "trust-termination"} or (
+    if dart_parser_profile not in {
+        "price",
+        "schedule",
+        "trust-termination",
+        "trust-termination-notes",
+    } or (
         dart_parser_profile != "price" and (not dart_body_preview or dart_parser_version != "v1")
     ):
         raise PreviewInputError
@@ -590,28 +600,7 @@ async def run_preview(
             profile_key = (
                 dart_parser_profile if dart_parser_profile != "price" else dart_parser_version
             )
-            policy_name, matrix_name, expected_parser = {
-                "v1": (
-                    "event_dart_preview_qualification.json",
-                    "event_source_slot_qualification.json",
-                    "dart-cb-correction-6.4-v1",
-                ),
-                "v2": (
-                    "event_dart_v2_preview_qualification.json",
-                    "event_dart_v2_slot_qualification.json",
-                    "dart-cb-terms-correction-6.4-v2",
-                ),
-                "schedule": (
-                    "event_dart_schedule_preview_qualification.json",
-                    "event_dart_schedule_slot_qualification.json",
-                    "dart-cb-schedule-6.4-v1",
-                ),
-                "trust-termination": (
-                    "event_dart_trust_preview_qualification.json",
-                    "event_dart_trust_slot_qualification.json",
-                    "dart-trust-termination-6.2-v1",
-                ),
-            }[profile_key]
+            policy_name, matrix_name, expected_parser = DART_PREVIEW_PROFILES[profile_key]
             dart_qualification = load_event_evidence_qualification(
                 _REPOSITORY_ROOT / "ops" / policy_name
             )

@@ -8,7 +8,7 @@ on:
         required: true
         type: choice
         default: price
-        options: [price, schedule, trust-termination]
+        options: [price, schedule, trust-termination, trust-termination-notes]
       filing_no:
         description: 'One known fourteen-digit DART filing number.'
         required: true
@@ -64,7 +64,7 @@ jobs:
           [[ "$CORP_CODE" =~ ^[0-9]{8}$ ]]
           [[ "$RECIPIENT" =~ ^[0-9a-f]{64}$ ]]
           [[ "$DART_PARSER_VERSION" == "v1" || "$DART_PARSER_VERSION" == "v2" ]]
-          [[ "$PARSER_PROFILE" =~ ^(price|schedule|trust-termination)$ ]]
+          [[ "$PARSER_PROFILE" =~ ^(price|schedule|trust-termination|trust-termination-notes)$ ]]
           [[ "$PARSER_PROFILE" == "price" || "$DART_PARSER_VERSION" == "v1" ]]
           echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/dart-probe-venv" >> "$GITHUB_ENV"
       - name: Checkout reviewed probe code

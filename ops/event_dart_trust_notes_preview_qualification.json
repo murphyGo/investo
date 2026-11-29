@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "sources": [],
+  "dart": {
+    "source_name": "dart-disclosure",
+    "scope": "preview_only",
+    "status": "approved",
+    "checked_at": "2026-11-29T08:22:01.648158+00:00",
+    "parser_version": "dart-trust-termination-notes-6.2-v2",
+    "projection_version": "dart-field-paragraph-v1",
+    "slot_qualification_sha256": "04a6f7a5ea982f7e63a85b982c9c8554569b0673ac30c0071346ec5103ad82b2",
+    "source_code_sha": "e91a3ce5fc9fbcac396598c7406da3eb5c13c8f4",
+    "fixture_sha256": "4140b748de992e0ffb9185d413b0909c29eeb7c27c7fb64e63627438967caa9f",
+    "rights_scope": "OpenDART XML data extraction for bounded trust termination decision facts in private preview. ACODE 11335 version 6.2, dated 20260723. Dates and the complete single note remain bound to their source. Excludes raw documents, images, signatures and attachments.",
+    "private_retention_basis": "Fixed-host latest listing plus XML ZIP in private run memory. Manual recipient-encrypted diagnostics retain one day; ignored local0700/0600 only. No raw public redistribution. Exact XML fields in paragraph <=1200 characters; image/signature/contact/attachment tables excluded.",
+    "max_projection_chars": 1200
+  }
+}

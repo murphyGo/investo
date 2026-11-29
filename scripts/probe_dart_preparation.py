@@ -25,6 +25,7 @@ from investo.models.enrichment import EnrichmentPolicy
 from investo.orchestrator.event_evidence import prepare_event_evidence
 from investo.sources._dart_document import MAX_BYTES, _read_xml
 from investo.sources._dart_evidence import _unique_object, dart_identity
+from investo.sources._dart_preview_profiles import DART_PREVIEW_PROFILES
 from investo.sources.dart_disclosure import DartDisclosureAdapter
 from investo.sources.event_evidence import (
     _dart_transport_allowed,
@@ -134,7 +135,9 @@ async def rehearse(
     corp: str,
     credential: str,
     parser_version: Literal["v1", "v2"] = "v1",
-    parser_profile: Literal["price", "schedule", "trust-termination"] = "price",
+    parser_profile: Literal[
+        "price", "schedule", "trust-termination", "trust-termination-notes"
+    ] = "price",
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """One collection GET and at most two two-GET candidates, all within20s/6."""
     manifest: dict[str, Any] = {
@@ -149,14 +152,15 @@ async def rehearse(
         "original_filing": filing if re.fullmatch(r"[0-9]{14}", filing) else None,
         "discovered_filing": None,
         "parser_profile": parser_profile
-        if parser_profile in {"price", "schedule", "trust-termination"}
+        if parser_profile in {"price", "schedule", "trust-termination", "trust-termination-notes"}
         else "unknown",
     }
     if not re.fullmatch(r"[0-9]{14}", filing) or not re.fullmatch(r"[0-9]{8}", corp):
         return {**manifest, "reason": "input_invalid"}, {}
     if (
         parser_version not in {"v1", "v2"}
-        or parser_profile not in {"price", "schedule", "trust-termination"}
+        or parser_profile
+        not in {"price", "schedule", "trust-termination", "trust-termination-notes"}
         or (parser_profile != "price" and parser_version != "v1")
     ):
         return {**manifest, "reason": "input_invalid"}, {}
@@ -170,39 +174,10 @@ async def rehearse(
     if first > today or today - first > timedelta(days=31):
         return {**manifest, "reason": "collection_window_invalid"}, {}
     try:
-        qualification = load_enrichment_qualification(
-            ROOT
-            / (
-                "ops/event_dart_trust_preview_qualification.json"
-                if parser_profile == "trust-termination"
-                else "ops/event_dart_schedule_preview_qualification.json"
-                if parser_profile == "schedule"
-                else "ops/event_dart_preview_qualification.json"
-                if parser_version == "v1"
-                else "ops/event_dart_v2_preview_qualification.json"
-            )
-        )
-        matrix = load_source_slot_qualification(
-            ROOT
-            / (
-                "ops/event_dart_trust_slot_qualification.json"
-                if parser_profile == "trust-termination"
-                else "ops/event_dart_schedule_slot_qualification.json"
-                if parser_profile == "schedule"
-                else "ops/event_source_slot_qualification.json"
-                if parser_version == "v1"
-                else "ops/event_dart_v2_slot_qualification.json"
-            )
-        )
-        expected = (
-            "dart-trust-termination-6.2-v1"
-            if parser_profile == "trust-termination"
-            else "dart-cb-schedule-6.4-v1"
-            if parser_profile == "schedule"
-            else "dart-cb-correction-6.4-v1"
-            if parser_version == "v1"
-            else "dart-cb-terms-correction-6.4-v2"
-        )
+        profile_key = parser_version if parser_profile == "price" else parser_profile
+        policy_name, matrix_name, expected = DART_PREVIEW_PROFILES[profile_key]
+        qualification = load_enrichment_qualification(ROOT / "ops" / policy_name)
+        matrix = load_source_slot_qualification(ROOT / "ops" / matrix_name)
         if (
             qualification.dart is None
             or qualification.dart.parser_version != expected
@@ -423,7 +398,9 @@ def main() -> int:
     parser.add_argument("--corp-code", required=True)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument(
-        "--parser-profile", choices=("price", "schedule", "trust-termination"), default="price"
+        "--parser-profile",
+        choices=("price", "schedule", "trust-termination", "trust-termination-notes"),
+        default="price",
     )
     parser.add_argument("--parser-version", choices=("v1", "v2"), default="v1")
     args = parser.parse_args()

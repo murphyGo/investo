@@ -28,6 +28,7 @@ repository = preview_helpers.repository
         ("price", "v1", "dart-cb-correction-6.4-v1"),
         ("price", "v2", "dart-cb-terms-correction-6.4-v2"),
         ("schedule", "v1", "dart-cb-schedule-6.4-v1"),
+        ("trust-termination-notes", "v1", "dart-trust-termination-notes-6.2-v2"),
         ("trust-termination", "v1", "dart-trust-termination-6.2-v1"),
     ],
 )
@@ -77,7 +78,7 @@ async def test_profile_uses_reviewed_matrix_before_collection(
     assert calls == ["collect", "prepare"]
 
 
-@pytest.mark.parametrize("profile", ["schedule", "trust-termination"])
+@pytest.mark.parametrize("profile", ["schedule", "trust-termination", "trust-termination-notes"])
 async def test_bad_profile_policy_rejected_without_collection(
     script, repository, monkeypatch, profile
 ):
@@ -102,7 +103,7 @@ async def test_bad_profile_policy_rejected_without_collection(
     assert not (repository / ".tmp/preview").exists()
 
 
-@pytest.mark.parametrize("profile", ["schedule", "trust-termination"])
+@pytest.mark.parametrize("profile", ["schedule", "trust-termination", "trust-termination-notes"])
 @pytest.mark.parametrize("extra", [[], ["--dart-parser-version", "v2"]])
 def test_form_requires_body_and_unambiguous_version(script, extra, profile):
     args = [

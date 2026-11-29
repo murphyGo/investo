@@ -53,6 +53,7 @@ from investo.sources._dart_evidence import (
     dart_identity,
     prepare_dart_item,
 )
+from investo.sources._dart_preview_profiles import DART_PREVIEW_PROFILES
 from investo.sources._retry import RetryConfig, retry_get
 from investo.sources.protocol import SourceFetchError
 
@@ -378,16 +379,13 @@ def _dart_transport_allowed(
         return False
     try:
         record = DartTransportQualification.model_validate(record.model_dump())
-        matrix = matrix or load_source_slot_qualification(
-            Path(
-                {
-                    "dart-cb-correction-6.4-v1": "ops/event_source_slot_qualification.json",
-                    "dart-cb-terms-correction-6.4-v2": "ops/event_dart_v2_slot_qualification.json",
-                    "dart-cb-schedule-6.4-v1": "ops/event_dart_schedule_slot_qualification.json",
-                    "dart-trust-termination-6.2-v1": "ops/event_dart_trust_slot_qualification.json",
-                }[record.parser_version]
+        if matrix is None:
+            matrix_name = next(
+                matrix_file
+                for _, matrix_file, parser in DART_PREVIEW_PROFILES.values()
+                if parser == record.parser_version
             )
-        )
+            matrix = load_source_slot_qualification(Path("ops") / matrix_name)
         if (
             hashlib.sha256(matrix.model_dump_json().encode()).hexdigest()
             != record.slot_qualification_sha256
@@ -405,7 +403,7 @@ def _dart_transport_allowed(
             and rows[0].source_code_sha == record.source_code_sha
             and rows[0].rights_scope == record.rights_scope
         )
-    except ValueError:
+    except (ValueError, StopIteration):
         return False
 
 
