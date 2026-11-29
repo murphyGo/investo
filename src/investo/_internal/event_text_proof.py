@@ -209,8 +209,10 @@ _LISTING_DECISION = re.compile(
 )
 
 
-_QUOTE_PAIRS = {'"': '"', "'": "'", "“": "”", "‘": "’", "「": "」", "『": "』"}
-_QUOTE_MARK = re.compile(r"""["'“”‘’「」『』]""")
+_QUOTE_PAIRS = {'"': '"', "'": "'", "“": "”", "\u2018": "\u2019", "「": "」", "『": "』"}
+_QUOTE_MARK = re.compile(
+    "[" + re.escape("".join(_QUOTE_PAIRS) + "".join(_QUOTE_PAIRS.values())) + "]"
+)
 
 
 def decision_outside_quotes(text: str, start: int, end: int) -> bool:
@@ -219,7 +221,7 @@ def decision_outside_quotes(text: str, start: int, end: int) -> bool:
     for mark in _QUOTE_MARK.finditer(text):
         char, pos = mark.group(), mark.start()
         if (
-            char in ("'", "’")
+            char in ("'", "\u2019")
             and pos > 0
             and pos + 1 < len(text)
             and text[pos - 1].isascii()
@@ -237,7 +239,8 @@ def decision_outside_quotes(text: str, start: int, end: int) -> bool:
         elif opened or pos >= end:
             # A missing opening delimiter can fall outside a clipped source.
             return False
-    return all(begin >= end for _, begin in opened)
+    # An unmatched straight quote might close a quote from a clipped prefix.
+    return all(begin >= end and close not in ('"', "'") for close, begin in opened)
 
 
 def listing_decision_spans(assertion: str) -> dict[str, tuple[int, int]]:
