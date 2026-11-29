@@ -104,8 +104,53 @@ jobs:
           test "$(git rev-parse HEAD)" = "$REVIEWED_CODE_SHA"
           uv python install 3.11.9
           sudo apt-get update
-          sudo apt-get install -y libcairo2
+          sudo apt-get install -y libcairo2 fontconfig fonts-noto-cjk
           uv sync --frozen --no-dev --extra operations --no-editable --python 3.11.9
+      - name: Verify Korean raster fonts before model access
+        timeout-minutes: 2
+        working-directory: runtime-code
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/investo-fonts.conf" <<'FC'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <include>/etc/fonts/fonts.conf</include>
+            <alias binding="strong">
+              <family>Noto Sans KR</family>
+              <prefer><family>Noto Sans CJK KR</family></prefer>
+            </alias>
+          </fontconfig>
+          FC
+          export FONTCONFIG_FILE="$RUNNER_TEMP/investo-fonts.conf"
+          echo "FONTCONFIG_FILE=$FONTCONFIG_FILE" >> "$GITHUB_ENV"
+          uv run --no-sync --frozen python -I - <<'PYFONT'
+          import hashlib, io, json, subprocess
+          from pathlib import Path
+          import cairosvg
+          from PIL import Image
+          def match(field):
+              return subprocess.check_output(["fc-match", "-f", "%{"+field+"}", "Noto Sans KR"], text=True, timeout=10).strip()
+          family, filename, index = match("family"), match("file"), match("index")
+          assert family == "Noto Sans CJK KR", "render_font.family"
+          assert index.isdecimal(), "render_font.index"
+          charset = subprocess.check_output(["fc-query", "--index", index, "--format", "%{charset}", filename], text=True, timeout=10)
+          ranges = []
+          for token in charset.split():
+              bounds = token.split("-")
+              ranges.append((int(bounds[0],16), int(bounds[-1],16)))
+          assert all(any(lo <= char <= hi for lo,hi in ranges) for char in range(0xAC00,0xD7A4)), "render_font.hangul"
+          pixels = []
+          for word in ("\ud55c\uae00", "\uac80\uc99d"):
+              svg = f"<svg xmlns='http://www.w3.org/2000/svg' width='240' height='100'><text x='10' y='70' font-family='Noto Sans KR' font-size='48'>{word}</text></svg>"
+              image = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode()))).convert("RGBA")
+              assert image.getbbox() is not None, "render_font.empty"
+              pixels.append(image.tobytes())
+          assert pixels[0] != pixels[1], "render_font.tofu"
+          print(json.dumps({"status":"korean_font_verified", "family":family, "font_sha256":hashlib.sha256(Path(filename).read_bytes()).hexdigest(), "hangul_syllables":11172, "pixel_buffers_differ":True}))
+          PYFONT
+
       - name: Install pinned Codex CLI
         run: |
           mkdir -p "$RUNNER_TEMP/codex-bin"

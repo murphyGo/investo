@@ -32,6 +32,82 @@ jobs:
       - name: Install project with dev and docs dependencies
         run: uv sync --extra dev --extra docs --extra sector
 
+      - name: Install Korean raster dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2 fontconfig fonts-noto-cjk
+
+      - name: Verify Korean raster fonts before model access
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/investo-fonts.conf" <<'FC'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <include>/etc/fonts/fonts.conf</include>
+            <alias binding="strong">
+              <family>Noto Sans KR</family>
+              <prefer><family>Noto Sans CJK KR</family></prefer>
+            </alias>
+          </fontconfig>
+          FC
+          export FONTCONFIG_FILE="$RUNNER_TEMP/investo-fonts.conf"
+          echo "FONTCONFIG_FILE=$FONTCONFIG_FILE" >> "$GITHUB_ENV"
+          uv run --no-sync --frozen python -I - <<'PYFONT'
+          import hashlib, io, json, subprocess
+          from pathlib import Path
+          import cairosvg
+          from PIL import Image
+          def match(field):
+              return subprocess.check_output(["fc-match", "-f", "%{"+field+"}", "Noto Sans KR"], text=True, timeout=10).strip()
+          family, filename, index = match("family"), match("file"), match("index")
+          assert family == "Noto Sans CJK KR", "render_font.family"
+          assert index.isdecimal(), "render_font.index"
+          charset = subprocess.check_output(["fc-query", "--index", index, "--format", "%{charset}", filename], text=True, timeout=10)
+          ranges = []
+          for token in charset.split():
+              bounds = token.split("-")
+              ranges.append((int(bounds[0],16), int(bounds[-1],16)))
+          assert all(any(lo <= char <= hi for lo,hi in ranges) for char in range(0xAC00,0xD7A4)), "render_font.hangul"
+          pixels = []
+          for word in ("\ud55c\uae00", "\uac80\uc99d"):
+              svg = f"<svg xmlns='http://www.w3.org/2000/svg' width='240' height='100'><text x='10' y='70' font-family='Noto Sans KR' font-size='48'>{word}</text></svg>"
+              image = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode()))).convert("RGBA")
+              assert image.getbbox() is not None, "render_font.empty"
+              pixels.append(image.tobytes())
+          assert pixels[0] != pixels[1], "render_font.tofu"
+          print(json.dumps({"status":"korean_font_verified", "family":family, "font_sha256":hashlib.sha256(Path(filename).read_bytes()).hexdigest(), "hangul_syllables":11172, "pixel_buffers_differ":True}))
+          PYFONT
+
+      - name: Render committed OG for font review
+        run: |
+          uv run --no-sync --frozen python -I - <<'PYFONT'
+          import hashlib, json, os
+          from pathlib import Path
+          import cairosvg
+          from defusedxml.ElementTree import fromstring
+          target = Path(os.environ["RUNNER_TEMP"]) / "render-fonts"
+          target.mkdir()
+          source = Path("site_docs/assets/og-card.svg").read_bytes()
+          tree = fromstring(source, forbid_dtd=True, forbid_entities=True, forbid_external=True)
+          assert all(node.tag.rsplit("}",1)[-1] in {"svg","style","rect","text","tspan"} for node in tree.iter()), "render_font.external_content"
+          assert not any(key.rsplit("}",1)[-1] == "href" for node in tree.iter() for key in node.attrib), "render_font.external_content"
+          assert b"url(" not in source.lower() and b"@import" not in source.lower(), "render_font.external_content"
+          cairosvg.svg2png(bytestring=source, write_to=str(target / "og-card.png"))
+          receipt = {"source_svg_sha256":hashlib.sha256(source).hexdigest(), "rendered_png_sha256":hashlib.sha256((target / "og-card.png").read_bytes()).hexdigest(), "basis":"already committed public OG SVG; no private source/model data"}
+          (target / "receipt.json").write_text(json.dumps(receipt, indent=2))
+          PYFONT
+
+      - name: Upload Korean raster review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: render-font-review
+          path: ${{ runner.temp }}/render-fonts
+          retention-days: 1
+          if-no-files-found: error
+
       - name: Ruff check
         run: uv run ruff check src tests scripts
 
