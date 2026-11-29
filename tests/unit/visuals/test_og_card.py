@@ -14,12 +14,59 @@ from investo.visuals.og_card import (
     OG_CARD_HEIGHT,
     OG_CARD_PNG_RELATIVE_PATH,
     OG_CARD_WIDTH,
+    OGCardInput,
     build_og_card_input,
     render_og_card_png,
     render_og_card_svg,
     write_og_card,
 )
 from investo.visuals.provenance import read_manifest
+
+
+@pytest.mark.parametrize(
+    "summary,expected_lines",
+    [("합성 검수 문구 " * 30, 6), ("가" * 100, 3)],
+    ids=["long_spaced_korean", "unbroken_korean"],
+)
+def test_long_korean_summaries_leave_footer_and_frame_clear(
+    summary: str, expected_lines: int
+) -> None:
+    from defusedxml.ElementTree import fromstring
+
+    card = OGCardInput(
+        target_date=date(2026, 11, 26),
+        segment_lines=tuple((market, summary) for market in (DOMESTIC_EQUITY, US_EQUITY, CRYPTO)),
+    )
+    root = fromstring(render_og_card_svg(card))
+    texts = [node for node in root if node.tag.endswith("text")]
+    frame = next(node for node in root if node.attrib.get("class") == "og-frame")
+    top = float(frame.attrib["y"])
+    bottom = top + float(frame.attrib["height"])
+    right = float(frame.attrib["x"]) + float(frame.attrib["width"])
+
+    def bounds(node):
+        size = float(node.attrib["font-size"])
+        baseline = float(node.attrib["y"])
+        return baseline - size, baseline + size / 4
+
+    for node in texts:
+        low, high = bounds(node)
+        assert top + 4 <= low < high <= bottom - 4
+    summaries = [node for node in texts if node.attrib.get("class") == "og-text"]
+    assert len(summaries) == expected_lines
+    for node in summaries:
+        # A full-width Korean glyph can use one em; no body line may leave the frame.
+        assert (
+            float(node.attrib["x"]) + len(node.text) * float(node.attrib["font-size"]) <= right - 4
+        )
+    labels = [node for node in texts if node.attrib.get("class") == "og-label"]
+    assert len(labels) == 3
+    for index in range(len(labels) - 1):
+        previous = texts[texts.index(labels[index]) + 1 : texts.index(labels[index + 1])]
+        assert previous and all(node.attrib["class"] == "og-text" for node in previous)
+        assert max(bounds(node)[1] for node in previous) + 8 <= bounds(labels[index + 1])[0]
+    footer = next(node for node in texts if node.attrib.get("class") == "og-disclaimer")
+    assert bounds(summaries[-1])[1] + 8 <= bounds(footer)[0]
 
 
 def _briefing(target_date: date, conclusion: str) -> Briefing:
