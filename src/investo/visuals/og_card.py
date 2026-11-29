@@ -100,14 +100,14 @@ def render_og_card_svg(card: OGCardInput) -> str:
             f'font-size="32" font-weight="700">{html.escape(label)}</text>'
         )
         wrapped = _wrap(conclusion, max_chars=44, max_lines=2)
-        text_y = y + 42
+        text_y = y + 40
         for line in wrapped:
             body_lines.append(
                 f'<text class="og-text" x="80" y="{text_y}" font-family="{_FONT}" '
-                f'font-size="28">{html.escape(line)}</text>'
+                f'font-size="24">{html.escape(line)}</text>'
             )
-            text_y += 36
-        y += 130
+            text_y += 32
+        y += 120
 
     return "\n".join(
         [
@@ -123,7 +123,7 @@ def render_og_card_svg(card: OGCardInput) -> str:
             f'<text class="og-subtitle" x="80" y="186" font-family="{_FONT}" '
             f'font-size="30">{card.target_date.isoformat()}</text>',
             *body_lines,
-            f'<text class="og-disclaimer" x="80" y="{OG_CARD_HEIGHT - 60}" '
+            f'<text class="og-disclaimer" x="80" y="{OG_CARD_HEIGHT - 52}" '
             f'font-family="{_FONT}" font-size="22">투자 자문이 아닙니다 · '
             f"investo (MIT)</text>",
             "</svg>",

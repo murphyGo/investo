@@ -1,6 +1,6 @@
 # u171 Step7 - native reader surfaces and viewport verification
 
-Continue the approved u171-u173/u184-u186 work on the next independent acceptance gap. Preserve the dirty shared workspace and production/runtime settings, except the independently reviewed Korean-font dependency/preflight repair described below. No generation, publication, schedule, code-pin or authentication changes.
+Continue the approved u171-u173/u184-u186 work on the next independent acceptance gap. Preserve the dirty shared workspace and production/runtime settings, except the independently reviewed Korean-font dependency/preflight repair described below. No generation, publication, schedule, authentication or v3 policy changes. The narrowly reviewed OG-only production code overlay is described below.
 
 ## Stage Decision
 
@@ -31,7 +31,7 @@ No additional user answer is needed to carry out this previously requested verif
 
 Local native OG and the already committed production OG both render Korean as missing-glyph boxes. Different equal-length Korean words also produce identical baseline PNG pixels. This is a demonstrated font availability problem rather than a reason to alter source facts or sealed Markdown. Existing Ubuntu installers install only Cairo.
 
-Repair only the rendering environment: add fontconfig/fonts-noto-cjk to existing Cairo installation, alias the canonical Noto Sans KR family to Noto Sans CJK KR through a RUNNER_TEMP config, verify the exact selected family/index/file hash, all11172Hangul syllables and distinct nonempty RGBA pixels. Keep frozen reviewed venvs with uv --no-sync --frozen python -I. Existing SVG/Markdown/app pins stay unchanged.
+Repair only the rendering environment: add fontconfig/fonts-noto-cjk to existing Cairo installation, alias the canonical Noto Sans KR family to Noto Sans CJK KR through a RUNNER_TEMP config, verify the exact selected family/index/file hash, all11172Hangul syllables and distinct nonempty RGBA pixels. Keep frozen reviewed venvs with uv --no-sync --frozen python -I. Font-only verification preserves SVG/Markdown/app pins. A subsequently demonstrated OG footer collision requires the separately reviewed layout and production overlay below.
 
 The quality job repeats the same probe and rerenders only an already committed public OG SVG into a one-day font-review artifact. No private provider/model data enter public CI. After exact CI and independent review, patch only font setup steps in current private workflows while preserving all other YAML, auth/queue configuration, variables, pins and triggers. No workflow dispatch or manual publication.
 
@@ -40,3 +40,16 @@ Local Darwin Cairo may use CoreText rather than Fontconfig; a local Fontconfig a
 - [ ] F1. Review the five workflow patches and their no-auth/no-resync/no-source boundaries.
 - [ ] F2. Pass exact Linux CI, verify selected font/charset/pixels and inspect the committed-public-OG rerender.
 - [ ] F3. Preserve current private workflow configuration, apply only reviewed font setup, and read back pins/workflow deltas.
+
+
+## Readable raster exposed OG geometry defect
+
+LinuxfontCI46242400055@2289 passed the real glyph preflight and retained artifact15301519975(70250bytes/SHA33b1024647a6ee2ca1af5f8e9a7ac05bebec01419ad8b1cd138acd66fb6aa352). The committed-public-OG rerender has readable Korean, but its third two-line summary overlaps the footer. The new conservative two-case geometry test failed against the old renderer.
+
+Repair only OG layout metrics: preserve1200x630, caption text,44character/two-line wrap, styling, source ownership and output metadata. Bodyfont24px/line32px/row120px and footerbaseline578 reserve at least8px above the footer and keep full-width Korean inside the frame. Independent35tests/old-code2fail reproductions/AST/text invariance pass with C/H/M/L0. A new Linux artifact separates the historical committed-SVG font control from the new renderer's three-market long-caption synthetic layout.
+
+Font setup alone would expose the existing overlap in production. Prepare a separate378bccee-based release with only the OG application file changed, its regression tests and CI. After exactCI/independent review, update only the production REVIEWED_CODE_SHA to this bounded bugfix; preserve preview386d1390,preparation4737ec42,qualification6ac349fe and all generation/schema/source/activation/auth/schedule settings. No manual generation or publication. This is existing-mode maintenance, not v3cutover.
+
+- [ ] L1. Independently approve the layout and production-only overlay.
+- [ ] L2. Verify exact final public/prod-branch CI and Linux layout PNG.
+- [ ] L3. Apply the two active private workflow font steps and the reviewed OG-only production pin; verify all other bytes/variables remain unchanged.

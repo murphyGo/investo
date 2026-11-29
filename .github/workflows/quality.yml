@@ -88,6 +88,8 @@ jobs:
           from pathlib import Path
           import cairosvg
           from defusedxml.ElementTree import fromstring
+          from datetime import date
+          from investo.visuals.og_card import OGCardInput, render_og_card_svg, render_og_card_png
           target = Path(os.environ["RUNNER_TEMP"]) / "render-fonts"
           target.mkdir()
           source = Path("site_docs/assets/og-card.svg").read_bytes()
@@ -97,6 +99,11 @@ jobs:
           assert b"url(" not in source.lower() and b"@import" not in source.lower(), "render_font.external_content"
           cairosvg.svg2png(bytestring=source, write_to=str(target / "og-card.png"))
           receipt = {"source_svg_sha256":hashlib.sha256(source).hexdigest(), "rendered_png_sha256":hashlib.sha256((target / "og-card.png").read_bytes()).hexdigest(), "basis":"already committed public OG SVG; no private source/model data"}
+          card = OGCardInput(date(2026, 11, 26), tuple((market, "\ud569\uc131 \uc2dc\uc7a5 \uc694\uc57d \uac80\uc218 " * 25) for market in ("domestic-equity","us-equity","crypto")))
+          layout = render_og_card_svg(card).encode()
+          (target / "layout.svg").write_bytes(layout)
+          render_og_card_png(layout, output_path=target / "layout.png")
+          receipt.update(layout_basis="synthetic three-market long captions through current OG renderer", layout_svg_sha256=hashlib.sha256(layout).hexdigest(), layout_png_sha256=hashlib.sha256((target / "layout.png").read_bytes()).hexdigest())
           (target / "receipt.json").write_text(json.dumps(receipt, indent=2))
           PYFONT
 
