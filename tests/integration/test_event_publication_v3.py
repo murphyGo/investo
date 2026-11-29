@@ -3,21 +3,36 @@
 from __future__ import annotations
 
 import json
+import subprocess
+from dataclasses import replace
 
 import pytest
+from pydantic import HttpUrl
 
+from investo._internal.data_limited_segment import build_data_limited_briefing
 from investo.briefing.event_story import attach_story_follow_ups
+from investo.briefing.generation_contract import GenerationInput
+from investo.briefing.pipeline import generate_briefing_from_input
+from investo.briefing.segments import build_segment_coverage
+from investo.briefing.watchlist import WatchlistConfig
+from investo.models.event_config import EventExecutionConfig
+from investo.models.event_document import EventEditionDraft
+from investo.models.public_notification import EventNotificationSummaryV3
 from investo.models.publication import PublishReceipt
+from investo.models.segments import CRYPTO
 from investo.orchestrator import pipeline
 from investo.orchestrator.event_publication import (
     load_event_v3_baseline,
     prepare_event_v3_publication,
 )
 from investo.orchestrator.event_story import STORY_LEDGER_PATH
+from investo.publisher.event_archive_reader import read_published_event_edition
 from investo.publisher.public_document import finalize_public_bundle
 from investo.publisher.publication_receipts import PublicationReceiptError
+from tests._helpers.event_article_v2 import article_case
 from tests._helpers.event_context_v3 import NOW
 from tests._helpers.event_document_v3 import TARGET, native_case, native_context
+from tests.integration.test_event_article_acceptance_u186 import responses
 from tests.integration.test_event_publication_boundary import (
     FailingRunner,
     Repository,
@@ -113,3 +128,94 @@ def test_native_fixed_baseline_ignores_dirty_local_ledger(repository: Repository
     )
     assert second == baseline
     assert second.stories.available and second.stories.records == ()
+
+
+@pytest.mark.parametrize("missing_us", [False, True])
+async def test_article_trial_publishes_native_editions_with_legacy_crypto(
+    repository: Repository, monkeypatch: pytest.MonkeyPatch, missing_us: bool
+):
+    config = EventExecutionConfig.from_env(
+        {"INVESTO_EVENT_BRIEFING_MODE": "active", "INVESTO_EVENT_ARTICLE_TRIAL": "1"}
+    )
+    config.validate_publication()
+    cases = []
+    for segment in config.v3_segments[: 1 if missing_us else 2]:
+        item, sample, composition, review = article_case(segment)
+        outputs = iter(responses(composition, review, sample.editorial_plan.events[0].source_event))
+
+        def runner(args, *, output_iter=outputs, **kwargs):
+            return subprocess.CompletedProcess(args, 0, next(output_iter), "")
+
+        generated = await generate_briefing_from_input(
+            GenerationInput(
+                target_date=TARGET,
+                items=(item,),
+                segment=segment,
+                event_generation_policy=config.for_segment(segment),
+                event_observed_at=NOW,
+                runner=runner,
+                watchlist_config=WatchlistConfig(),
+            )
+        )
+        assert isinstance(generated.document, EventEditionDraft)
+        cases.append((item, attach_story_follow_ups(generated.document, (), observed_at=NOW)))
+
+    legacy = build_data_limited_briefing(TARGET, CRYPTO)
+    context = native_context(*cases)
+    context = replace(
+        context,
+        expected_segments=(*config.v3_segments, CRYPTO),
+        active_segments=None,
+        input_absences={"us-equity": "generation_failed"} if missing_us else {},
+        anchors_by_segment={**context.anchors_by_segment, CRYPTO: ()},
+        items_by_segment={**context.items_by_segment, CRYPTO: ()},
+        coverage_by_segment={
+            **context.coverage_by_segment,
+            CRYPTO: build_segment_coverage(CRYPTO, ()),
+        },
+    )
+    drafts = {draft.segment: draft for _, draft in cases} | {CRYPTO: legacy}
+    baseline = load_event_v3_baseline(
+        target_date=TARGET, observed_at=NOW, baseline_sha=repository.baseline
+    )
+    monkeypatch.setenv("INVESTO_DRY_RUN", "0")
+    result = await pipeline.PublishStage().execute(
+        pipeline.PipelineContext(
+            target_date=TARGET,
+            site_url_base=HttpUrl("https://example.invalid"),
+            event_config=config,
+        ),
+        {
+            "segmented_mode": True,
+            "items": [item for item, _ in cases],
+            "source_outcomes": (),
+            "segment_briefings": drafts,
+            "briefing": legacy,
+            "macro_lineage_by_segment": {},
+            "public_document_context": context,
+            "visual_asset_paths": (),
+            "event_v3_baseline": baseline,
+        },
+    )
+    assert result.data is not None and result.data["publication_committed"] is True
+    assert repository.head() == repository.remote_head() != repository.baseline
+    documents = {doc.segment: doc for doc in result.data["finalized_bundle"].documents}
+    assert set(documents) == set(drafts)
+    assert documents[CRYPTO].edition_view is None
+    assert not isinstance(documents[CRYPTO].notification_summary, EventNotificationSummaryV3)
+    for _, draft in cases:
+        terminal = documents[draft.segment]
+        assert isinstance(terminal.notification_summary, EventNotificationSummaryV3)
+        assert terminal.edition_view.edition.content_contract_version == 2
+        assert read_published_event_edition(draft.segment, TARGET).status == "available"
+    assert not any(
+        "/crypto/" in path
+        for path in _git(
+            repository.remote,
+            "ls-tree",
+            "-r",
+            "--name-only",
+            "main",
+            "archive/_meta/event_editions_v3",
+        ).stdout.splitlines()
+    )

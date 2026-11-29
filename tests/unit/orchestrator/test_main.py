@@ -807,6 +807,56 @@ def test_main_happy_path_runs_pipeline_and_exits_0(
     assert alerts == []
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("repository", "event", "target_date", "expected_exit"),
+    [
+        ("murphyGo/automation-runtime", "schedule", "", 0),
+        ("murphyGo/investo", "schedule", "", 1),
+        ("murphyGo/automation-runtime", "workflow_dispatch", "", 1),
+        ("murphyGo/automation-runtime", "schedule", "2026-11-27", 1),
+    ],
+)
+async def test_article_trial_boot_boundary(
+    monkeypatch: pytest.MonkeyPatch,
+    repository: str,
+    event: str,
+    target_date: str,
+    expected_exit: int,
+) -> None:
+    _set_env(monkeypatch)
+    for name, value in {
+        "GITHUB_ACTIONS": "true",
+        "GITHUB_REPOSITORY": repository,
+        "GITHUB_EVENT_NAME": event,
+        "GITHUB_REF": "refs/heads/main",
+        "INVESTO_RUNTIME_VISIBILITY": "private",
+        "INVESTO_LLM_PROVIDER": "codex",
+        "INVESTO_CODEX_MODEL": "gpt-6-astra",
+        "INVESTO_CODEX_HOME": "/synthetic/codex-home",
+        "INVESTO_EVENT_BRIEFING_MODE": "active",
+        "INVESTO_EVENT_ARTICLE_TRIAL": "1",
+        "INVESTO_TARGET_DATE": target_date,
+    }.items():
+        monkeypatch.setenv(name, value)
+
+    def runner(*args: Any, **kwargs: Any) -> Any:
+        pytest.fail("boot test must not access the model")
+
+    async def checkpoint() -> None:
+        pytest.fail("boot test must not checkpoint authentication")
+
+    with _stub_pipeline(monkeypatch) as calls, _capture_alerts(monkeypatch):
+        assert (
+            await main_mod._async_main(llm_runner=runner, before_publication=checkpoint)
+            == expected_exit
+        )
+    if expected_exit == 0:
+        assert calls[0]["event_config"].v3_segments == (DOMESTIC_EQUITY, US_EQUITY)
+    else:
+        assert calls == []
+
+
 def test_main_does_not_invoke_run_pipeline_on_config_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -5,14 +5,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from investo.models.event_config import EVENT_V3_ACTIVE_READY, EventExecutionConfig
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_default_and_preview_cannot_activate_public_schema_three():
-    import pytest
-
     assert EventExecutionConfig().document_schema == 2
     assert EventExecutionConfig().mode == "off"
     assert EVENT_V3_ACTIVE_READY is False
@@ -20,6 +20,42 @@ def test_default_and_preview_cannot_activate_public_schema_three():
         EventExecutionConfig(mode="active", document_schema=3).validate_publication()
     with pytest.raises(ValueError):
         EventExecutionConfig(mode="preview", document_schema=3).validate_publication()
+
+
+def test_article_trial_routes_existing_active_markets_and_leaves_crypto_in_shadow():
+    trial = EventExecutionConfig.from_env(
+        {"INVESTO_EVENT_BRIEFING_MODE": "active", "INVESTO_EVENT_ARTICLE_TRIAL": "1"}
+    )
+    trial.validate_publication()
+    assert trial.profile == "article_v2" and trial.document_schema == 3
+    assert trial.v3_segments == ("domestic-equity", "us-equity")
+    assert trial.v2_segments == ()
+    assert trial.for_segment("crypto") == EventExecutionConfig(mode="shadow")
+
+    rollback = EventExecutionConfig.from_env({"INVESTO_EVENT_BRIEFING_MODE": "active"})
+    rollback.validate_publication()
+    assert rollback.v2_segments == trial.v3_segments
+    assert rollback.for_segment("crypto") == trial.for_segment("crypto")
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"INVESTO_EVENT_ARTICLE_TRIAL": "true"},
+        {"INVESTO_EVENT_BRIEFING_MODE": "preview"},
+        {"INVESTO_EVENT_DOCUMENT_SCHEMA": "2"},
+        {"INVESTO_EVENT_GENERATION_PROFILE": "role_v1"},
+    ],
+)
+def test_article_trial_rejects_conflicting_configuration(override):
+    with pytest.raises(ValueError):
+        EventExecutionConfig.from_env(
+            {
+                "INVESTO_EVENT_BRIEFING_MODE": "active",
+                "INVESTO_EVENT_ARTICLE_TRIAL": "1",
+                **override,
+            }
+        )
 
 
 def test_honest_blocked_audit_succeeds_but_require_ready_fails():

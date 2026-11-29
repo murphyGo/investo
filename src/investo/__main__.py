@@ -46,7 +46,11 @@ from investo._internal.redaction import RedactionPolicy, redact_text
 from investo.briefing.claude_code import ClaudeRunner
 from investo.models import FailureContext, PipelineResult, PipelineStatus
 from investo.models.enrichment import ENRICHMENT_MODE_ENV, EnrichmentPolicy
-from investo.models.event_config import EVENT_MODE_ENV, EventExecutionConfig
+from investo.models.event_config import (
+    EVENT_ARTICLE_TRIAL_ENV,
+    EVENT_MODE_ENV,
+    EventExecutionConfig,
+)
 from investo.models.news_window import NewsWindowConfig
 from investo.notifier import BriefingPublisher, OperatorAlerter
 from investo.notifier._telegram import send_message as _telegram_send
@@ -592,6 +596,22 @@ async def _async_main(
                 event_options["event_config"] = event_config
         except ValueError as exc:
             raise ConfigError.for_bad_value(EVENT_MODE_ENV, str(exc)) from None
+        if event_config.article_trial:
+            from investo.orchestrator.codex_runtime import validate_private_context
+            from investo.orchestrator.codex_secrets import AuthPersistenceError
+
+            try:
+                validate_private_context(dict(os.environ))
+                if (
+                    config.provider != "codex"
+                    or os.environ.get("GITHUB_EVENT_NAME") != "schedule"
+                    or target_date_override is not None
+                ):
+                    raise AuthPersistenceError()
+            except AuthPersistenceError:
+                raise ConfigError.for_bad_value(
+                    EVENT_ARTICLE_TRIAL_ENV, "requires the private scheduled Codex runtime"
+                ) from None
         try:
             enrichment_policy = EnrichmentPolicy.from_env(os.environ)
             enrichment_policy.validate_activation()
