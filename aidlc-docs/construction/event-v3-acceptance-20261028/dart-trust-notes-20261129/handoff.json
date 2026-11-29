@@ -1,0 +1,53 @@
+{
+  "delivery_branch": "codex/dart-trust-notes-20261129",
+  "final_application_sha": "46b943dbfe531808d50633cba3e8c61505e837a1",
+  "private_workflow_sha": "e168acd8345aa224fd294ef487fbd8392378a357",
+  "quality_run": 46242359327,
+  "preparation_run": 46243582062,
+  "retrospective_article_run": 46243636153,
+  "current_article_run": 46243757978,
+  "source_format_validation_complete": true,
+  "current_raw_xml_matches_archived_sample": true,
+  "current_shared_preparation_positives": 1,
+  "retrospective": {
+    "date": "2026-11-26",
+    "new_collection_date_kst": "2026-11-29",
+    "prepared_dart": 1,
+    "dart_in_classifier_input": 1,
+    "complete_note_chars": 328,
+    "events": 0,
+    "detailed_articles": 0
+  },
+  "current_date": {
+    "date": "2026-11-29",
+    "dart_candidates": 0,
+    "provider_status": "013",
+    "classification_valid": false,
+    "failure_code": "context.status_unbound",
+    "source_of_rejected_fact": "yonhap-market",
+    "final_edition": false,
+    "detailed_articles": null
+  },
+  "repository_variable_count_verified": 10,
+  "updated_dedicated_pins": [
+    "REVIEWED_DART_PREPARATION_SHA",
+    "REVIEWED_EVENT_PREVIEW_SHA"
+  ],
+  "production_pin": "378bccee40065441d181f8ca2816a91907567634",
+  "qualification_pin": "6ac349feddfdf007be6c9334aca3c45a28689082",
+  "environment_variables": {},
+  "model_calls_total": 2,
+  "publications": 0,
+  "notifications": 0,
+  "canonical_local_qualified": "3/8",
+  "canonical_runtime_qualified": 0,
+  "activation_ready": false,
+  "human_accepted": 0,
+  "human_required": 12,
+  "external_recall": null,
+  "genuine_v3_scheduled_accepted": 0,
+  "remaining": [
+    "Verify a current-day detailed article against an eligible current disclosure and contemporaneous human review.",
+    "Use the captured decision in a datelined 11/29 market-news summary to validate Korean decision grammar separately, including attribution, negation, deferral and decision versus completed action."
+  ]
+}

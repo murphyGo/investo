@@ -1,0 +1,53 @@
+{
+  "run_id": 46243582062,
+  "job_id": 141285611464,
+  "job_started": "2026-11-29T08:38:48Z",
+  "job_finished": "2026-11-29T08:39:09Z",
+  "conclusion": "success",
+  "application_sha": "46b943dbfe531808d50633cba3e8c61505e837a1",
+  "workflow_head": "e168acd8345aa224fd294ef487fbd8392378a357",
+  "workflow_file_sha256": "431bed3f9741900c8bf4bc600a65559ce2d3db7369eeccdbe25f6dab9c8286da",
+  "artifact_id": 15302757032,
+  "ciphertext_bytes": 10676,
+  "ciphertext_sha256": "cb9310927859d3271c84302ecd9488dbcf47ec7f820741b3945f69cdb8f4838d",
+  "files_sha256": {
+    "http-recording.json": "34fe8e41b00bfc60d40ce484fb6313cb188f7cd355f654dccb00bf9d6c6e67bd",
+    "input-items.json": "1501fa8829195ff161484c403e3cbef54f1a94ba3f7c9928023301a0ce54a65d",
+    "manifest.json": "330216cd50eb369be0b98d59ff86e445a03a65e2ef440768f70d6778208e5945",
+    "native-contexts.json": "02d3a2137b1fc71ea2a840638c442d5b04bd737613acbf623fe429fb446b46e3",
+    "prepared-items.json": "ce5f97eb0b09a49baa8d79c48a9a442ca683c659de9bbe76f2d5c30bd72f4485"
+  },
+  "all_ten_variables_verified": true,
+  "empty_environment_verified": true,
+  "checkout_and_job_clocks_verified": true,
+  "manifest": {
+    "status": "completed",
+    "reason": "independent_review_pending",
+    "original_filing": "20261126000356",
+    "parser_profile": "trust-termination-notes",
+    "input_count": 1,
+    "enriched_count": 1,
+    "blocked_count": 0,
+    "native_context_count": 1,
+    "request_count": 3,
+    "model_call_count": 0,
+    "elapsed_seconds": 1.232021,
+    "runtime_qualified": false,
+    "activation_ready": false,
+    "publication_committed": false,
+    "notification_sent": false
+  },
+  "positive_replays": [
+    {
+      "filing_no": "20261126000356",
+      "field_slots": 5,
+      "field_refs": 30,
+      "note_chars": 328,
+      "xml_bindings": 32,
+      "native_context_sha256": "b1a353368c42624e942713c158c6ecb429f5c2032c06af0b203549e153015db0",
+      "xml_sha256": "ef9ea0858c6d22d651df1925001ffe575250bfd49b67f63ab574718bfba40918",
+      "projection_chars": 1042
+    }
+  ],
+  "replay": "pass"
+}

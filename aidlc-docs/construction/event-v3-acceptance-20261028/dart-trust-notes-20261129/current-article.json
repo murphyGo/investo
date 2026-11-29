@@ -1,0 +1,72 @@
+{
+  "run_id": 46243757978,
+  "job_id": 141286156492,
+  "job_started": "2026-11-29T08:41:04Z",
+  "job_finished": "2026-11-29T08:42:27Z",
+  "conclusion": "failure",
+  "application_sha": "46b943dbfe531808d50633cba3e8c61505e837a1",
+  "workflow_head": "e168acd8345aa224fd294ef487fbd8392378a357",
+  "workflow_file_sha256": "c187f231c5e117d0be092d7e9297757f69ba023bc541b85428422b5c27f7625c",
+  "artifact_id": 15303011769,
+  "ciphertext_bytes": 34493,
+  "ciphertext_sha256": "d4b366778de16a22dc7fb37234eca96cd566c74cd982bb10685b47f8eff6dd10",
+  "files_sha256": {
+    "dart-http-recording.json": "9d4c9d5980eefbfac8fbefdfc7565bd87d91c3c53e96eb1f927940c5b5af8491",
+    "manifest.json": "bf5094a4c4de4e4adc7b70ac8b9b618c3f5ff4db414db263566b2a8cb62a8938",
+    "model-recording.json": "93b1f6cf17082db3f07b85b82be1514dff65bf408dc99d2eb8d09f72152affdc",
+    "source-evidence.json": "b410f8395828f78f2c01432ed7f58609008bbb95b87a196ee4e041665447658a"
+  },
+  "all_ten_variables_verified": true,
+  "empty_environment_verified": true,
+  "checkout_and_job_clocks_verified": true,
+  "receipt": {
+    "code": "preview.execution_failed",
+    "failure_code": "context.status_unbound",
+    "status": "failed"
+  },
+  "verification": {
+    "terminal_status": "failed",
+    "target_date": "2026-11-29",
+    "routed_items": 44,
+    "selected_contexts": 37,
+    "prompt_documents": 14,
+    "prompt_dart_documents": 0,
+    "model_calls_started": 1,
+    "first_model_prompt_rebuilt": true,
+    "first_response_validation_error": "context.status_unbound"
+  },
+  "discovery_replayed": true,
+  "responses": {
+    "discovery": 1,
+    "preparation": 0,
+    "model": 1
+  },
+  "b001_returned_rows": 0,
+  "provider_status_codes": [
+    "013"
+  ],
+  "discovered_dart": 0,
+  "dart_body_ready": 0,
+  "response_diagnostic": {
+    "validated": false,
+    "proposed_events": 1,
+    "source": "yonhap-market",
+    "source_items_in_proposal": 2,
+    "facts_in_proposal": 1,
+    "value_kind": "text",
+    "claimed_status": "actual",
+    "subject_refs": 1,
+    "predicate_refs": 1,
+    "value_refs": 1,
+    "status_refs": 1,
+    "assertion_hints_in_either_input": 0,
+    "validation_failure": "context.status_unbound",
+    "validation_function": "text_fact_frame",
+    "terminal_edition_present": false,
+    "accepted_event_count": null,
+    "selected_refs_nonempty": true,
+    "source_reports_decision": true,
+    "unsupported_frame": "A decision verb outside the recognized set in a datelined summary; the existing text-status verifier could not match a supported frame.",
+    "decision_distinguished_from_completed_action": true
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "application_sha": "46b943dbfe531808d50633cba3e8c61505e837a1",
+  "source_parser_sha": "e91a3ce5fc9fbcac396598c7406da3eb5c13c8f4",
+  "historical_capture_run": 45814759782,
+  "reviewed_boundaries": [
+    "Legacy trust-termination v1 output unchanged on accepted input",
+    "All four dotted calendar dates require exact eight-digit XML attributes",
+    "One plain note paragraph up to 480 characters, adjacent references each at most 240",
+    "Other seven matrix rows and normal defaults retained",
+    "Private profile selection consistent across preparation, discovery, article evidence and CI fixtures"
+  ],
+  "code_review": {
+    "reviewer": "dart_schedule_review",
+    "pytest_passed": 161,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0
+  },
+  "capture_review": {
+    "reviewer": "dart_runtime_review",
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "scope": "Two private workflow files, preparation and historical/current article capture, all variable snapshots, pin updates and Stage 1 reconstruction"
+  },
+  "offline_reconstruction": {
+    "candidates": 137,
+    "contexts": 41,
+    "first_prompt_documents": 13,
+    "first_prompt_dart_documents": 1,
+    "first_prompt_complete_note_occurrences": 1,
+    "first_prompt_context_byte_limit": 23649,
+    "xml_note_chars": 328,
+    "adjacent_reference_chars": [
+      240,
+      88
+    ],
+    "model_calls": 0,
+    "external_source_requests": 0
+  }
+}

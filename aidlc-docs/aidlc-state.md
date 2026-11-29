@@ -562,3 +562,9 @@ privateHEADaef573a7, previewpin386d1390·preparationpin4737ec42만 필요한 범
 최종39f75729/CI45812557093은8361PASS/1skip·JS39·Ruff889/mypy375·정책/strictdocs9.12초통과다. 수정실제45814759782에서B00148행→지원1/full조회·discovery1GET+최신Y/XML2GET을확인했다. 원문날짜가YYYY.MM.DD·주석328자로기존파서한국어날짜/240자주석계약밖이라정상차단,본문/nativeDART/기사양성0·model1/events0/source_limited다. source discovery양성1만인정하고전체DART coverage·중요사건부재를주장하지않는다. 암호문62816bytes/6파일·원문/입력/문맥/모델/시각/checkout/전후변수재생과독립실제C/H/M/L0이다. 첫실행실패도별도보존한다.
 
 privateHEADaef573a7·previewpin39f75729,production378bccee/preparation4737ec42/qualification6ac349fe·다른변수·빈환경·예약·게시/알림/cursor/receipt를보존했다. 하위계획5/5만완료하며canonical local3/8/runtime0/activationfalse·human0/12·externalrecallnull·v3예약수용0·부모u173/u184/u172/u171미완료를유지한다. 다음은관측된날짜표기·328자전체주석의bounded근거지원/별도자격과현재DART상세기사검증이다. 공유dirty소스/HEAD/index를보존했고코드는codex/dart-discovery-20261126에있다. [세션](../docs/sessions/2026-11-26-dart-discovery.md), [인계](construction/event-v3-acceptance-20261028/dart-discovery-20261126/handoff.json).
+
+### 2026-11-29 — DART 신탁계약 해지 공시 날짜와 전체 주석 검증
+
+새 미리보기 파서로 11월 26일 공시의 날짜 4개와 주석 328자를 검증했다. 11월 29일 실제 본문 준비 46243582062에서 1건이 준비됐고, 11월 26일자 기사 재검증 46243636153에서 모델에 주석 전체가 전송됐다. 분류된 사건과 상세 기사는 0건이었다. 11월 29일자 실행 46243757978은 당일 B001 데이터가 없었고, 다른 뉴스의 사실 상태를 입증하지 못해 최종판을 생성하지 못했다. 애플리케이션 커밋은 `46b943db`, 전체 CI는 8,384개 통과·1개 건너뜀이다. 당일 DART 상세 기사와 사람 검수는 미완료다.
+
+[세션](../docs/sessions/2026-11-29-dart-trust-notes.md) · [결과와 후속 검증](construction/event-v3-acceptance-20261028/dart-trust-notes-20261129/handoff.json)

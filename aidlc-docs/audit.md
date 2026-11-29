@@ -8496,3 +8496,9 @@ privateHEADaef573a7, previewpin386d1390·preparationpin4737ec42만 필요한 범
 ### 2026-11-26 — DART discovery bounded 완료
 
 최종39f75729 exactCI45812557093 PASS(8361/1skip). 실제45814759782 지원발견1/3GET,원문계약밖parser_unsupported로본문·기사0/model1. source/원문/모델/시각/전체변수재생·독립검수C/H/M/L0. 전용previewpin만필요한범위로갱신했고production/예약/게시/알림/cursor/receipt0. 최초실패증거보존. 하위계획5/5,상위unit/canonical/human/운영인수는미완료. 다음원문표기·전체주석gap을인계문서에구체화했다.
+
+### 2026-11-29 — 신탁계약 해지 공시의 근거 검증 완료
+
+11월 26일 공시에서 실패한 점 표기 날짜와 328자 주석을 새 미리보기 프로필로 지원했다. 격리 브랜치에서 코드 검수, 전체 CI 46242359327, 비공개 본문 준비와 두 대상일 기사 검증을 진행했다. 기사 모델에 공시 주석 전체가 전달됐다. 11월 29일자 분류 실패는 별도 기록했다. 준비와 기사 미리보기용 코드 버전 두 개를 갱신했고, 모델 호출 2회·게시 0건이었다.
+
+[교차검수](../docs/cross-checks/2026-11-29-dart-trust-notes.md)

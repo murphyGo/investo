@@ -1,0 +1,55 @@
+{
+  "scope": "Independent offline review of the encrypted private workflow results, without new calls to OpenDART or a model.",
+  "preparation": {
+    "run": 46243582062,
+    "reviewer": "dart_schedule_review",
+    "decrypted_files_verified": 5,
+    "listing_and_xml_replayed": true,
+    "complete_328_char_note_verified": true,
+    "all_xml_bindings_verified": 32,
+    "native_replayed": true,
+    "store_permissions_verified": true,
+    "code_and_job_clocks_verified": true,
+    "all_variables_verified": true
+  },
+  "retrospective_article": {
+    "run": 46243636153,
+    "reviewer": "dart_runtime_review",
+    "decrypted_files_verified": 6,
+    "whole_note_in_first_model_input": true,
+    "model_input_rebuilt": true,
+    "counts": {
+      "model_calls": 1,
+      "dart_documents": 1,
+      "classified_events": 0,
+      "detailed_articles": 0
+    },
+    "edition_verified": true
+  },
+  "current_article": {
+    "run": 46243757978,
+    "reviewer": "dart_runtime_review",
+    "source_query_result": "013",
+    "body_eligible_disclosures": 0,
+    "failure_reproduced": "context.status_unbound",
+    "defect_location": "Current closed Korean text-fact grammar does not recognize this decision sentence and verb. All four literal reference groups are present.",
+    "final_edition": false,
+    "decrypted_files_verified": 4,
+    "model_input_rebuilt": true,
+    "job_clocks_and_checkout_verified": true,
+    "b001_pages_verified": 1,
+    "raw_model_records": 1,
+    "routed": 44,
+    "native_contexts": 37,
+    "prompt_documents": 14,
+    "prompt_dart_documents": 0,
+    "edition_or_markdown_present": false
+  },
+  "review_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "scope": "Capture integrity and accuracy of the recorded outcomes, including the failed current-date classification."
+  }
+}

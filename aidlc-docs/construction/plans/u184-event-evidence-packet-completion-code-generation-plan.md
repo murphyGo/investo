@@ -101,3 +101,9 @@ private40926975241의 DART1GET/HTTP200에서 ZIP13,524/XML79,039bytes·980nodes 
 ### 2026-11-26 bounded DART discovery 후속
 
 39f75729/CI45812557093(8361PASS1skip)과실제45814759782에서지원profile선정→cap전발견·실제48행중1건을검증했다. 초기전체행접수번호날짜가정오류를수정했고기존선택identity/Y/XML은보존한다. 최종3GET/model1,원문날짜표기·주석길이가기존계약밖이라본문/native/기사양성0·source_limited다. discovery양성1만인정하며본Step·unit전체를완료하지않는다. 다음은관측된날짜표기와328자전체주석의별도bounded지원·자격/현재기사검증이다. [인계](../event-v3-acceptance-20261028/dart-discovery-20261126/handoff.json).
+
+### 2026-11-29 — DART 신탁계약 해지 공시 날짜와 주석
+
+실제 공시의 날짜 4개와 주석 328자 전체를 본문 및 기사 모델 입력에서 확인했다. 11월 26일자 재검증은 상세 기사 0건, 11월 29일자는 해당 양식 0건과 다른 뉴스의 상태 검증 실패로 종료됐다. 당일 상세 기사 검증은 계속 열린 상태다.
+
+[검증 기록](../event-v3-acceptance-20261028/dart-trust-notes-20261129/handoff.json)

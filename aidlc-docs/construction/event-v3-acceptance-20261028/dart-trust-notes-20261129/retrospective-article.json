@@ -1,0 +1,115 @@
+{
+  "run_id": 46243636153,
+  "job_id": 141285785037,
+  "job_started": "2026-11-29T08:39:32Z",
+  "job_finished": "2026-11-29T08:40:41Z",
+  "conclusion": "success",
+  "application_sha": "46b943dbfe531808d50633cba3e8c61505e837a1",
+  "workflow_head": "e168acd8345aa224fd294ef487fbd8392378a357",
+  "workflow_file_sha256": "c187f231c5e117d0be092d7e9297757f69ba023bc541b85428422b5c27f7625c",
+  "artifact_id": 15303570274,
+  "ciphertext_bytes": 37360,
+  "ciphertext_sha256": "b84cca79a5b1f85c46f3fe1067684740ef413f7e869117d31f5cc7affe96f760",
+  "files_sha256": {
+    "dart-http-recording.json": "a0640842fffa8f5189e7c84f050d1458164cb22c5d6b18f63a5a57a0fa88cf16",
+    "edition.json": "c12a3e66ed9935dd6c7755263bf4cf8c3997f34a91d11d405fd541554f530ba5",
+    "manifest.json": "eb01b52c44744fbc7d5e418a0f3b31c697ae845a56fe8bc3515d7dad13cb6d9c",
+    "model-recording.json": "e63d786b3872aebad1e6c5bb51891413413396e9d15ab09556e2d87d7af5d570",
+    "preview.md": "199f790aa150d8a2700c4f0ed6161117de612e7025b07c8ac7b96e0e95900cae",
+    "source-evidence.json": "f75dd3261dc82a216985e6b36a12a4094f63242c66da3f88aff47a7ab5d11d77"
+  },
+  "all_ten_variables_verified": true,
+  "empty_environment_verified": true,
+  "checkout_and_job_clocks_verified": true,
+  "receipt": {
+    "article_content_status": "content_not_ready",
+    "article_profile": "article_v2",
+    "availability": "source_limited",
+    "classified_event_count": 0,
+    "collected_item_count": 156,
+    "dart_body_preview": true,
+    "dart_discovery": {
+      "parser_version": "dart-trust-termination-notes-6.2-v2",
+      "query_scope": "B001:selected_parser",
+      "window_coverages": [
+        {
+          "basis": "provider_pagination",
+          "cap_reached": false,
+          "completeness": "full",
+          "earliest_observed": null,
+          "end_utc": "2026-11-26T15:00:00+00:00",
+          "latest_observed": null,
+          "pages": 1,
+          "parse_failures": 0,
+          "requested_start": "2026-11-25T15:00:00+00:00",
+          "source_name": "dart-disclosure"
+        }
+      ]
+    },
+    "dart_parser_profile": "trust-termination-notes",
+    "detailed_article_count": 0,
+    "document_schema": 3,
+    "enrichment_request_count": 2,
+    "input_manifest_hash": "649799345b1594bb5ad554a16db1bbaf55bdc4e32ce478f7b0d9559eb8c25512",
+    "markdown_sha256": "199f790aa150d8a2700c4f0ed6161117de612e7025b07c8ac7b96e0e95900cae",
+    "model_call_count": 1,
+    "projection_sha256": "b47b45ff52c87d6d1a232b8be455186ce9d39fe181eea86fddb59d58172e6fcd",
+    "routed_item_count": 17,
+    "segment": "domestic-equity",
+    "slot_qualification_sha256": "04a6f7a5ea982f7e63a85b982c9c8554569b0673ac30c0071346ec5103ad82b2",
+    "source_qualification_hash": "dceb120028f8b09ac4ba5e258411d4e9572e64cfe8baef233efeb4453b96e6a8",
+    "source_status_counts": {
+      "failed": 3,
+      "ok": 29,
+      "zero": 13
+    },
+    "status": "sealed",
+    "target_date": "2026-11-26",
+    "terminal_event_count": 0
+  },
+  "verification": {
+    "terminal_status": "sealed",
+    "target_date": "2026-11-26",
+    "routed_items": 17,
+    "selected_contexts": 17,
+    "prompt_documents": 13,
+    "prompt_dart_documents": 1,
+    "model_calls_started": 1,
+    "first_model_prompt_rebuilt": true,
+    "classified_events": 0,
+    "classified_dart_events": 0,
+    "edition_validated": true,
+    "draft_articles": 0,
+    "draft_digests": 0,
+    "draft_documents": 13,
+    "dart_articles": 0
+  },
+  "discovery_replayed": true,
+  "responses": {
+    "discovery": 1,
+    "preparation": 2,
+    "model": 1
+  },
+  "b001_returned_rows": 47,
+  "provider_status_codes": [
+    "000"
+  ],
+  "discovered_dart": 1,
+  "dart_body_ready": 1,
+  "verified_target_note": {
+    "filing": "20261126000356",
+    "found": true,
+    "body_ready": true,
+    "note_in_model_input": true,
+    "note_chars_in_model_input": 328,
+    "model_calls": 1,
+    "detailed_articles": 0,
+    "model_input_documents": 13,
+    "note_hash": "650d787c4e7dd6eaa89242adf2d66a0c8ffb28e303f62b8c37df120a08f0772b",
+    "target_documents_in_first_prompt": 1,
+    "dart_documents_in_first_prompt": 1,
+    "note_occurrences_in_target_chunks": 1,
+    "in_draft_documents": 1,
+    "terminal_events": 0
+  }
+}
