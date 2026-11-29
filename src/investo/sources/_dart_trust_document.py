@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from datetime import datetime
+from datetime import date, datetime
 from types import MappingProxyType
 from zoneinfo import ZoneInfo
 
@@ -30,6 +30,7 @@ from investo.sources._dart_document import (
 from investo.sources.dart_disclosure import DartDisclosureAdapter
 
 PARSER_VERSION = "dart-trust-termination-6.2-v1"
+NOTES_PARSER_VERSION = "dart-trust-termination-notes-6.2-v2"
 REPORT_NAME = "주요사항보고서(자기주식취득신탁계약해지결정)"
 _NUMBER = re.compile(r"(?:0|[1-9][0-9]*|[1-9][0-9]{0,2}(?:,[0-9]{3})+)")
 # Row and column ownership are as important as the provider's field codes.
@@ -80,6 +81,18 @@ def _grid(table: Element) -> list[list[Element]]:
     return [[occupied[y, x] for x in range(6)] for y in range(17)]
 
 
+def _field_date(node: Element, extended_notes: bool) -> date:
+    text = _text(node)
+    if extended_notes and re.fullmatch(r"[0-9]{4}\.[0-9]{2}\.[0-9]{2}", text):
+        if node.attrib.get("AUNITVALUE") != text.replace(".", ""):
+            raise DartDocumentError("dart.source_mismatch")
+        try:
+            return date.fromisoformat(text.replace(".", "-"))
+        except ValueError:
+            raise DartDocumentError("dart.schema_unsupported") from None
+    return _date_value(node)
+
+
 def _parse(
     item: NormalizedItem,
     data: bytes,
@@ -87,6 +100,7 @@ def _parse(
     response_sha256: str,
     received_at: datetime,
     forbidden_token: bytes,
+    extended_notes: bool,
 ) -> DartDocumentEvidence:
     received_at = evidence_clock_utc(received_at)
     metadata = item.raw_metadata
@@ -148,7 +162,8 @@ def _parse(
 
     def add(name: str, node: Element) -> None:
         text = _text(node)
-        if not text or len(text) > 240:
+        limit = 480 if extended_notes and name == "notes" else 240
+        if not text or len(text) > limit:
             raise DartDocumentError("dart.context_budget")
         values.append((name, node, text))
 
@@ -185,7 +200,8 @@ def _parse(
         if not _NUMBER.fullmatch(value) and not (code != "CLN_PRC_PRE" and value == "-"):
             raise DartDocumentError("dart.schema_unsupported")
     dates = {
-        code: _date_value(fields[code]) for code in ("CNL_BGN", "CNL_END", "CNL_SCH", "DEC_DATE")
+        code: _field_date(fields[code], extended_notes)
+        for code in ("CNL_BGN", "CNL_END", "CNL_SCH", "DEC_DATE")
     }
     cover = _one(
         [s for s in root.findall(".//SECTION-1") if s is not section and bool(s.findall("./TITLE"))]
@@ -227,6 +243,12 @@ def _parse(
     note = _one(notes)
     if note.tag != "P":
         raise DartDocumentError("dart.schema_unsupported")
+    if extended_notes and (
+        len(note)
+        or any((node.tail or "").strip() for node in [heading, *following[:end]])
+        or any(node.tag != "P" or len(node) for node in following[:end])
+    ):
+        raise DartDocumentError("dart.schema_unsupported")
     add("notes", note)
     projection = "\n".join(f"{name}: {value}" for name, _, value in values)
     if len(projection) > 1200:
@@ -254,12 +276,15 @@ def _parse(
     cursor = 0
     for name, _, value in values:
         start = cursor + len(name) + 2
-        positions[name] = ContextRef(
-            document_id=context.document_id,
-            revision_id=context.revision_id,
-            chunk_id=chunk.chunk_id,
-            start=start,
-            end=start + len(value),
+        positions[name] = tuple(
+            ContextRef(
+                document_id=context.document_id,
+                revision_id=context.revision_id,
+                chunk_id=chunk.chunk_id,
+                start=start + offset,
+                end=start + min(offset + 240, len(value)),
+            )
+            for offset in range(0, len(value), 240)
         )
         cursor = start + len(value) + 1
     summary = next(c for c in context.chunks if c.source_locator.startswith("summary:"))
@@ -298,7 +323,9 @@ def _parse(
             "CNL_ESTK",
         ),
     }
-    refs = {name: tuple(positions[key] for key in keys) for name, keys in groups.items()}
+    refs = {
+        name: tuple(ref for key in keys for ref in positions[key]) for name, keys in groups.items()
+    }
     refs["filing_locator"] = (
         ContextRef(
             document_id=context.document_id,
@@ -327,8 +354,33 @@ def _parse(
         bindings,
         response_sha256,
         hashlib.sha256(raw).hexdigest(),
-        PARSER_VERSION,
+        NOTES_PARSER_VERSION if extended_notes else PARSER_VERSION,
     )
+
+
+def _parse_checked(
+    item: NormalizedItem,
+    data: bytes,
+    *,
+    response_sha256: str,
+    received_at: datetime,
+    forbidden_token: bytes,
+    extended_notes: bool,
+) -> DartDocumentEvidence:
+    """No live permission; return only exact source literals or a closed error."""
+    try:
+        return _parse(
+            item,
+            data,
+            response_sha256=response_sha256,
+            received_at=received_at,
+            forbidden_token=forbidden_token,
+            extended_notes=extended_notes,
+        )
+    except DartDocumentError:
+        raise
+    except (ValueError, TypeError, KeyError, IndexError, EOFError):
+        raise DartDocumentError("dart.source_mismatch") from None
 
 
 def parse_dart_trust_document(
@@ -339,16 +391,29 @@ def parse_dart_trust_document(
     received_at: datetime,
     forbidden_token: bytes = b"",
 ) -> DartDocumentEvidence:
-    """No live permission; return only exact source literals or a closed error."""
-    try:
-        return _parse(
-            item,
-            data,
-            response_sha256=response_sha256,
-            received_at=received_at,
-            forbidden_token=forbidden_token,
-        )
-    except DartDocumentError:
-        raise
-    except (ValueError, TypeError, KeyError, IndexError, EOFError):
-        raise DartDocumentError("dart.source_mismatch") from None
+    return _parse_checked(
+        item,
+        data,
+        response_sha256=response_sha256,
+        received_at=received_at,
+        forbidden_token=forbidden_token,
+        extended_notes=False,
+    )
+
+
+def parse_dart_trust_notes_document(
+    item: NormalizedItem,
+    data: bytes,
+    *,
+    response_sha256: str,
+    received_at: datetime,
+    forbidden_token: bytes = b"",
+) -> DartDocumentEvidence:
+    return _parse_checked(
+        item,
+        data,
+        response_sha256=response_sha256,
+        received_at=received_at,
+        forbidden_token=forbidden_token,
+        extended_notes=True,
+    )

@@ -33,6 +33,7 @@ DartParserVersion = Literal[
     "dart-cb-terms-correction-6.4-v2",
     "dart-cb-schedule-6.4-v1",
     "dart-trust-termination-6.2-v1",
+    "dart-trust-termination-notes-6.2-v2",
 ]
 ENRICHMENT_MODE_ENV = "INVESTO_EVENT_ENRICHMENT_MODE"
 EVENT_ENRICHMENT_ACTIVE_READY = False
@@ -211,6 +212,7 @@ class DartTransportQualification(EventModel):
             "dart-cb-correction-6.4-v1",
             "dart-cb-schedule-6.4-v1",
             "dart-trust-termination-6.2-v1",
+            "dart-trust-termination-notes-6.2-v2",
         }:
             if (
                 self.projection_version != "dart-field-paragraph-v1"

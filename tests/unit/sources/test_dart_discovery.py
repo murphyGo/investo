@@ -101,8 +101,10 @@ async def test_support_beyond_general_first_hundred_and_thirty_item_cap():
 
 @pytest.mark.parametrize("parser", sorted(DART_PARSER_VERSIONS))
 async def test_selected_profile_eligibility_precedes_cap(parser):
-    selected = TRUST_REPORT if parser == TRUST else CB_REPORT
-    other = CB_REPORT if parser == TRUST else TRUST_REPORT
+    selected = (
+        TRUST_REPORT if parser in {TRUST, "dart-trust-termination-notes-6.2-v2"} else CB_REPORT
+    )
+    other = CB_REPORT if parser in {TRUST, "dart-trust-termination-notes-6.2-v2"} else TRUST_REPORT
     result, _ = await fetch(
         [
             page(

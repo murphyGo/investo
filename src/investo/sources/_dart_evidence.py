@@ -25,9 +25,13 @@ from investo.sources._dart_document import parse_dart_document as _parse
 from investo.sources._dart_document import parse_dart_schedule_document as _parse_schedule
 from investo.sources._dart_terms_document import PARSER_VERSION as TERMS_PARSER_VERSION
 from investo.sources._dart_terms_document import parse_dart_terms_document
+from investo.sources._dart_trust_document import (
+    NOTES_PARSER_VERSION,
+    parse_dart_trust_document,
+    parse_dart_trust_notes_document,
+)
 from investo.sources._dart_trust_document import PARSER_VERSION as TRUST_PARSER_VERSION
 from investo.sources._dart_trust_document import REPORT_NAME as TRUST_REPORT_NAME
-from investo.sources._dart_trust_document import parse_dart_trust_document
 from investo.sources.dart_disclosure import DartDisclosureAdapter
 
 DartRequestKind = Literal["listing", "document"]
@@ -35,6 +39,7 @@ _PARSERS = {
     "dart-cb-correction-6.4-v1": _parse,
     TERMS_PARSER_VERSION: parse_dart_terms_document,
     TRUST_PARSER_VERSION: parse_dart_trust_document,
+    NOTES_PARSER_VERSION: parse_dart_trust_notes_document,
     "dart-cb-schedule-6.4-v1": _parse_schedule,
 }
 DART_PARSER_VERSIONS = frozenset(_PARSERS)
@@ -77,7 +82,7 @@ def dart_identity(
         raise DartRequestError("parser_unsupported")
     expected_report = (
         TRUST_REPORT_NAME
-        if parser_version == TRUST_PARSER_VERSION
+        if parser_version in {TRUST_PARSER_VERSION, NOTES_PARSER_VERSION}
         else "[기재정정]주요사항보고서(전환사채권발행결정)"
     )
     filing = item.raw_metadata.get("rcept_no")
