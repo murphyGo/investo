@@ -73,3 +73,8 @@ viewport기록은render된finalHTML과exactcodeSHA에 연결한다. browser불�
 사용자의 개발·계속 진행·커밋/푸시 지시를 적용했다. native 구현 SHA `ca631e245d0341c09ea1671c32c4286dbd2c9c3a`, 원격 UI/섹터 통합 기준 `55c00fc85e2828f62cd69d5583afd3761ef86d45`.
 
 In progress — 7/8; viewport pending. [공통 검증](../event-news-v3/implementation-evidence.md), [번호별 AC 대조](../../../docs/cross-checks/2026-10-12-event-news-v3.md), [private 수용·전환 handoff](../event-news-v3/private-acceptance-and-cutover-runbook.md). 구현과 실제 사람/운영 수용을 구별하며 v3 active는 false다.
+
+
+## 2026-11-29 Step7 부분 진척
+
+실제 봉인 미리보기1건의6입력 hash/Markdown 동일 재생과 명시적 합성3상태를 기존 표면 owner로 구성했다. 최종 HTML10종·CSS hash·strictbuild와 로컬 검수 화면은 준비됐으나 실제 브라우저 연결이 없어 viewport/스크린샷0이다. Step7/AC-171.6은 계속 미완료며 전체 native state 행렬의 빈칸도 남는다. 이 과정에서 검증된 한글 OG 깨짐·면책 겹침만 별도로 수리해 Linux CI와 독립실물검수를 마치고 기존-mode 운영 코드/폰트 설정에 반영했다. [세션](../../../docs/sessions/2026-11-29-u171-reader-raster.md) · [범위별 결과와 인계](../event-v3-acceptance-20261028/reader-viewport-20261126/handoff.json). human0/12·v3예약0·전환 미실시를 유지한다.

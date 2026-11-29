@@ -8468,3 +8468,8 @@ u173Step4/u184Step5의 기존 schedule v1 전달본(d6ce1050)과 actual450597396
 정확한556900e7/CI45130380087은8228PASS/1knownskip·Node39·Ruff881·mypy372·정책/strictdocs6.92초 PASS, 공유tree239PASS 및 index 보존이다. 실제450597의5파일hash·원래clock·공통owner2Mock응답→native927c 재생이며 새sourceHTTP/모델/게시/알림/ledger/cursor0이다. 다른 작업의 preview pin5d9885d2/privateHEAD64981a4f 갱신을 보존했고 이번작업의 private변수writes0, DART workflow/pin3eafd2bc는 그대로다.
 
 이 하위계획6/6만 완료한다. canonicallocal3/8·runtime0/activationfalse·v2live미수용·human0/12·v3예약수용0·u171viewport/상위u173·u184미완료를 유지한다. [세션](../docs/sessions/2026-11-23-dart-contract-terms-v2.md), [증거](construction/event-v3-acceptance-20261028/dart-correction-v2-20261123/evidence.json), [인계](construction/event-v3-acceptance-20261028/dart-correction-v2-20261123/handoff.json).
+
+
+### 2026-11-29 — u171 reader 준비 및 기존-mode OG 유지보수 전달
+
+사용자 계속 진행 지시로 dev-investo와 독립QA를 적용했다. 실제 봉인 재생/HTML10종은 준비됐으나 브라우저 unavailable로 viewport0을 유지한다. Linux 실물에서 한글 깨짐 뒤 면책 겹침을 발견해 폰트preflight와 OGmetrics만 수정했다. 공개e488/CI46243640753은8230PASS/1skip, 운영4fd/CI46243642537은7592PASS/1skip이며 정적/정책/docs·직접PNG/독립검수 C/H/M/L0이다. private e168의외부DART변경을 보존한84c55에서 정확2fontdelta를 적용했고 productionpin378→4fd1개만 변경, 나머지9변수·빈env 동일 readback이다. 수동generation/source/model/publish/notify/ledger/cursor0. u171Step7·human0/12·v3예약0·상위source/기사/성능/운영수용은 열어둔다. [검증](../docs/cross-checks/2026-11-29-u171-reader-raster.md).

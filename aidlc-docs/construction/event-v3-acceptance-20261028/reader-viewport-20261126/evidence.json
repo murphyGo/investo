@@ -1,0 +1,121 @@
+{
+  "record_date": "2026-11-29",
+  "scope": "u171 Step7 partial reader preparation; Korean raster and OG layout maintenance",
+  "renderer_sha": "4737ec42fc287a37d70cdf1c587cd3db72a5c63b",
+  "actual_producer_sha": "386d1390b153de9b47b4e7a731dbb08518d9d17e",
+  "actual_run_id": 45143245424,
+  "actual_files_hash_verified": 6,
+  "actual_sealed_markdown_reproduced": true,
+  "actual_markdown_sha256": "c16d8f2088ef82f7e6e80879f24e580bd419d3294f57b6757845237572fc1183",
+  "actual_classification": {
+    "brief": 1,
+    "detailed": 0,
+    "availability": "source_limited",
+    "dart_positive": false
+  },
+  "original_failure_attribution_reconstructed": false,
+  "synthetic_cases": [
+    "normal",
+    "quiet",
+    "source_limited"
+  ],
+  "weekly_fixture_limits": {
+    "normal": "excluded_weekend",
+    "quiet": "excluded_weekend"
+  },
+  "negative_archive_cases": [
+    "missing",
+    "hash_mismatch",
+    "hash_mismatch"
+  ],
+  "stale_asset_row_removed": true,
+  "html_choices": 10,
+  "html_receipts_sha256": "10ee01904f22f267916a984bfe7008a1be7d64c050530995803ebf4c778577d8",
+  "surface_proof_sha256": "423660199b86ae7c710d802a2e7a6b72332d98e18c47b7d60c864313719daa19",
+  "strict_review_site_build": {
+    "result": "pass",
+    "seconds": 6.46
+  },
+  "browser": {
+    "result": "unavailable",
+    "screenshots": 0,
+    "accepted_viewports": 0,
+    "harness_executed": false
+  },
+  "ci": {
+    "started_at": "2026-11-29T08:39:28.691004+00:00",
+    "public": {
+      "phase": "success",
+      "ref": "codex/u171-render-fonts-20261126",
+      "code_sha": "e4883eca1def5ffcf371732344359b2a6cce8b8b",
+      "run_id": 46243640753,
+      "passed": 8230,
+      "skipped": 1,
+      "seconds": 812.8,
+      "job_id": 141285801481,
+      "node_passed": 39,
+      "strict_docs_seconds": 9.27,
+      "mypy_files": 372
+    },
+    "production": {
+      "phase": "success",
+      "ref": "codex/u171-og-runtime-20261129",
+      "code_sha": "4fd7d4ac2e705b8d01827f242e2ef074d751438e",
+      "run_id": 46243642537,
+      "passed": 7592,
+      "skipped": 1,
+      "seconds": 630.73,
+      "job_id": 141285804358,
+      "node_passed": 39,
+      "strict_docs_seconds": 5.79,
+      "mypy_files": 360
+    },
+    "source_http": 0,
+    "model_calls": 0
+  },
+  "linux_font": {
+    "family": "Noto Sans CJK KR",
+    "hangul_syllables": 11172,
+    "pixel_buffers_differ": true,
+    "font_sha256": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a"
+  },
+  "layout_svg_sha256": "a7d7e12ccb201891ba66fcaabafddaae9804390c1ea26f480e0d7cdb6fc7d847",
+  "layout_png_sha256": "452e7b8401d7a761dd1bc87ca95ffac05ade7aab20cec6f0ac2f89f7b5a9aa30",
+  "public_and_production_layout_equal": true,
+  "independent_review_sha256": "712bce75c59afba75c56d85096c3f1dda4a0b1c108fab0612929f6d1d975e1c9",
+  "independent_final_report_pending": false,
+  "previous_review_hashes": {
+    "existing-test-coverage-qa.json": "356169337f37d71518e20ac83012380ac8f3f6d4fb5963317bddf3b0c6d41954",
+    "font-environment-review.json": "ba4be46b8a8a1cddc0adba974562754b6fd216d073cc7918265694893b929ffc",
+    "og-layout-review.json": "cfed6d4dda08a45b9b79cf0ea5d247d97619dd3e9c6a94889209f23404bb79fc",
+    "production-font-overlay-review.json": "1b6cda5dce4bb73d839e39ffdb439ee0cf268c87e3f2cc266d1fde4572e19b35"
+  },
+  "runtime": {
+    "private_before_sha": "e168acd8345aa224fd294ef487fbd8392378a357",
+    "private_after_sha": "84c55ed2b38d2b606b34d0c525f941e9b40638b8",
+    "production_old": "378bccee40065441d181f8ca2816a91907567634",
+    "production_new": "4fd7d4ac2e705b8d01827f242e2ef074d751438e",
+    "changed_repo_variables": [
+      "REVIEWED_CODE_SHA"
+    ],
+    "other_repo_variables_unchanged": true,
+    "environment_variables_unchanged": true,
+    "non_font_workflow_bytes_unchanged": true
+  },
+  "activity": {
+    "source_http": 0,
+    "model_calls": 0,
+    "generation_dispatches": 0,
+    "publication": 0,
+    "notification": 0,
+    "ledger_cursor_writes": 0,
+    "repo_variable_writes": 1
+  },
+  "readiness": {
+    "u171_step7_complete": false,
+    "ac_171_6_verified": false,
+    "human_accepted": "0/12",
+    "genuine_v3_scheduled_accepted": 0,
+    "v3_cutover": false
+  }
+}

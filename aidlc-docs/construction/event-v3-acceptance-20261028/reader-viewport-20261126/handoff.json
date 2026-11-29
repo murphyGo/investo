@@ -1,0 +1,27 @@
+{
+  "record_date": "2026-11-29",
+  "status": "partial; existing-mode raster maintenance delivered, reader viewport not accepted",
+  "evidence": "evidence.json",
+  "public_code_sha": "e4883eca1def5ffcf371732344359b2a6cce8b8b",
+  "production_code_sha": "4fd7d4ac2e705b8d01827f242e2ef074d751438e",
+  "private_runtime_sha": "84c55ed2b38d2b606b34d0c525f941e9b40638b8",
+  "next_actions": [
+    "Use a functioning browser to measure final HTML at390x844/1440x900 in light/dark after fonts settle; keep screenshots private.",
+    "Complete native whole-surface coverage: two events/one removed, quiet/all removed, related/uncertain/price-only assets, unknown archive history and partial Telegram cases.",
+    "Keep weekend synthetic cases out of weekday weekly acceptance; add weekday equivalents if needed.",
+    "Observe a later ordinary scheduled OG output before claiming the publicly stored PNG was refreshed.",
+    "Continue latest DART trust-notes source/detail acceptance separately; do not revert its preview/preparation pins.",
+    "Complete12 actual human-reviewed documents and genuine v3 scheduled acceptance before cutover/cleanup."
+  ],
+  "remaining": {
+    "u171": "7/8 Step7 open",
+    "human": "0/12",
+    "genuine_v3_scheduled": 0,
+    "v3_cutover": false
+  },
+  "rollback": {
+    "production_code_sha": "378bccee40065441d181f8ca2816a91907567634",
+    "private_font_change_only": "84c55ed2b38d2b606b34d0c525f941e9b40638b8",
+    "preserve_later_unrelated_changes": true
+  }
+}

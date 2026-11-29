@@ -12,17 +12,17 @@ Use actual sealed preview45143245424 (producer386d1390) and its six hash-verifie
 
 Build the real MkDocs template/styles at a fixed reviewed renderer SHA. Browser-render the final HTML at390x844 and1440x900, including light/dark, with exact CSS iframe viewports or native device emulation. Measure viewport, horizontal overflow, heading/summary/limitations order and duplicate headings after fonts settle. Browser-access host availability is checked first; native Chrome is the permitted fallback. Build/HTTP200/DOM presence alone is not viewport acceptance. Preserve concrete browser evidence and leave any unmet AC open.
 
-Serve only the generated review site on loopback with a bounded local measurement endpoint. Do not serve input/model recordings or credentials. Retain actual article screenshots/HTML and measurements in ignored0700/0600 storage. Public evidence contains hashes/counts/closed results only. Source/model/publish/notify/ledger/cursor calls and runtime variable writes remain0.
+Serve only the generated review site on loopback with a bounded local measurement endpoint. Do not serve input/model recordings or credentials. Retain actual article screenshots/HTML and measurements in ignored0700/0600 storage. Public evidence contains hashes/counts/closed results only. Source/model/publish/notify/ledger/cursor calls remain0. The reviewed OG-only production pin is the sole runtime-variable write.
 
 ## Steps
 
 - [x] 1. Reconcile current state, existing DART trust/article completion, actual artifact hashes and u171 requirements.
 - [ ] 2. Freeze reviewed renderer code, reproduce actual finalizer output and produce same-event/state surface fixtures.
-- [ ] 3. Build exact final HTML with project styles and prepare isolated loopback/browser verification.
+- [x] 3. Build exact final HTML with project styles and prepare isolated loopback/browser verification.
 - [ ] 4. Inspect390x844 and1440x900 light/dark rendering, record actual measurements/screenshots and repair demonstrated defects.
 - [ ] 5. Independently verify surface identity, evidence provenance, visual/asset exclusions and any changes.
-- [ ] 6. Run checks appropriate to actual changes, strict docs and privacy review; record source/model/production0.
-- [ ] 7. Update u171 Step7/AC and u172 handoff only to the degree supported; preserve human0/12 and genuine v3 scheduled0.
+- [x] 6. Run checks appropriate to actual changes, strict docs and privacy review; record source/model/manual-generation0 and the single reviewed OG pin write.
+- [x] 7. Update u171 Step7/AC and u172 handoff only to the degree supported; preserve human0/12 and genuine v3 scheduled0.
 
 No additional user answer is needed to carry out this previously requested verification. Human article scoring, source qualification and production cutover remain separate acceptance.
 
@@ -37,9 +37,9 @@ The quality job repeats the same probe and rerenders only an already committed p
 
 Local Darwin Cairo may use CoreText rather than Fontconfig; a local Fontconfig alias alone did not repair the baseline. Linux CI is the acceptance environment for this workflow dependency repair. Browser viewport acceptance remains pending until actual browser evidence exists.
 
-- [ ] F1. Review the five workflow patches and their no-auth/no-resync/no-source boundaries.
-- [ ] F2. Pass exact Linux CI, verify selected font/charset/pixels and inspect the committed-public-OG rerender.
-- [ ] F3. Preserve current private workflow configuration, apply only reviewed font setup, and read back pins/workflow deltas.
+- [x] F1. Review the five workflow patches and their no-auth/no-resync/no-source boundaries.
+- [x] F2. Pass exact Linux CI, verify selected font/charset/pixels and inspect the committed-public-OG rerender.
+- [x] F3. Preserve current private workflow configuration, apply only reviewed font setup, and read back pins/workflow deltas.
 
 
 ## Readable raster exposed OG geometry defect
@@ -48,8 +48,13 @@ LinuxfontCI46242400055@2289 passed the real glyph preflight and retained artifac
 
 Repair only OG layout metrics: preserve1200x630, caption text,44character/two-line wrap, styling, source ownership and output metadata. Bodyfont24px/line32px/row120px and footerbaseline578 reserve at least8px above the footer and keep full-width Korean inside the frame. Independent35tests/old-code2fail reproductions/AST/text invariance pass with C/H/M/L0. A new Linux artifact separates the historical committed-SVG font control from the new renderer's three-market long-caption synthetic layout.
 
-Font setup alone would expose the existing overlap in production. Prepare a separate378bccee-based release with only the OG application file changed, its regression tests and CI. After exactCI/independent review, update only the production REVIEWED_CODE_SHA to this bounded bugfix; preserve preview386d1390,preparation4737ec42,qualification6ac349fe and all generation/schema/source/activation/auth/schedule settings. No manual generation or publication. This is existing-mode maintenance, not v3cutover.
+Font setup alone would expose the existing overlap in production. Prepare a separate378bccee-based release with only the OG application file changed, its regression tests and CI. After exactCI/independent review, update only the production REVIEWED_CODE_SHA to this bounded bugfix; preserve the latest readback preview/preparation46b943db and qualification6ac349fe, including other work’s updates and all generation/schema/source/activation/auth/schedule settings. No manual generation or publication. This is existing-mode maintenance, not v3cutover.
 
-- [ ] L1. Independently approve the layout and production-only overlay.
-- [ ] L2. Verify exact final public/prod-branch CI and Linux layout PNG.
-- [ ] L3. Apply the two active private workflow font steps and the reviewed OG-only production pin; verify all other bytes/variables remain unchanged.
+- [x] L1. Independently approve the layout and production-only overlay.
+- [x] L2. Verify exact final public/prod-branch CI and Linux layout PNG.
+- [x] L3. Apply the two active private workflow font steps and the reviewed OG-only production pin; verify all other bytes/variables remain unchanged.
+
+
+## 2026-11-29 recorded result
+
+Steps2/5 are partially evidenced and stay open for the full native state matrix. Step4 stays open because the browser host was unavailable: screenshot/viewport acceptance0. Step3 is build/harness preparation only; JavaScript/browser execution is not claimed. Steps6/7 close the available checks and honest handoff, not the parent unit. Font/layout repair F1–F3/L1–L3 passed exact CI and independent review and was applied to the existing-mode runtime; no manual generation/publication occurred. See [evidence](evidence.json), [handoff](handoff.json) and [session](../../../../docs/sessions/2026-11-29-u171-reader-raster.md).
