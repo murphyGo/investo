@@ -25,7 +25,7 @@
 
 [2026-11-27](2026/11/2026-11-27.md){ .investo-archive-link }
 
-<p class="investo-archive-snippet" markdown="0">전체 시가총액 감소와 극도의 공포 지표가 최근의 시장 위축 흐름을 이어간다. 이번 문서는 수집 근거가 제한적입니다.</p>
+<p class="investo-archive-snippet" markdown="0">확인된 요약이 부족합니다.</p>
 </div>
 <div class="investo-archive-entry" data-date="2026-11-26" markdown="1">
 

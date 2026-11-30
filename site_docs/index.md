@@ -19,7 +19,7 @@
 <h2 data-investo-field="market" markdown="0">미국 증시</h2>
 <p class="investo-market-date" data-investo-field="date" markdown="0">발행 2026-11-27</p>
 <p class="investo-market-status" data-investo-field="quality" markdown="0">근거 상태: 부분</p>
-<p class="investo-market-summary" markdown="span">뉴스 수집이 제한되어 중요 사건을 판단하기 어렵습니다.</p>
+<p class="investo-market-summary" markdown="span">Sentinel Holdings Ltd.의 Material Definitive Agreement가 종료됐습니다.</p>
 
 [미국 증시 2026-11-27 시황 읽기](archive/us-equity/2026/11/2026-11-27.md){ .investo-market-link }
 
@@ -28,7 +28,7 @@
 <h2 data-investo-field="market" markdown="0">크립토</h2>
 <p class="investo-market-date" data-investo-field="date" markdown="0">발행 2026-11-27</p>
 <p class="investo-market-status" data-investo-field="quality" markdown="0">근거 상태: 부분</p>
-<p class="investo-market-summary" markdown="span">전체 시가총액 감소와 극도의 공포 지표가 최근의 시장 위축 흐름을 이어간다. 이번 문서는 수집 근거가 제한적입니다.</p>
+<p class="investo-market-summary" markdown="span">확인된 요약이 부족합니다.</p>
 
 [크립토 2026-11-27 시황 읽기](archive/crypto/2026/11/2026-11-27.md){ .investo-market-link }
 

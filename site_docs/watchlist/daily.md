@@ -7,28 +7,28 @@
 - AAPL: 직접 관련 · [yfinance-price] AAPL 358.54 (+0.83%)
 - AMZN: 직접 관련 · [yfinance-price] AMZN 254.12 (+3.96%)
 - BTC: 직접 관련 · [cftc-cot-positioning] CFTC Bitcoin CME leveraged_money net -1211 contracts
-- BTC: 직접 관련 · [coingecko-global-market] Global crypto market cap $2,079,422,605,422; BTC dominance 57.82%
-- BTC: 직접 관련 · [coingecko-price] 조회 시점 가격 · BTC $59,803.00 (-2.95%)
+- BTC: 직접 관련 · [coingecko-global-market] Global crypto market cap $2,066,827,033,003; BTC dominance 58.73%
+- BTC: 직접 관련 · [coingecko-price] 조회 시점 가격 · BTC $60,431.00 (+1.85%)
 - BTC: 직접 관련 · [coinmetrics-exchange-flows] BTC 거래소 일별 순유입 (2026-11-26, UTC)
 - BTC: 직접 관련 · [coinmetrics-network-activity] BTC 일별 거래 건수 (2026-11-27, UTC)
 - BTC: 직접 관련 · [coinmetrics-network-activity] BTC 일별 활성 주소 수 (2026-11-27, UTC)
-- BTC: 직접 관련 · [okx-derivatives] BTC 미결제약정 $679,041,360 (OKX, UTC 24h)
-- BTC: 직접 관련 · [okx-derivatives] BTC 펀딩비 0.0000172840937042 (OKX, UTC 24h)
+- BTC: 직접 관련 · [okx-derivatives] BTC 미결제약정 $672,236,470 (OKX, UTC 24h)
+- BTC: 직접 관련 · [okx-derivatives] BTC 펀딩비 0.0001000000000000 (OKX, UTC 24h)
 - BTC: 직접 관련 · [theblock-crypto] AI math breakthroughs revive Bitcoin security fears, but practical threat remains unproven: K33
 - BTC: 직접 관련 · [theblock-crypto] CryptoQuant says bitcoin price recovery needs USDT supply growth
 - BTC: 직접 관련 · [theblock-crypto] JPMorgan flags bitcoin ‘capitulation,’ Democrats push back on SEC’s crypto plans, and more
-- ETH: 직접 관련 · [coingecko-price] 조회 시점 가격 · ETH $1,658.53 (-4.20%)
+- ETH: 직접 관련 · [coingecko-price] 조회 시점 가격 · ETH $1,673.66 (+1.71%)
 - ETH: 직접 관련 · [coinmetrics-exchange-flows] ETH 거래소 일별 순유입 (2026-11-26, UTC)
 - ETH: 직접 관련 · [coinmetrics-network-activity] ETH 일별 거래 건수 (2026-11-27, UTC)
 - ETH: 직접 관련 · [coinmetrics-network-activity] ETH 일별 활성 주소 수 (2026-11-27, UTC)
-- ETH: 직접 관련 · [defillama-market-structure] DeFi TVL $67.9B; leader Ethereum
+- ETH: 직접 관련 · [defillama-market-structure] DeFi TVL $68.2B; leader Ethereum
 - ETH: 직접 관련 · [theblock-crypto] Ethereum devs schedule Glamsterdam upgrade for Hoodi testnet on Dec. 15
 - GOOGL: 직접 관련 · [yfinance-price] GOOGL 274.96 (+0.68%)
 - META: 직접 관련 · [yfinance-price] META 628.96 (+3.13%)
 - MSFT: 직접 관련 · [yfinance-price] MSFT 492.85 (+0.60%)
 - NVDA: 직접 관련 · [yfinance-price] NVDA 150.49 (+0.80%)
-- SOL: 직접 관련 · [coingecko-price] 조회 시점 가격 · SOL $71.38 (-2.13%)
-- SOL: 직접 관련 · [defillama-market-structure] DeFi TVL $67.9B; leader Ethereum
+- SOL: 직접 관련 · [coingecko-price] 조회 시점 가격 · SOL $71.91 (+1.97%)
+- SOL: 직접 관련 · [defillama-market-structure] DeFi TVL $68.2B; leader Ethereum
 - TSLA: 직접 관련 · [yfinance-price] TSLA 400.00 (+5.22%)
 
 ## 관련·매크로 맥락 (Related)
@@ -79,7 +79,7 @@ _해당 항목 없음._
 - BTC ⊘ BEA [short-ticker-boundary] · us-economic-calendar #31ae71
 - BTC ⊘ BGCR [short-ticker-boundary] · nyfed-reference-rates #8ff1b4
 - BTC ⊘ BOW [short-ticker-boundary] · sec-edgar-8k #e7f00c
-- BTC ⊘ BSC [short-ticker-boundary] · defillama-market-structure #5f1533
+- BTC ⊘ BSC [short-ticker-boundary] · defillama-market-structure #adf7c2
 - ETH ⊘ EFFR [short-ticker-boundary] · nyfed-reference-rates #232d4c
 - ETH ⊘ EIA [short-ticker-boundary] · eia-petroleum-weekly #7cb9fd
 - ETH ⊘ etf [short-ticker-boundary] · nasdaq-symbol-directory #9aad09
