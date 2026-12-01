@@ -6,7 +6,7 @@
 
 <p class="sector-subtitle">세부 업종과 빅테크 테마의 상대성과를 한눈에.</p>
 <div class="sector-status">
-<span>기준일: <strong>2026-11-27</strong> · 미국 정규장 마감 기준</span>
+<span>기준일: <strong>2026-11-30</strong> · 미국 정규장 마감 기준</span>
 <span class="sector-status-chip" data-freshness="fresh">생성 시점 신선도: 최신</span>
 <span class="sector-status-chip">정상 · 11/11 섹터 사용 가능 · 11/11 비교 가능</span>
 </div>
@@ -32,9 +32,9 @@
 <p class="sector-filter-announcement" aria-live="polite"></p>
 
 <div class="sector-overview">
-<div class="sector-stat"><span class="sector-stat-label">상대강도 상위</span><strong class="sector-stat-value">XLP · XLY</strong><span class="sector-stat-note">5 · 21 · 63일 상대성과 기준</span></div>
-<div class="sector-stat"><span class="sector-stat-label">상대강도 하위</span><strong class="sector-stat-value">대표 8종목 · SMH</strong><span class="sector-stat-note">14개 관찰 그룹 중 비교</span></div>
-<div class="sector-stat"><span class="sector-stat-label">가장 많은 국면</span><strong class="sector-stat-value">주도</strong><span class="sector-stat-note">7개 그룹 · 종목 중복 가능</span></div>
+<div class="sector-stat"><span class="sector-stat-label">상대강도 상위</span><strong class="sector-stat-value">XLY · XLC</strong><span class="sector-stat-note">5 · 21 · 63일 상대성과 기준</span></div>
+<div class="sector-stat"><span class="sector-stat-label">상대강도 하위</span><strong class="sector-stat-value">XLE · SMH</strong><span class="sector-stat-note">14개 관찰 그룹 중 비교</span></div>
+<div class="sector-stat"><span class="sector-stat-label">가장 많은 국면</span><strong class="sector-stat-value">둔화</strong><span class="sector-stat-note">8개 그룹 · 종목 중복 가능</span></div>
 <div class="sector-stat"><span class="sector-stat-label">비교 가능한 그룹</span><strong class="sector-stat-value">14 / 14</strong><span class="sector-stat-note">8개 이상일 때 순위 표시</span></div>
 </div>
 
@@ -44,20 +44,20 @@
 <div class="sector-panel-heading"><h3 id="sector-group-performance-title">21일 상대성과</h3><span class="sector-tag">SPY 대비 · pp</span></div>
 <p class="sector-panel-description">ETF·대표주 가격지수의 같은 기간 상대성과</p>
 <ol class="sector-bars">
-<li class="sector-bar-row sector-group-row" data-group-category="consumer" data-testid="sector-bar-XLP"><span class="sector-bar-label"><strong>필수소비재</strong><small>XLP · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:35.5228%;"></span></span><span class="sector-bar-value">+12.42 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="financial" data-testid="sector-bar-XLRE"><span class="sector-bar-label"><strong>부동산</strong><small>XLRE · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:29.9343%;"></span></span><span class="sector-bar-value">+10.47 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="other" data-testid="sector-bar-XLC"><span class="sector-bar-label"><strong>커뮤니케이션 서비스</strong><small>XLC · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:28.3240%;"></span></span><span class="sector-bar-value">+9.90 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="consumer" data-testid="sector-bar-XLY"><span class="sector-bar-label"><strong>경기소비재</strong><small>XLY · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:27.7959%;"></span></span><span class="sector-bar-value">+9.72 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="other" data-testid="sector-bar-XLU"><span class="sector-bar-label"><strong>유틸리티</strong><small>XLU · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:24.6360%;"></span></span><span class="sector-bar-value">+8.61 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="other" data-testid="sector-bar-XLV"><span class="sector-bar-label"><strong>헬스케어</strong><small>XLV · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:23.4189%;"></span></span><span class="sector-bar-value">+8.19 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="financial" data-testid="sector-bar-XLF"><span class="sector-bar-label"><strong>금융</strong><small>XLF · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:21.5378%;"></span></span><span class="sector-bar-value">+7.53 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="other" data-testid="sector-bar-XLB"><span class="sector-bar-label"><strong>소재</strong><small>XLB · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:17.8891%;"></span></span><span class="sector-bar-value">+6.26 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="other" data-testid="sector-bar-XLI"><span class="sector-bar-label"><strong>산업재</strong><small>XLI · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:11.3165%;"></span></span><span class="sector-bar-value">+3.96 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="technology" data-testid="sector-bar-software-services"><span class="sector-bar-label"><strong>소프트웨어·IT서비스</strong><small>XSW · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:1.8427%;"></span></span><span class="sector-bar-value">+0.64 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="technology" data-testid="sector-bar-big-tech"><span class="sector-bar-label"><strong>빅테크(M7)</strong><small>MAGS · 테마</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--negative" style="left:47.3066%;width:2.6934%;"></span></span><span class="sector-bar-value">-0.94 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="other" data-testid="sector-bar-XLE"><span class="sector-bar-label"><strong>에너지</strong><small>XLE · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--negative" style="left:37.9622%;width:12.0378%;"></span></span><span class="sector-bar-value">-4.21 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="technology" data-testid="sector-bar-hardware"><span class="sector-bar-label"><strong>하드웨어·장비</strong><small>대표 8종목 · 대표주</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--negative" style="left:22.3330%;width:27.6670%;"></span></span><span class="sector-bar-value">-9.67 pp</span></li>
-<li class="sector-bar-row sector-group-row" data-group-category="technology" data-testid="sector-bar-semiconductors"><span class="sector-bar-label"><strong>반도체·장비</strong><small>SMH · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--negative" style="left:2.0000%;width:48.0000%;"></span></span><span class="sector-bar-value">-16.78 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="other" data-testid="sector-bar-XLC"><span class="sector-bar-label"><strong>커뮤니케이션 서비스</strong><small>XLC · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:39.8533%;"></span></span><span class="sector-bar-value">+12.69 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="consumer" data-testid="sector-bar-XLY"><span class="sector-bar-label"><strong>경기소비재</strong><small>XLY · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:25.9285%;"></span></span><span class="sector-bar-value">+8.26 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="consumer" data-testid="sector-bar-XLP"><span class="sector-bar-label"><strong>필수소비재</strong><small>XLP · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:25.6658%;"></span></span><span class="sector-bar-value">+8.17 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="financial" data-testid="sector-bar-XLRE"><span class="sector-bar-label"><strong>부동산</strong><small>XLRE · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:19.4694%;"></span></span><span class="sector-bar-value">+6.20 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="other" data-testid="sector-bar-XLU"><span class="sector-bar-label"><strong>유틸리티</strong><small>XLU · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:17.9321%;"></span></span><span class="sector-bar-value">+5.71 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="financial" data-testid="sector-bar-XLF"><span class="sector-bar-label"><strong>금융</strong><small>XLF · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:14.4885%;"></span></span><span class="sector-bar-value">+4.61 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="other" data-testid="sector-bar-XLV"><span class="sector-bar-label"><strong>헬스케어</strong><small>XLV · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:13.6119%;"></span></span><span class="sector-bar-value">+4.33 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="other" data-testid="sector-bar-XLB"><span class="sector-bar-label"><strong>소재</strong><small>XLB · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:10.7495%;"></span></span><span class="sector-bar-value">+3.42 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="other" data-testid="sector-bar-XLI"><span class="sector-bar-label"><strong>산업재</strong><small>XLI · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:9.0045%;"></span></span><span class="sector-bar-value">+2.87 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="technology" data-testid="sector-bar-big-tech"><span class="sector-bar-label"><strong>빅테크(M7)</strong><small>MAGS · 테마</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:5.2324%;"></span></span><span class="sector-bar-value">+1.67 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="technology" data-testid="sector-bar-software-services"><span class="sector-bar-label"><strong>소프트웨어·IT서비스</strong><small>XSW · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:1.8711%;"></span></span><span class="sector-bar-value">+0.60 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="other" data-testid="sector-bar-XLE"><span class="sector-bar-label"><strong>에너지</strong><small>XLE · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--negative" style="left:35.2112%;width:14.7888%;"></span></span><span class="sector-bar-value">-4.71 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="technology" data-testid="sector-bar-hardware"><span class="sector-bar-label"><strong>하드웨어·장비</strong><small>대표 8종목 · 대표주</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--negative" style="left:24.1666%;width:25.8334%;"></span></span><span class="sector-bar-value">-8.23 pp</span></li>
+<li class="sector-bar-row sector-group-row" data-group-category="technology" data-testid="sector-bar-semiconductors"><span class="sector-bar-label"><strong>반도체·장비</strong><small>SMH · 업종</small></span><span class="sector-bar-track" aria-hidden="true"><span class="sector-bar-fill sector-bar-fill--negative" style="left:2.0000%;width:48.0000%;"></span></span><span class="sector-bar-value">-15.28 pp</span></li>
 </ol><p class="sector-chart-caption">왼쪽: SPY 하회 · 오른쪽: SPY 상회</p>
 </section>
 
@@ -65,25 +65,25 @@
 <div class="sector-panel-heading"><h3 id="sector-group-regime-title">그룹 국면 분포</h3><span class="sector-tag">21일 상대강도 · 5일 가속</span></div>
 <p class="sector-panel-description">그룹 수 기준 · 시장 비중을 뜻하지 않습니다.</p>
 <div class="sector-regime-grid">
-<div class="sector-regime sector-regime--recovering"><h4>회복<span data-group-regime-count>3</span></h4><div class="sector-regime-members">
+<div class="sector-regime sector-regime--recovering"><h4>회복<span data-group-regime-count>2</span></h4><div class="sector-regime-members">
 <span class="sector-regime-ticker sector-group-chip" data-group-category="technology" title="반도체·장비">SMH</span>
 <span class="sector-regime-ticker sector-group-chip" data-group-category="technology" title="하드웨어·장비">대표 8종목</span>
-<span class="sector-regime-ticker sector-group-chip" data-group-category="technology" title="빅테크(M7)">MAGS</span>
 <span class="sector-regime-empty" data-group-regime-empty hidden>해당 그룹 없음</span></div></div>
-<div class="sector-regime sector-regime--leading"><h4>주도<span data-group-regime-count>7</span></h4><div class="sector-regime-members">
+<div class="sector-regime sector-regime--leading"><h4>주도<span data-group-regime-count>3</span></h4><div class="sector-regime-members">
 <span class="sector-regime-ticker sector-group-chip" data-group-category="other" title="커뮤니케이션 서비스">XLC</span>
-<span class="sector-regime-ticker sector-group-chip" data-group-category="consumer" title="경기소비재">XLY</span>
-<span class="sector-regime-ticker sector-group-chip" data-group-category="financial" title="금융">XLF</span>
-<span class="sector-regime-ticker sector-group-chip" data-group-category="other" title="헬스케어">XLV</span>
-<span class="sector-regime-ticker sector-group-chip" data-group-category="other" title="산업재">XLI</span>
-<span class="sector-regime-ticker sector-group-chip" data-group-category="other" title="소재">XLB</span>
 <span class="sector-regime-ticker sector-group-chip" data-group-category="technology" title="소프트웨어·IT서비스">XSW</span>
+<span class="sector-regime-ticker sector-group-chip" data-group-category="technology" title="빅테크(M7)">MAGS</span>
 <span class="sector-regime-empty" data-group-regime-empty hidden>해당 그룹 없음</span></div></div>
 <div class="sector-regime sector-regime--lagging"><h4>부진<span data-group-regime-count>1</span></h4><div class="sector-regime-members">
 <span class="sector-regime-ticker sector-group-chip" data-group-category="other" title="에너지">XLE</span>
 <span class="sector-regime-empty" data-group-regime-empty hidden>해당 그룹 없음</span></div></div>
-<div class="sector-regime sector-regime--weakening"><h4>둔화<span data-group-regime-count>3</span></h4><div class="sector-regime-members">
+<div class="sector-regime sector-regime--weakening"><h4>둔화<span data-group-regime-count>8</span></h4><div class="sector-regime-members">
+<span class="sector-regime-ticker sector-group-chip" data-group-category="consumer" title="경기소비재">XLY</span>
 <span class="sector-regime-ticker sector-group-chip" data-group-category="consumer" title="필수소비재">XLP</span>
+<span class="sector-regime-ticker sector-group-chip" data-group-category="financial" title="금융">XLF</span>
+<span class="sector-regime-ticker sector-group-chip" data-group-category="other" title="헬스케어">XLV</span>
+<span class="sector-regime-ticker sector-group-chip" data-group-category="other" title="산업재">XLI</span>
+<span class="sector-regime-ticker sector-group-chip" data-group-category="other" title="소재">XLB</span>
 <span class="sector-regime-ticker sector-group-chip" data-group-category="financial" title="부동산">XLRE</span>
 <span class="sector-regime-ticker sector-group-chip" data-group-category="other" title="유틸리티">XLU</span>
 <span class="sector-regime-empty" data-group-regime-empty hidden>해당 그룹 없음</span></div></div>
@@ -99,20 +99,20 @@
 <div class="sector-group-table" tabindex="0" role="region" aria-label="분야별 상세 지표" markdown="1">
 
 <table class="sector-group-detail-table"><thead><tr><th>순위</th><th>관찰 그룹</th><th>측정 대상</th><th>국면</th><th>가격수익률 1D</th><th>SPY 대비 5D</th><th>SPY 대비 21D</th><th>SPY 대비 63D</th><th>실현변동성 20D</th><th>최대 낙폭 20D</th></tr></thead><tbody>
-<tr class="sector-group-row" data-group-category="consumer" data-testid="sector-row-XLP"><td>1/14</td><td><strong>필수소비재</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLP</td><td>둔화</td><td>+0.41 %</td><td>+1.40 pp</td><td>+12.42 pp</td><td>+13.79 pp</td><td>+20.45 %</td><td>-2.96 %</td></tr>
-<tr class="sector-group-row" data-group-category="consumer" data-testid="sector-row-XLY"><td>2/14</td><td><strong>경기소비재</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLY</td><td>주도</td><td>+2.11 %</td><td>+1.79 pp</td><td>+9.72 pp</td><td>+7.69 pp</td><td>+34.82 %</td><td>-8.07 %</td></tr>
-<tr class="sector-group-row" data-group-category="financial" data-testid="sector-row-XLRE"><td>3/14</td><td><strong>부동산</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLRE</td><td>둔화</td><td>+0.64 %</td><td>+1.20 pp</td><td>+10.47 pp</td><td>+4.57 pp</td><td>+19.36 %</td><td>-5.90 %</td></tr>
-<tr class="sector-group-row" data-group-category="other" data-testid="sector-row-XLV"><td>4/14</td><td><strong>헬스케어</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLV</td><td>주도</td><td>+0.28 %</td><td>+2.06 pp</td><td>+8.19 pp</td><td>+12.95 pp</td><td>+23.68 %</td><td>-6.55 %</td></tr>
-<tr class="sector-group-row" data-group-category="other" data-testid="sector-row-XLC"><td>5/14</td><td><strong>커뮤니케이션 서비스</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLC</td><td>주도</td><td>+1.99 %</td><td>+2.85 pp</td><td>+9.90 pp</td><td>+0.46 pp</td><td>+28.23 %</td><td>-7.97 %</td></tr>
-<tr class="sector-group-row" data-group-category="other" data-testid="sector-row-XLU"><td>6/14</td><td><strong>유틸리티</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLU</td><td>둔화</td><td>+0.28 %</td><td>-0.07 pp</td><td>+8.61 pp</td><td>+7.67 pp</td><td>+12.49 %</td><td>-3.24 %</td></tr>
-<tr class="sector-group-row" data-group-category="other" data-testid="sector-row-XLB"><td>7/14</td><td><strong>소재</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLB</td><td>주도</td><td>+1.84 %</td><td>+3.78 pp</td><td>+6.26 pp</td><td>+3.40 pp</td><td>+28.10 %</td><td>-10.32 %</td></tr>
-<tr class="sector-group-row" data-group-category="financial" data-testid="sector-row-XLF"><td>8/14</td><td><strong>금융</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLF</td><td>주도</td><td>+1.15 %</td><td>+1.10 pp</td><td>+7.53 pp</td><td>+3.72 pp</td><td>+24.93 %</td><td>-7.82 %</td></tr>
-<tr class="sector-group-row" data-group-category="technology" data-testid="sector-row-software-services"><td>9/14</td><td><strong>소프트웨어·IT서비스</strong><span class="sector-group-kind">업종</span></td><td title="미국 전 규모 소프트웨어·서비스 ETF · 일부 인접 업종 포함">XSW</td><td>주도</td><td>+2.28 %</td><td>+3.06 pp</td><td>+0.64 pp</td><td>+3.00 pp</td><td>+32.15 %</td><td>-11.12 %</td></tr>
-<tr class="sector-group-row" data-group-category="other" data-testid="sector-row-XLI"><td>10/14</td><td><strong>산업재</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLI</td><td>주도</td><td>+1.60 %</td><td>+0.86 pp</td><td>+3.96 pp</td><td>-1.20 pp</td><td>+31.90 %</td><td>-8.73 %</td></tr>
-<tr class="sector-group-row" data-group-category="other" data-testid="sector-row-XLE"><td>11/14</td><td><strong>에너지</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLE</td><td>부진</td><td>+1.26 %</td><td>-0.46 pp</td><td>-4.21 pp</td><td>+3.72 pp</td><td>+31.09 %</td><td>-14.50 %</td></tr>
-<tr class="sector-group-row" data-group-category="technology" data-testid="sector-row-big-tech"><td>12/14</td><td><strong>빅테크(M7)</strong><span class="sector-group-kind">테마</span></td><td title="M7 동일비중 노출 ETF · 다른 그룹과 종목 중복">MAGS</td><td>회복</td><td>+2.26 %</td><td>+0.57 pp</td><td>-0.94 pp</td><td>+1.66 pp</td><td>+43.97 %</td><td>-12.27 %</td></tr>
-<tr class="sector-group-row" data-group-category="technology" data-testid="sector-row-hardware"><td>13/14</td><td><strong>하드웨어·장비</strong><span class="sector-group-kind">대표주</span></td><td title="대표 8종목 · 일별 동일비중 가격지수">대표 8종목</td><td>회복</td><td>+4.32 %</td><td>-0.31 pp</td><td>-9.67 pp</td><td>-4.89 pp</td><td>+75.00 %</td><td>-21.14 %</td></tr>
-<tr class="sector-group-row" data-group-category="technology" data-testid="sector-row-semiconductors"><td>14/14</td><td><strong>반도체·장비</strong><span class="sector-group-kind">업종</span></td><td title="미국 상장 반도체·장비 ETF · 해외 기업 포함">SMH</td><td>회복</td><td>+4.17 %</td><td>-3.40 pp</td><td>-16.78 pp</td><td>-15.11 pp</td><td>+95.42 %</td><td>-28.77 %</td></tr>
+<tr class="sector-group-row" data-group-category="consumer" data-testid="sector-row-XLY"><td>1/14</td><td><strong>경기소비재</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLY</td><td>둔화</td><td>+0.27 %</td><td>+0.71 pp</td><td>+8.26 pp</td><td>+7.62 pp</td><td>+34.66 %</td><td>-8.07 %</td></tr>
+<tr class="sector-group-row" data-group-category="other" data-testid="sector-row-XLC"><td>2/14</td><td><strong>커뮤니케이션 서비스</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLC</td><td>주도</td><td>+1.66 %</td><td>+2.98 pp</td><td>+12.69 pp</td><td>+2.48 pp</td><td>+27.94 %</td><td>-7.97 %</td></tr>
+<tr class="sector-group-row" data-group-category="consumer" data-testid="sector-row-XLP"><td>3/14</td><td><strong>필수소비재</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLP</td><td>둔화</td><td>-1.59 %</td><td>-5.42 pp</td><td>+8.17 pp</td><td>+11.78 pp</td><td>+20.97 %</td><td>-2.96 %</td></tr>
+<tr class="sector-group-row" data-group-category="financial" data-testid="sector-row-XLRE"><td>4/14</td><td><strong>부동산</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLRE</td><td>둔화</td><td>-1.02 %</td><td>-3.35 pp</td><td>+6.20 pp</td><td>+3.50 pp</td><td>+19.78 %</td><td>-5.90 %</td></tr>
+<tr class="sector-group-row" data-group-category="other" data-testid="sector-row-XLV"><td>5/14</td><td><strong>헬스케어</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLV</td><td>둔화</td><td>-0.49 %</td><td>-2.83 pp</td><td>+4.33 pp</td><td>+11.93 pp</td><td>+23.69 %</td><td>-6.55 %</td></tr>
+<tr class="sector-group-row" data-group-category="other" data-testid="sector-row-XLU"><td>6/14</td><td><strong>유틸리티</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLU</td><td>둔화</td><td>-0.39 %</td><td>-4.21 pp</td><td>+5.71 pp</td><td>+7.60 pp</td><td>+12.38 %</td><td>-3.24 %</td></tr>
+<tr class="sector-group-row" data-group-category="financial" data-testid="sector-row-XLF"><td>7/14</td><td><strong>금융</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLF</td><td>둔화</td><td>-0.51 %</td><td>-2.03 pp</td><td>+4.61 pp</td><td>+2.99 pp</td><td>+24.84 %</td><td>-7.82 %</td></tr>
+<tr class="sector-group-row" data-group-category="other" data-testid="sector-row-XLB"><td>8/14</td><td><strong>소재</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLB</td><td>둔화</td><td>-0.59 %</td><td>+0.99 pp</td><td>+3.42 pp</td><td>+2.84 pp</td><td>+28.13 %</td><td>-10.32 %</td></tr>
+<tr class="sector-group-row" data-group-category="technology" data-testid="sector-row-big-tech"><td>9/14</td><td><strong>빅테크(M7)</strong><span class="sector-group-kind">테마</span></td><td title="M7 동일비중 노출 ETF · 다른 그룹과 종목 중복">MAGS</td><td>주도</td><td>+1.55 %</td><td>+3.32 pp</td><td>+1.67 pp</td><td>+2.73 pp</td><td>+43.99 %</td><td>-12.27 %</td></tr>
+<tr class="sector-group-row" data-group-category="other" data-testid="sector-row-XLI"><td>10/14</td><td><strong>산업재</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLI</td><td>둔화</td><td>+0.84 %</td><td>+0.52 pp</td><td>+2.87 pp</td><td>-0.22 pp</td><td>+31.56 %</td><td>-8.73 %</td></tr>
+<tr class="sector-group-row" data-group-category="technology" data-testid="sector-row-software-services"><td>11/14</td><td><strong>소프트웨어·IT서비스</strong><span class="sector-group-kind">업종</span></td><td title="미국 전 규모 소프트웨어·서비스 ETF · 일부 인접 업종 포함">XSW</td><td>주도</td><td>-0.28 %</td><td>+1.60 pp</td><td>+0.60 pp</td><td>+1.53 pp</td><td>+31.84 %</td><td>-10.47 %</td></tr>
+<tr class="sector-group-row" data-group-category="technology" data-testid="sector-row-hardware"><td>12/14</td><td><strong>하드웨어·장비</strong><span class="sector-group-kind">대표주</span></td><td title="대표 8종목 · 일별 동일비중 가격지수">대표 8종목</td><td>회복</td><td>+1.10 %</td><td>+4.12 pp</td><td>-8.23 pp</td><td>-4.43 pp</td><td>+71.73 %</td><td>-15.52 %</td></tr>
+<tr class="sector-group-row" data-group-category="other" data-testid="sector-row-XLE"><td>13/14</td><td><strong>에너지</strong><span class="sector-group-kind">업종</span></td><td title="S&amp;P 500 섹터 ETF 프록시">XLE</td><td>부진</td><td>+0.89 %</td><td>-3.42 pp</td><td>-4.71 pp</td><td>+1.73 pp</td><td>+30.24 %</td><td>-14.50 %</td></tr>
+<tr class="sector-group-row" data-group-category="technology" data-testid="sector-row-semiconductors"><td>14/14</td><td><strong>반도체·장비</strong><span class="sector-group-kind">업종</span></td><td title="미국 상장 반도체·장비 ETF · 해외 기업 포함">SMH</td><td>회복</td><td>+2.08 %</td><td>+6.04 pp</td><td>-15.28 pp</td><td>-14.85 pp</td><td>+93.35 %</td><td>-23.43 %</td></tr>
 </tbody></table>
 
 </div>
@@ -128,18 +128,18 @@
 <div class="sector-overview">
 <div class="sector-stat">
 <span class="sector-stat-label">상대강도 상위</span>
-<strong class="sector-stat-value">XLP · XLY</strong>
-<span class="sector-stat-note">필수소비재 · 경기소비재</span>
+<strong class="sector-stat-value">XLY · XLC</strong>
+<span class="sector-stat-note">경기소비재 · 커뮤니케이션 서비스</span>
 </div>
 <div class="sector-stat">
 <span class="sector-stat-label">상대강도 하위</span>
-<strong class="sector-stat-value">XLI · XLK</strong>
-<span class="sector-stat-note">산업재 · 정보기술</span>
+<strong class="sector-stat-value">XLK · XLE</strong>
+<span class="sector-stat-note">정보기술 · 에너지</span>
 </div>
 <div class="sector-stat">
 <span class="sector-stat-label">가장 많은 국면</span>
-<strong class="sector-stat-value">주도</strong>
-<span class="sector-stat-note">6개 섹터 · 관찰 국면</span>
+<strong class="sector-stat-value">둔화</strong>
+<span class="sector-stat-note">8개 섹터 · 관찰 국면</span>
 </div>
 <div class="sector-stat">
 <span class="sector-stat-label">비교 가능한 섹터</span>
@@ -158,81 +158,81 @@
 <p class="sector-panel-description">같은 기간의 가격 수익률 차이</p>
 <ol class="sector-bars">
 <li class="sector-bar-row">
-<span class="sector-bar-label"><strong>필수소비재</strong><small>XLP</small></span>
+<span class="sector-bar-label"><strong>커뮤니케이션 서비스</strong><small>XLC</small></span>
 <span class="sector-bar-track" aria-hidden="true">
 <span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:48.0000%;"></span>
 </span>
-<span class="sector-bar-value">+12.42 pp</span>
-</li>
-<li class="sector-bar-row">
-<span class="sector-bar-label"><strong>부동산</strong><small>XLRE</small></span>
-<span class="sector-bar-track" aria-hidden="true">
-<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:40.4486%;"></span>
-</span>
-<span class="sector-bar-value">+10.47 pp</span>
-</li>
-<li class="sector-bar-row">
-<span class="sector-bar-label"><strong>커뮤니케이션 서비스</strong><small>XLC</small></span>
-<span class="sector-bar-track" aria-hidden="true">
-<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:38.2726%;"></span>
-</span>
-<span class="sector-bar-value">+9.90 pp</span>
+<span class="sector-bar-value">+12.69 pp</span>
 </li>
 <li class="sector-bar-row">
 <span class="sector-bar-label"><strong>경기소비재</strong><small>XLY</small></span>
 <span class="sector-bar-track" aria-hidden="true">
-<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:37.5591%;"></span>
+<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:31.2287%;"></span>
 </span>
-<span class="sector-bar-value">+9.72 pp</span>
+<span class="sector-bar-value">+8.26 pp</span>
+</li>
+<li class="sector-bar-row">
+<span class="sector-bar-label"><strong>필수소비재</strong><small>XLP</small></span>
+<span class="sector-bar-track" aria-hidden="true">
+<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:30.9123%;"></span>
+</span>
+<span class="sector-bar-value">+8.17 pp</span>
+</li>
+<li class="sector-bar-row">
+<span class="sector-bar-label"><strong>부동산</strong><small>XLRE</small></span>
+<span class="sector-bar-track" aria-hidden="true">
+<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:23.4492%;"></span>
+</span>
+<span class="sector-bar-value">+6.20 pp</span>
 </li>
 <li class="sector-bar-row">
 <span class="sector-bar-label"><strong>유틸리티</strong><small>XLU</small></span>
 <span class="sector-bar-track" aria-hidden="true">
-<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:33.2892%;"></span>
+<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:21.5978%;"></span>
 </span>
-<span class="sector-bar-value">+8.61 pp</span>
-</li>
-<li class="sector-bar-row">
-<span class="sector-bar-label"><strong>헬스케어</strong><small>XLV</small></span>
-<span class="sector-bar-track" aria-hidden="true">
-<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:31.6447%;"></span>
-</span>
-<span class="sector-bar-value">+8.19 pp</span>
+<span class="sector-bar-value">+5.71 pp</span>
 </li>
 <li class="sector-bar-row">
 <span class="sector-bar-label"><strong>금융</strong><small>XLF</small></span>
 <span class="sector-bar-track" aria-hidden="true">
-<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:29.1029%;"></span>
+<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:17.4502%;"></span>
 </span>
-<span class="sector-bar-value">+7.53 pp</span>
+<span class="sector-bar-value">+4.61 pp</span>
+</li>
+<li class="sector-bar-row">
+<span class="sector-bar-label"><strong>헬스케어</strong><small>XLV</small></span>
+<span class="sector-bar-track" aria-hidden="true">
+<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:16.3944%;"></span>
+</span>
+<span class="sector-bar-value">+4.33 pp</span>
 </li>
 <li class="sector-bar-row">
 <span class="sector-bar-label"><strong>소재</strong><small>XLB</small></span>
 <span class="sector-bar-track" aria-hidden="true">
-<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:24.1725%;"></span>
+<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:12.9469%;"></span>
 </span>
-<span class="sector-bar-value">+6.26 pp</span>
+<span class="sector-bar-value">+3.42 pp</span>
 </li>
 <li class="sector-bar-row">
 <span class="sector-bar-label"><strong>산업재</strong><small>XLI</small></span>
 <span class="sector-bar-track" aria-hidden="true">
-<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:15.2913%;"></span>
+<span class="sector-bar-fill sector-bar-fill--positive" style="left:50.0000%;width:10.8452%;"></span>
 </span>
-<span class="sector-bar-value">+3.96 pp</span>
+<span class="sector-bar-value">+2.87 pp</span>
 </li>
 <li class="sector-bar-row">
 <span class="sector-bar-label"><strong>에너지</strong><small>XLE</small></span>
 <span class="sector-bar-track" aria-hidden="true">
-<span class="sector-bar-fill sector-bar-fill--negative" style="left:33.7340%;width:16.2660%;"></span>
+<span class="sector-bar-fill sector-bar-fill--negative" style="left:32.1881%;width:17.8119%;"></span>
 </span>
-<span class="sector-bar-value">-4.21 pp</span>
+<span class="sector-bar-value">-4.71 pp</span>
 </li>
 <li class="sector-bar-row">
 <span class="sector-bar-label"><strong>정보기술</strong><small>XLK</small></span>
 <span class="sector-bar-track" aria-hidden="true">
-<span class="sector-bar-fill sector-bar-fill--negative" style="left:9.5936%;width:40.4064%;"></span>
+<span class="sector-bar-fill sector-bar-fill--negative" style="left:14.0262%;width:35.9738%;"></span>
 </span>
-<span class="sector-bar-value">-10.46 pp</span>
+<span class="sector-bar-value">-9.51 pp</span>
 </li>
 </ol>
 <p class="sector-chart-caption">왼쪽: SPY 하회 · 오른쪽: SPY 상회</p>
@@ -246,33 +246,32 @@
 <p class="sector-panel-description">같은 기준일의 관찰 국면</p>
 <div class="sector-regime-grid">
 <div class="sector-regime sector-regime--recovering">
-<h3>회복 <span>0</span></h3>
+<h3>회복 <span>1</span></h3>
 <div class="sector-regime-members">
-<span class="sector-regime-empty">해당 섹터 없음</span>
+<span class="sector-regime-ticker" title="정보기술">XLK</span>
 </div>
 </div>
 <div class="sector-regime sector-regime--leading">
-<h3>주도 <span>6</span></h3>
+<h3>주도 <span>1</span></h3>
 <div class="sector-regime-members">
 <span class="sector-regime-ticker" title="커뮤니케이션 서비스">XLC</span>
+</div>
+</div>
+<div class="sector-regime sector-regime--lagging">
+<h3>부진 <span>1</span></h3>
+<div class="sector-regime-members">
+<span class="sector-regime-ticker" title="에너지">XLE</span>
+</div>
+</div>
+<div class="sector-regime sector-regime--weakening">
+<h3>둔화 <span>8</span></h3>
+<div class="sector-regime-members">
 <span class="sector-regime-ticker" title="경기소비재">XLY</span>
+<span class="sector-regime-ticker" title="필수소비재">XLP</span>
 <span class="sector-regime-ticker" title="금융">XLF</span>
 <span class="sector-regime-ticker" title="헬스케어">XLV</span>
 <span class="sector-regime-ticker" title="산업재">XLI</span>
 <span class="sector-regime-ticker" title="소재">XLB</span>
-</div>
-</div>
-<div class="sector-regime sector-regime--lagging">
-<h3>부진 <span>2</span></h3>
-<div class="sector-regime-members">
-<span class="sector-regime-ticker" title="에너지">XLE</span>
-<span class="sector-regime-ticker" title="정보기술">XLK</span>
-</div>
-</div>
-<div class="sector-regime sector-regime--weakening">
-<h3>둔화 <span>3</span></h3>
-<div class="sector-regime-members">
-<span class="sector-regime-ticker" title="필수소비재">XLP</span>
 <span class="sector-regime-ticker" title="부동산">XLRE</span>
 <span class="sector-regime-ticker" title="유틸리티">XLU</span>
 </div>
@@ -288,17 +287,17 @@
 
 | 순위 | 섹터/티커 | 가용성 | 국면 | 가격수익률 1D | SPY 대비 5D | SPY 대비 21D | 5D 상대 가속 | 실현변동성 20D | 최대 낙폭 20D |
 | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1/11 | 필수소비재 (XLP) | 사용 가능 | 둔화 | +0.41 % | +1.40 pp | +12.42 pp | -2.73 pp | +20.45 % | -2.96 % |
-| 2/11 | 경기소비재 (XLY) | 사용 가능 | 주도 | +2.11 % | +1.79 pp | +9.72 pp | +0.14 pp | +34.82 % | -8.07 % |
-| 3/11 | 부동산 (XLRE) | 사용 가능 | 둔화 | +0.64 % | +1.20 pp | +10.47 pp | -0.91 pp | +19.36 % | -5.90 % |
-| 4/11 | 헬스케어 (XLV) | 사용 가능 | 주도 | +0.28 % | +2.06 pp | +8.19 pp | +2.13 pp | +23.68 % | -6.55 % |
-| 5/11 | 커뮤니케이션 서비스 (XLC) | 사용 가능 | 주도 | +1.99 % | +2.85 pp | +9.90 pp | +1.87 pp | +28.23 % | -7.97 % |
-| 6/11 | 유틸리티 (XLU) | 사용 가능 | 둔화 | +0.28 % | -0.07 pp | +8.61 pp | -3.69 pp | +12.49 % | -3.24 % |
-| 7/11 | 소재 (XLB) | 사용 가능 | 주도 | +1.84 % | +3.78 pp | +6.26 pp | +3.92 pp | +28.10 % | -10.32 % |
-| 8/11 | 금융 (XLF) | 사용 가능 | 주도 | +1.15 % | +1.10 pp | +7.53 pp | +0.17 pp | +24.93 % | -7.82 % |
-| 9/11 | 에너지 (XLE) | 사용 가능 | 부진 | +1.26 % | -0.46 pp | -4.21 pp | -0.56 pp | +31.09 % | -14.50 % |
-| 10/11 | 산업재 (XLI) | 사용 가능 | 주도 | +1.60 % | +0.86 pp | +3.96 pp | +0.18 pp | +31.90 % | -8.73 % |
-| 11/11 | 정보기술 (XLK) | 사용 가능 | 부진 | +2.80 % | -2.08 pp | -10.46 pp | 0.00 pp | +61.66 % | -21.05 % |
+| 1/11 | 경기소비재 (XLY) | 사용 가능 | 둔화 | +0.27 % | +0.71 pp | +8.26 pp | -1.58 pp | +34.66 % | -8.07 % |
+| 2/11 | 커뮤니케이션 서비스 (XLC) | 사용 가능 | 주도 | +1.66 % | +2.98 pp | +12.69 pp | +2.39 pp | +27.94 % | -7.97 % |
+| 3/11 | 필수소비재 (XLP) | 사용 가능 | 둔화 | -1.59 % | -5.42 pp | +8.17 pp | -11.93 pp | +20.97 % | -2.96 % |
+| 4/11 | 부동산 (XLRE) | 사용 가능 | 둔화 | -1.02 % | -3.35 pp | +6.20 pp | -7.61 pp | +19.78 % | -5.90 % |
+| 5/11 | 헬스케어 (XLV) | 사용 가능 | 둔화 | -0.49 % | -2.83 pp | +4.33 pp | -5.24 pp | +23.69 % | -6.55 % |
+| 6/11 | 유틸리티 (XLU) | 사용 가능 | 둔화 | -0.39 % | -4.21 pp | +5.71 pp | -9.70 pp | +12.38 % | -3.24 % |
+| 7/11 | 금융 (XLF) | 사용 가능 | 둔화 | -0.51 % | -2.03 pp | +4.61 pp | -3.59 pp | +24.84 % | -7.82 % |
+| 8/11 | 소재 (XLB) | 사용 가능 | 둔화 | -0.59 % | +0.99 pp | +3.42 pp | -0.12 pp | +28.13 % | -10.32 % |
+| 9/11 | 산업재 (XLI) | 사용 가능 | 둔화 | +0.84 % | +0.52 pp | +2.87 pp | -0.69 pp | +31.56 % | -8.73 % |
+| 10/11 | 정보기술 (XLK) | 사용 가능 | 회복 | +1.06 % | +2.37 pp | -9.51 pp | +6.30 pp | +59.95 % | -16.99 % |
+| 11/11 | 에너지 (XLE) | 사용 가능 | 부진 | +0.89 % | -3.42 pp | -4.71 pp | -5.13 pp | +30.24 % | -14.50 % |
 
 ## 미제공 커버리지
 
@@ -343,6 +342,6 @@
 
 
 이 자료는 정보 제공용이며 투자 권유, 예측 또는 개인화된 조언이 아닙니다.
-<!-- snapshot_id: sha256:5f432a4a42414c8f0c2717a80e694161b9cd8af9fe1b943d8466c3d50419fea2 -->
+<!-- snapshot_id: sha256:61ca4430218bdbf62b91054d8f70dacde779baace7a5e6653e2e434b2348eee1 -->
 
 </div>
