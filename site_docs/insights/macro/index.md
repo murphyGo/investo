@@ -1,7 +1,7 @@
-<!-- insights-snapshot:49864502da0d48abd62bcbdbc3738653043f923081b922de225cc38ff839f000 -->
-<div class="insights-page" data-insights-module="macro" data-snapshot="49864502da0d48abd62bcbdbc3738653043f923081b922de225cc38ff839f000" data-current-hash="b81ddb22c4e7e133a3a8d929aca2dfab3e56ee7df824420028f6076b552a5765">
+<!-- insights-snapshot:995c233f06cb00f01e334a55752f5846072332b133493dfc2ec6df906fa81479 -->
+<div class="insights-page" data-insights-module="macro" data-snapshot="995c233f06cb00f01e334a55752f5846072332b133493dfc2ec6df906fa81479" data-current-hash="b89165c1c4c9936fafff7d656849c64a4d4458f5f8a877f5f96128e572e8cdc7">
 <header class="insights-hero"><p class="insights-eyebrow">MACRO OBSERVATIONS</p><h1>매크로 환경판</h1><p>금리 · 원달러 · 물가 · 고용의 배경을 원천 관측으로 확인하세요.</p>
-<p>현재 값 12/13 · 게시 판단 2026-12-03 02:18 KST</p><p>각 카드의 관측일을 확인하세요. 이 화면의 시각은 모든 지표의 공표시각이 아닙니다.</p></header>
+<p>현재 값 12/13 · 게시 판단 2026-12-03 11:18 KST</p><p>각 카드의 관측일을 확인하세요. 이 화면의 시각은 모든 지표의 공표시각이 아닙니다.</p></header>
 <section class="insights-primary" aria-label="주요 관측"><h2>주요 관측</h2>
 <p class="insights-attribution">U.S. Department of the Treasury · Daily Treasury Par Yield Curve Rates. 금리차는 Investo 계산.</p>
 <div class="insights-grid">
