@@ -1,13 +1,57 @@
 """Wire evidence is exact source text with deduplicated locators and a real UTF-8 cap."""
 
 import json
+from datetime import UTC, date, datetime
 
 import pytest
 
 from investo._internal.event_article_packet import packet_payload
 from investo._internal.event_context import resolve_context_ref
-from investo.models.event_context import ContextRef
+from investo.models.event_context import ContextRef, EventTimeValue
 from tests._helpers.event_article_v2 import article_case
+from tests._helpers.event_context_v3 import ref
+
+
+def test_chief_time_roles_keep_precision_and_do_not_admit_dates_as_new_source_spans():
+    from investo._internal.event_v3_contract import validate_claim
+
+    _, draft, _, _ = article_case(detail="Acme announced Widget on 2026-10-09.")
+    packet = draft.article_readiness[0].packet
+    doc = draft.documents[0]
+    time = doc.time.model_copy(
+        update={
+            "announced_at": EventTimeValue(
+                value=date(2026, 10, 9), precision="date", source_refs=(ref(doc, "2026-10-09"),)
+            ),
+            "received_at": EventTimeValue(
+                value=datetime(2031, 7, 1, tzinfo=UTC), precision="exact"
+            ),
+        }
+    )
+    docs = (doc.model_copy(update={"time": time}),)
+    legacy = json.loads(packet_payload((packet,), docs))
+    chief = json.loads(packet_payload((packet,), docs, include_timing=True))
+    (point,) = chief.pop("time_context")[packet.event_id]
+    assert chief == legacy  # Same historical packet, spans and packet_hash.
+    assert point["occurred_at"] == {"precision": "unknown"}
+    announced = point["announced_at"]
+    assert (announced["value"], announced["precision"]) == ("2026-10-09", "date")
+    assert all("2026-10-09" in chief["spans"][key]["text"] for key in announced["span_ids"])
+    assert len(announced["span_ids"]) == 1
+    assert point["published_at"] == {
+        "precision": "exact",
+        "value": doc.time.published_at.value.isoformat(),
+        "span_ids": [],
+    }
+    assert "received_at" not in point and "2031" not in json.dumps(point)
+    with pytest.raises(ValueError, match=r"event\.fact_unsupported"):
+        validate_claim("2031년에 발표했다.", (ref(doc, "2026-10-09"),), draft)
+
+    # A timestamp extracted from the document cannot be used if its proof is outside this
+    # event's assigned passages. Do not add it to the packet or silently substitute posting.
+    from investo._internal.event_article_packet import _packet_time
+
+    assert _packet_time(time.announced_at, (ref(doc, "Acme"),)) == {"precision": "unknown"}
 
 
 def test_numeric_source_summary_keeps_prior_context_without_a_body():

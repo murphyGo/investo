@@ -13,7 +13,7 @@ from investo.models.event_article import (
     EventEvidencePacket,
     EvidencePassage,
 )
-from investo.models.event_context import ContextRef, EventContextDocument
+from investo.models.event_context import ContextRef, EventContextDocument, EventTimeValue
 from investo.models.event_document import EditorialEventPlan, EditorialPlan
 from investo.models.event_evidence import event_digest
 from investo.models.event_identity import CanonicalEventBinding
@@ -201,8 +201,65 @@ def build_article_packets(
     return tuple(packets)
 
 
+def _packet_time(
+    point: EventTimeValue, owned: Sequence[ContextRef], *, publication: bool = False
+) -> dict[str, object]:
+    if point.value is None:
+        return {"precision": "unknown"}
+    spans: list[str] = []
+    for ref in point.source_refs:
+        covering = [
+            span
+            for span in owned
+            if span.chunk_id == ref.chunk_id
+            and span.document_id == ref.document_id
+            and span.revision_id == ref.revision_id
+            and span.start <= ref.start
+            and ref.end <= span.end
+        ]
+        if not covering:
+            spans = []
+            break
+        narrowest = min(covering, key=lambda span: span.end - span.start)
+        spans.append(event_digest(narrowest.model_dump(mode="json"))[:24])
+    if not publication and not spans:
+        return {"precision": "unknown"}
+    return {
+        "precision": point.precision,
+        "value": point.value.isoformat(),
+        "span_ids": list(dict.fromkeys(spans)),
+    }
+
+
+def _time_context(
+    packet: EventEvidencePacket, documents: Sequence[EventContextDocument]
+) -> list[dict[str, object]]:
+    """Only this event's admitted source text can prove a time in its prose."""
+    result: list[dict[str, object]] = []
+    for doc in documents:
+        owned = tuple(
+            span
+            for span in packet.allowed_refs
+            if (span.document_id, span.revision_id) == (doc.document_id, doc.revision_id)
+        )
+        if owned:
+            result.append(
+                {
+                    "document_id": doc.document_id,
+                    "revision_id": doc.revision_id,
+                    "occurred_at": _packet_time(doc.time.occurred_at, owned),
+                    "announced_at": _packet_time(doc.time.announced_at, owned),
+                    "published_at": _packet_time(doc.time.published_at, owned, publication=True),
+                }
+            )
+    return result
+
+
 def packet_payload(
-    packets: Sequence[EventEvidencePacket], documents: Sequence[EventContextDocument]
+    packets: Sequence[EventEvidencePacket],
+    documents: Sequence[EventContextDocument],
+    *,
+    include_timing: bool = False,
 ) -> str:
     """Transmit every allowed ref once with its literal bytes, never locator alone."""
 
@@ -228,6 +285,8 @@ def packet_payload(
             for ref in dict.fromkeys(r for p in packets for r in p.allowed_refs)
         },
     }
+    if include_timing:
+        payload["time_context"] = {p.event_id: _time_context(p, documents) for p in packets}
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     if len(text.encode()) > 48 * 1024:
         raise ValueError("context.budget_exhausted")

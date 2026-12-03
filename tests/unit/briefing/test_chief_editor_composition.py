@@ -68,7 +68,7 @@ async def produce(edition, runner, *, reasons):
 
 
 async def test_edition_agenda_order_and_why_reach_writer_reviewer_and_single_repair(edition):
-    _, packets, composition, review = edition
+    draft, packets, composition, review = edition
     first, second = (p.event_id for p in packets)
     # Dictionary insertion order deliberately differs from editorial rank.
     reasons = {second: "counterpoint", first: "material_change"}
@@ -96,6 +96,23 @@ async def test_edition_agenda_order_and_why_reach_writer_reviewer_and_single_rep
             {"event_id": first, "reason": "material_change"},
             {"event_id": second, "reason": "counterpoint"},
         ]
+    sources = [
+        json.loads(prompt.split("<source-data>\n")[1].split("\n</source-data>")[0])
+        for prompt in prompts
+    ]
+    assert all(source == sources[0] for source in sources)
+    for packet, doc in zip(packets, draft.documents, strict=True):
+        assert sources[0]["time_context"][packet.event_id] == [
+            {
+                "document_id": doc.document_id,
+                "revision_id": doc.revision_id,
+                "occurred_at": {"precision": "unknown"},
+                "announced_at": {"precision": "unknown"},
+                "published_at": {"value": NOW.isoformat(), "precision": "exact", "span_ids": []},
+            }
+        ]
+    assert all("정확한 발표 시점은 원문에서 확인되지 않는다" in prompt for prompt in prompts)
+    assert "Mark it missing for a bare action" in prompts[1]
     assert "the edition lead" in prompts[0]
     assert "Independently read the entire ordered edition" in prompts[1]
     assert '"repeated_point"' in prompts[2]
@@ -122,6 +139,28 @@ async def test_invalid_or_unsafe_edition_review_cannot_reach_publication(edition
     code = "article.content_not_ready" if error == "causal" else "article.review_invalid"
     assert str(caught.value.cause) == code
     assert len(prompts) == 2
+
+
+async def test_when_gap_needs_source_scoped_limitation_and_fresh_independent_verdict(edition):
+    _, packets, composition, review = edition
+    initial = composition.model_dump(mode="json")
+    needs_time = {**review.model_dump(mode="json"), "edition_issues": []}
+    question = next(q for q in needs_time["articles"][0]["questions"] if q["question_id"] == "when")
+    question["verdict"] = "missing"
+    corrected = composition.model_dump(mode="json")
+    lead = corrected["articles"][0]["narrative"]["blocks"][0]["sentences"][0]
+    lead["text"] += " 정확한 발표 시점은 원문에서 확인되지 않는다."
+    checked = {**review.model_dump(mode="json"), "edition_issues": []}
+    corrected_draft = ArticleCompositionBatch.model_validate(corrected).articles[0]
+    checked["articles"][0]["draft_hash"] = corrected_draft.draft_hash
+    prompts, runner = calls_for([initial, needs_time, corrected, checked])
+    readiness = await produce(
+        edition, runner, reasons={p.event_id: "distinct_development" for p in packets}
+    )
+    assert len(prompts) == 4
+    assert "Independently read the entire ordered edition" in prompts[-1]
+    assert readiness[0].composition == corrected_draft
+    assert readiness[0].review.draft_hash == corrected_draft.draft_hash
 
 
 @pytest.mark.parametrize("error", ["missing", "extra", "unbound_reason", "different_order"])

@@ -12,6 +12,21 @@ from investo._internal.event_article_packet import packet_payload as packet_payl
 from investo.models.event_article import ARTICLE_POLICY_HASH as ARTICLE_POLICY_HASH
 from investo.models.event_article import ArticleCompositionBatch
 
+CHIEF_TIME_POLICY = (
+    "For required when, cover the event's timing AND supported status in the linked sentences. "
+    "time_context is per event and source revision. occurred_at means occurrence, announced_at "
+    "means announcement and published_at means the source was posted. Use a time only for "
+    "the event and role that its cited source passage establishes, at its original precision. "
+    "Read the actual passages too: preserve source-relative timing with attribution "
+    "(e.g. 원문은 발표 시점을 '당일'로 표현했다); do not convert it to a calendar date. "
+    "Where neither a passage nor its span-backed timing establishes an event or announcement "
+    "time, give the supported status and say what the source leaves unknown "
+    "(e.g. 정확한 발표 시점은 원문에서 확인되지 않는다). Link the actual status passage. "
+    "An empty span_ids list is metadata only. The reader's source panel separately labels "
+    "publication time. Never substitute posting, collection, the edition date or a reporting "
+    "period for occurrence or announcement. Time metadata cannot support a new factual claim.\n"
+)
+
 
 def chief_editing_instructions(agenda: str) -> str:
     return (
@@ -25,7 +40,7 @@ def chief_editing_instructions(agenda: str) -> str:
         "Remove repeated background, generic transitions and dashboard lists. Preserve every "
         "required fact in its own article. Do not write an extra overview or borrow another "
         "packet's facts, refs, opinions or market reactions. Never invent a common cause.\n"
-        f"<editorial-agenda>{agenda}</editorial-agenda>\n"
+        f"<editorial-agenda>{agenda}</editorial-agenda>\n" + CHIEF_TIME_POLICY
     )
 
 
