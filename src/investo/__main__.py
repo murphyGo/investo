@@ -32,6 +32,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import subprocess
 import sys
 from collections.abc import Awaitable, Callable
 from datetime import UTC, date, datetime
@@ -56,12 +57,14 @@ from investo.notifier import BriefingPublisher, OperatorAlerter
 from investo.notifier._telegram import send_message as _telegram_send
 from investo.orchestrator import boot_alert_dedup, weekly_ops_digest
 from investo.orchestrator.date_resolution import resolve_target_date, validate_target_date_sanity
+from investo.orchestrator.equity_recovery import EquityEditionRecovery
 from investo.orchestrator.errors import ConfigError
 from investo.orchestrator.pipeline import run_pipeline
 
 
 class _EventPipelineOptions(TypedDict, total=False):
     run_started_at: datetime
+    equity_recovery: EquityEditionRecovery
     event_config: EventExecutionConfig
     event_enrichment_policy: EnrichmentPolicy
     news_window_config: NewsWindowConfig
@@ -361,7 +364,8 @@ def _public_result_counts(result: PipelineResult) -> tuple[int, int, int]:
         if outcome.state in {"finalized", "finalized_degraded"}
     )
     published = finalized if result.publication_committed else 0
-    return _EXPECTED_PUBLIC_SEGMENTS, finalized, published
+    expected = 2 if os.environ.get("INVESTO_RECOVER_EQUITIES_FROM") else _EXPECTED_PUBLIC_SEGMENTS
+    return expected, finalized, published
 
 
 def _write_github_outputs(result: PipelineResult) -> None:
@@ -599,6 +603,13 @@ async def _async_main(
                 event_options["event_config"] = event_config
         except ValueError as exc:
             raise ConfigError.for_bad_value(EVENT_MODE_ENV, str(exc)) from None
+        recovery_sha = os.environ.get("INVESTO_RECOVER_EQUITIES_FROM", "")
+        if recovery_sha and not (
+            event_config.article_trial and event_config.profile == "chief_editor"
+        ):
+            raise ConfigError.for_bad_value(
+                "INVESTO_RECOVER_EQUITIES_FROM", "requires the chief editor trial"
+            )
         if event_config.article_trial:
             from investo.orchestrator.codex_runtime import validate_private_context
             from investo.orchestrator.codex_secrets import AuthPersistenceError
@@ -615,6 +626,17 @@ async def _async_main(
                     live_date = resolve_target_date(clock)
                     if os.environ.get("INVESTO_CONFIRMED_EDITION_DATE") != live_date.isoformat():
                         raise AuthPersistenceError()
+                    if recovery_sha:
+                        if event != "workflow_dispatch" or target_date_override != live_date:
+                            raise AuthPersistenceError()
+                        try:
+                            event_options["equity_recovery"] = EquityEditionRecovery.load(
+                                recovery_sha, live_date
+                            )
+                        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                            raise ConfigError.for_bad_value(
+                                "INVESTO_RECOVER_EQUITIES_FROM", str(exc)
+                            ) from None
                     if event == "workflow_dispatch" and target_date_override == live_date:
                         target_date_override = None
                     elif event != "schedule" or target_date_override is not None:
@@ -716,7 +738,7 @@ async def _async_main(
                 load_webhook_endpoints,
             )
 
-            endpoints = load_webhook_endpoints()
+            endpoints = () if recovery_sha else load_webhook_endpoints()
             if endpoints and result.status != PipelineStatus.FAILED and not dry_run:
                 fan_text = f"Investo daily briefing — {result.target_date.isoformat()} published"
                 if result.briefing_url is not None:
@@ -733,7 +755,7 @@ async def _async_main(
             # primary briefing's status. Dry-run mode still skips the
             # network dispatch — operator rehearsals should not page
             # the operator with a synthetic digest.
-            if weekly_ops_digest.is_opt_in():
+            if not recovery_sha and weekly_ops_digest.is_opt_in():
                 try:
                     digest_text = weekly_ops_digest.build_weekly_digest_text(result.target_date)
                     if dry_run:

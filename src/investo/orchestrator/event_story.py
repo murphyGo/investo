@@ -16,6 +16,7 @@ from investo.models.event_story import (
     StoryRecord,
     story_record_hash,
 )
+from investo.models.segments import MarketSegment
 from investo.publisher.git_ops import GitRunner
 
 STORY_LEDGER_PATH = Path("archive/_meta/event_stories_v3.json")
@@ -84,6 +85,7 @@ def story_ledger_bytes(
     deltas: Sequence[StoryPublicationDelta],
     *,
     observed_at: datetime,
+    preserve_segments: tuple[MarketSegment, ...] = (),
 ) -> bytes:
     if observed_at.utcoffset() is None:
         raise ValueError("story.clock_invalid")
@@ -95,6 +97,8 @@ def story_ledger_bytes(
     ):
         raise ValueError("story.ledger_invalid")
     for delta in deltas:
+        if delta.segment in preserve_segments:
+            raise ValueError("story.immutable_market")
         key = (delta.segment, delta.story_id)
         prior = records.get(key)
         if delta.prior_record_hash != (story_record_hash(prior) if prior else None):
@@ -112,6 +116,9 @@ def story_ledger_bytes(
         record = records[key]
         if record.last_evidence_at > observed_at or record.updated_at > observed_at:
             raise ValueError("story.clock_invalid")
+        if record.segment in preserve_segments:
+            retained.append(record)
+            continue
         if record.disposition == "closed" and record.closed_at is not None:
             if observed_at - record.closed_at >= timedelta(days=90):
                 continue

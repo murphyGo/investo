@@ -59,6 +59,7 @@ from investo.models.news_window import (
     NewsWindowKey,
 )
 from investo.models.results import FailureStage
+from investo.orchestrator.equity_recovery import EquityEditionRecovery
 from investo.orchestrator.insights import InsightsConfig
 
 T = TypeVar("T")
@@ -101,6 +102,7 @@ class PipelineContext:
     news_window_config: NewsWindowConfig = DEFAULT_NEWS_WINDOW_CONFIG
     run_started_at: datetime | None = None
     insights_config: InsightsConfig = field(default_factory=InsightsConfig)
+    equity_recovery: EquityEditionRecovery | None = None
     news_replay: bool = False
     news_replay_windows: Mapping[NewsWindowKey, NewsObservationWindow] | None = None
 

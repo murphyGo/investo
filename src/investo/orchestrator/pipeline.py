@@ -220,6 +220,11 @@ from investo.orchestrator.domestic_anchor_quarantine import (
     load_previous_domestic_anchor_closes,
     project_domestic_public_items,
 )
+from investo.orchestrator.equity_recovery import (
+    EQUITIES,
+    EquityEditionRecovery,
+    recovery_guard_paths,
+)
 from investo.orchestrator.errors import EmptyCollectError
 from investo.orchestrator.event_evidence import prepare_event_evidence
 from investo.orchestrator.event_publication import (
@@ -866,6 +871,7 @@ async def _stage_generate_segments(
     event_observed_at: datetime | None = None,
     event_failures: dict[MarketSegment, BriefingGenerationError] | None = None,
     news_window_plan: NewsWindowPlan | None = None,
+    generation_segments: Sequence[MarketSegment] = SEGMENT_ORDER,
 ) -> tuple[
     dict[MarketSegment, GeneratedDraft],
     dict[MarketSegment, BriefingGenerationError],
@@ -1016,16 +1022,16 @@ async def _stage_generate_segments(
             )
 
     raw_results = await asyncio.gather(
-        *(_bounded_generate(segment) for segment in SEGMENT_ORDER),
+        *(_bounded_generate(segment) for segment in generation_segments),
         return_exceptions=True,
     )
     results_by_segment: dict[MarketSegment, _SegmentGenerationResult] = {}
-    for segment, raw_result in zip(SEGMENT_ORDER, raw_results, strict=True):
+    for segment, raw_result in zip(generation_segments, raw_results, strict=True):
         if isinstance(raw_result, BaseException):
             raise raw_result
         results_by_segment[segment] = raw_result
 
-    for segment in SEGMENT_ORDER:
+    for segment in generation_segments:
         result = results_by_segment[segment]
         segment_timings[f"generate:{segment}"] = result.elapsed_s
         if result.failure is not None:
@@ -1485,6 +1491,7 @@ async def _stage_publish_segments(
     publication_receipts: list[PublishReceipt] | None = None,
     event_coverage: Mapping[MarketSegment, EventCoverage] | None = None,
     news_observation: Mapping[MarketSegment, NewsObservationQuality] | None = None,
+    equity_recovery: EquityEditionRecovery | None = None,
 ) -> dict[MarketSegment, Path]:
     """Write all segment archive files, then commit/push them together.
 
@@ -1522,6 +1529,15 @@ async def _stage_publish_segments(
             segment: finalized_documents[segment].payload for segment in requested_segments
         }
     published_segments = requested_segments
+    if equity_recovery and (
+        not finalized_bundle or requested_segments != EQUITIES or not publication_request
+    ):
+        raise ValueError("recovery requires both sealed equities and remote confirmation")
+    if publication_request and equity_recovery:
+        publication_request = replace(
+            publication_request, guarded_paths=recovery_guard_paths(target_date)
+        )
+    public_edition = {**briefings, CRYPTO: equity_recovery.crypto} if equity_recovery else briefings
     snapshot_paths = [
         *(compute_archive_path(target_date, segment=segment) for segment in published_segments),
     ]
@@ -1682,8 +1698,9 @@ async def _stage_publish_segments(
             index_paths = await _to_thread_drained(
                 update_latest_index_pages,
                 target_date,
-                segment_briefings=briefings,
+                segment_briefings=public_edition,
                 heatmap_svg=heatmap_svg,
+                **({"preserve_segment_indices": (CRYPTO,)} if equity_recovery else {}),
                 **(
                     {"finalized_documents": finalized_bundle.documents}
                     if finalized_bundle is not None
@@ -1693,7 +1710,7 @@ async def _stage_publish_segments(
             og_card_paths = await _to_thread_drained(
                 write_og_card,
                 target_date,
-                briefings,
+                public_edition,
             )
             if isinstance(og_card_paths, Path):
                 og_card_paths = (og_card_paths,)
@@ -1722,32 +1739,35 @@ async def _stage_publish_segments(
                     quality_history_path.write_bytes(previous_history)
             else:
                 snapshots[quality_history_path] = _read_existing_bytes(quality_history_path)
+            snapshot = _build_quality_snapshot(
+                briefings=briefings,
+                published_segments=published_segments,
+                items=items,
+                raw_items=raw_items,
+                domestic_item_verdicts=domestic_item_verdicts,
+                source_outcomes=source_outcomes,
+                previous_domestic_anchor_closes=previous_domestic_anchor_closes,
+                severities_by_segment=severities_by_segment_for_quality,
+                watchpoint_synthesized=sum(
+                    document.watchpoint_synthesized for document in finalized_documents.values()
+                ),
+                degraded_segments=sum(
+                    bool(document.numeric_containment_outcomes)
+                    for document in finalized_documents.values()
+                ),
+                numeric_containment_actions=sum(
+                    len(document.numeric_containment_outcomes)
+                    for document in finalized_documents.values()
+                ),
+                event_coverage=event_coverage,
+                news_observation=news_observation,
+            )
             written_quality_history = await _to_thread_drained(
                 append_quality_snapshot,
                 target_date,
-                snapshot=_build_quality_snapshot(
-                    briefings=briefings,
-                    published_segments=published_segments,
-                    items=items,
-                    raw_items=raw_items,
-                    domestic_item_verdicts=domestic_item_verdicts,
-                    source_outcomes=source_outcomes,
-                    previous_domestic_anchor_closes=previous_domestic_anchor_closes,
-                    severities_by_segment=severities_by_segment_for_quality,
-                    watchpoint_synthesized=sum(
-                        document.watchpoint_synthesized for document in finalized_documents.values()
-                    ),
-                    degraded_segments=sum(
-                        bool(document.numeric_containment_outcomes)
-                        for document in finalized_documents.values()
-                    ),
-                    numeric_containment_actions=sum(
-                        len(document.numeric_containment_outcomes)
-                        for document in finalized_documents.values()
-                    ),
-                    event_coverage=event_coverage,
-                    news_observation=news_observation,
-                ),
+                snapshot=equity_recovery.combined_quality(snapshot)
+                if equity_recovery
+                else snapshot,
                 history_path=quality_history_path,
             )
             if not _is_dry_run():
@@ -1774,7 +1794,7 @@ async def _stage_publish_segments(
             await _to_thread_drained(
                 _enforce_quality_consistency_gate,
                 target_date,
-                briefings=briefings,
+                briefings=public_edition,
                 history_path=quality_history_path,
                 quality_page_path=quality_path_resolved,
                 expected_event_coverage=event_coverage,
@@ -1782,7 +1802,7 @@ async def _stage_publish_segments(
             )
 
             forecast_paths: tuple[Path, ...] = ()
-            if not _is_dry_run():
+            if not _is_dry_run() and not equity_recovery:
                 forecast_log_path = resolve_forecast_log_path()
                 snapshots[forecast_log_path] = _read_existing_bytes(forecast_log_path)
                 snapshots[ACCURACY_PAGE_PATH] = _read_existing_bytes(ACCURACY_PAGE_PATH)
@@ -1803,7 +1823,7 @@ async def _stage_publish_segments(
             index_paths = (*index_paths, *forecast_paths)
 
             monthly_paths: tuple[Path, ...] = ()
-            if not _is_dry_run():
+            if not _is_dry_run() and not equity_recovery:
                 monthly_paths = await _to_thread_drained(
                     _maybe_publish_monthly_retrospective,
                     target_date,
@@ -1856,11 +1876,11 @@ async def _stage_publish_segments(
             # center across all segments (Direct/Related/Uncertain/Rejected)
             # and write today's impacts as the first content block. The
             # writer fully regenerates the page so re-runs are idempotent.
-            _briefing_urls = _forecast_briefing_urls(target_date, published_segments)
+            _briefing_urls = _forecast_briefing_urls(target_date, tuple(public_edition))
             daily_segment_links = [
                 (SEGMENT_LABELS[segment_for_link], _briefing_urls[segment_for_link])
                 for segment_for_link in SEGMENT_ORDER
-                if segment_for_link in briefings
+                if segment_for_link in public_edition
             ]
             daily_path = await _to_thread_drained(
                 write_daily_impact_page,
@@ -1868,6 +1888,7 @@ async def _stage_publish_segments(
                 impact_center,
                 segment_links=daily_segment_links,
                 event_editions=event_editions,
+                **({"preserve_crypto": True} if equity_recovery else {}),
             )
             watchlist_paths = (*watchlist_paths, daily_path)
             index_paths = (*index_paths, *watchlist_paths)
@@ -1901,7 +1922,7 @@ async def _stage_publish_segments(
 
     commit_message = (
         f"briefing: {target_date} segmented"
-        if len(published_segments) == len(SEGMENT_ORDER)
+        if len(public_edition) == len(SEGMENT_ORDER)
         else f"briefing: {target_date} segmented partial"
     )
     dry_run = _is_dry_run()
@@ -3266,6 +3287,7 @@ def _build_public_document_context(
     *,
     target_date: date,
     briefings: Mapping[MarketSegment, GeneratedDraft],
+    expected_segments: tuple[MarketSegment, ...] = SEGMENT_ORDER,
     generation_failures: Mapping[MarketSegment, BriefingGenerationError],
     anchors_by_segment: Mapping[MarketSegment, Sequence[MarketAnchor]],
     items: Sequence[NormalizedItem],
@@ -3294,7 +3316,7 @@ def _build_public_document_context(
     }
     return PublicDocumentContext(
         target_date=target_date,
-        expected_segments=SEGMENT_ORDER,
+        expected_segments=expected_segments,
         input_absences={segment: "generation_failed" for segment in generation_failures},
         anchors_by_segment={
             segment: tuple(anchors_by_segment.get(segment, ())) for segment in generated
@@ -3564,7 +3586,7 @@ class GenerateStage:
                 legacy_candidates = {
                     s: rows
                     for s, rows in candidates_by_segment.items()
-                    if s not in ctx.event_config.v3_segments
+                    if not ctx.equity_recovery and s not in ctx.event_config.v3_segments
                 }
                 carryover_by_segment = (
                     _load_carryover_for_run(target_date, legacy_candidates)
@@ -3608,7 +3630,10 @@ class GenerateStage:
                     ),
                     event_failures=segment_generation_failures,
                     news_window_plan=news_plan,
+                    **({"generation_segments": EQUITIES} if ctx.equity_recovery else {}),
                 )
+                if ctx.equity_recovery and segment_generation_failures:
+                    raise next(iter(segment_generation_failures.values()))
                 generate_sub_timings.update(segment_timings)
                 primary_generated_segment = (
                     DOMESTIC_EQUITY
@@ -3689,11 +3714,13 @@ class GenerateStage:
             # preparation so a same-run cleared store pair can be selected.
             # The helper is independently failure-isolated and never raises.
             image_start = time.monotonic()
-            image_candidate_paths, image_note = await asyncio.to_thread(
-                _run_image_candidate_stage,
-                target_date,
-                public_items,
-            )
+            image_note = "preserved"
+            if not ctx.equity_recovery:
+                image_candidate_paths, image_note = await asyncio.to_thread(
+                    _run_image_candidate_stage,
+                    target_date,
+                    public_items,
+                )
             image_stage_note = image_note
             stage_notes["image_candidates"] = image_note
             generate_sub_timings["image_candidates"] = time.monotonic() - image_start
@@ -3814,6 +3841,7 @@ class GenerateStage:
                 target_date=target_date,
                 briefings=segment_briefings,
                 generation_failures=segment_generation_failures,
+                expected_segments=EQUITIES if ctx.equity_recovery else SEGMENT_ORDER,
                 anchors_by_segment=anchor_table_input,
                 items=public_items,
                 source_outcomes=source_outcomes,
@@ -3840,17 +3868,21 @@ class GenerateStage:
 
         # DEBT-088 — append this run's coverage line here (pre-publish)
         # so PublishStage can stage it in the same commit.
-        coverage_log_path = _append_daily_coverage_line(
-            target_date,
-            public_items,
-            segmented_mode=segmented_mode,
-            source_outcomes=source_outcomes,
-            segment_briefings={
-                segment: draft
-                for segment, draft in (segment_briefings or {}).items()
-                if isinstance(draft, Briefing)
-            },
-            image_stage_note=image_stage_note,
+        coverage_log_path = (
+            None
+            if ctx.equity_recovery
+            else _append_daily_coverage_line(
+                target_date,
+                public_items,
+                segmented_mode=segmented_mode,
+                source_outcomes=source_outcomes,
+                segment_briefings={
+                    segment: draft
+                    for segment, draft in (segment_briefings or {}).items()
+                    if isinstance(draft, Briefing)
+                },
+                image_stage_note=image_stage_note,
+            )
         )
 
         return StageResult(
@@ -4061,6 +4093,12 @@ class PublishStage:
                 public_documents: dict[MarketSegment, ReadablePublicDocument] = {
                     document.segment: document.payload for document in finalized_bundle.documents
                 }
+                if ctx.equity_recovery and tuple(public_documents) != EQUITIES:
+                    raise PublisherGitError(
+                        attempt_count=0,
+                        last_stderr="both missing equities must pass finalization",
+                        cause=None,
+                    )
                 finalization_blocked_segments = tuple(
                     outcome.segment
                     for outcome in finalized_bundle.segment_outcomes
@@ -4097,6 +4135,7 @@ class PublishStage:
                         finalized_bundle,
                         run_id="event-v3-" + uuid4().hex,
                         observed_at=public_document_context.entity_observed_at_utc,
+                        **({"preserve_segments": (CRYPTO,)} if ctx.equity_recovery else {}),
                     )
                     event_options["publication_request"] = publication_request
                     event_options["transactional_metadata"] = metadata
@@ -4133,6 +4172,7 @@ class PublishStage:
                                 for receipt in document.news_window_consumptions
                             ),
                             event_metadata=event_options.get("transactional_metadata"),
+                            **({"preserve_segments": (CRYPTO,)} if ctx.equity_recovery else {}),
                         )
                     except ValueError:
                         raise PublisherGitError(
@@ -4160,6 +4200,7 @@ class PublishStage:
                     phase_one_complete=True,
                     finalized_bundle=finalized_bundle,
                     staging_root=artifact_staging_root,
+                    **({"equity_recovery": ctx.equity_recovery} if ctx.equity_recovery else {}),
                     **event_options,
                 )
                 if event_coverage is not None:
@@ -4509,6 +4550,7 @@ async def run_pipeline(
     news_replay_windows: Mapping[NewsWindowKey, NewsObservationWindow] | None = None,
     news_manifest_path: Path | None = None,
     before_publication: Callable[[], Awaitable[None]] | None = None,
+    equity_recovery: EquityEditionRecovery | None = None,
 ) -> PipelineResult:
     """Run the four-stage pipeline under Q9=B Error Policy routing.
 
@@ -4588,7 +4630,11 @@ async def run_pipeline(
     target_date = validate_target_date_sanity(target_date)
 
     if stages is None:
-        stages = build_default_stages()
+        stages = (
+            (CollectStage(), GenerateStage(), PublishStage())
+            if equity_recovery
+            else build_default_stages()
+        )
 
     pipeline_start = time.monotonic()
     ctx = PipelineContext(
@@ -4606,7 +4652,8 @@ async def run_pipeline(
         event_enrichment_deadline=event_enrichment_deadline,
         news_window_config=news_window_config,
         run_started_at=run_clock,
-        insights_config=insights_config,
+        insights_config=InsightsConfig() if equity_recovery else insights_config,
+        equity_recovery=equity_recovery,
         news_replay=news_replay,
         news_replay_windows=news_replay_windows,
     )

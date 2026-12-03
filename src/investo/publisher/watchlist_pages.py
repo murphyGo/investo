@@ -523,6 +523,7 @@ def write_daily_impact_page(
     pages_root: Path | None = None,
     segment_links: Sequence[tuple[str, str]] = (),
     event_editions: Sequence[PublicEditionView] = (),
+    preserve_crypto: bool = False,
 ) -> Path:
     """Write the daily impact center page and return its path.
 
@@ -540,6 +541,33 @@ def write_daily_impact_page(
         event_editions=event_editions,
         link_prefix=posixpath.relpath(pages_root.parent.as_posix(), pages_root.as_posix()),
     )
+    if preserve_crypto:
+        # Keep the recorded crypto matches and diagnostics. Only the native equity
+        # links and their source-backed section can be added in this recovery.
+        prior = path.read_text(encoding="utf-8")
+        heading = f"# 오늘의 관심 자산 영향 — {target_date.isoformat()}\n\n"
+        links_heading = "## 관련 시황\n\n"
+        if not prior.startswith(heading) or prior.count(links_heading) != 1 or not event_editions:
+            raise ValueError("prior crypto watchlist edition unavailable")
+        pre_links, previous_links = prior.split(links_heading)
+        _, boundary, suffix = previous_links.partition("\n\n")
+        if not boundary:
+            raise ValueError("invalid original watchlist links")
+        prefix = posixpath.relpath(pages_root.parent.as_posix(), pages_root.as_posix())
+        links = "\n".join(
+            f"- [{label}]({_prefix_relative_url(url, prefix)})" for label, url in segment_links
+        )
+        native_rows = _event_asset_rows(event_editions) or ["- 출처로 확인된 자산 연결이 없습니다."]
+        native = "## 사건에서 확인한 자산 연결\n\n" + "\n".join(native_rows).rstrip() + "\n\n"
+        body = (
+            heading
+            + native
+            + pre_links.removeprefix(heading)
+            + links_heading
+            + links
+            + "\n\n"
+            + suffix
+        )
     _write_watchlist_markdown(path, body, target_date=target_date)
     return path
 

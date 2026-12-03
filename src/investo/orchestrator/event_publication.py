@@ -219,6 +219,7 @@ def prepare_event_v3_publication(
     *,
     run_id: str,
     observed_at: datetime,
+    preserve_segments: tuple[MarketSegment, ...] = (),
 ) -> tuple[PublicationRequest, dict[Path, bytes]]:
     if baseline is None or not baseline.stories.available:
         raise PublisherGitError(
@@ -247,7 +248,10 @@ def prepare_event_v3_publication(
         ] = published_edition_bytes(document.edition_view.edition)
         deltas.extend(document.story_publication_deltas)
     metadata[STORY_LEDGER_PATH] = story_ledger_bytes(
-        baseline.stories.records, deltas, observed_at=observed_at
+        baseline.stories.records,
+        deltas,
+        observed_at=observed_at,
+        preserve_segments=preserve_segments,
     )
     if not set(metadata) <= set(baseline.metadata_paths):
         raise ValueError("event.baseline_conflict")

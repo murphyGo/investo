@@ -181,6 +181,27 @@ def test_remote_advancement_rebases_only_same_content(repository: Repository) ->
     assert sum(args[1] == "fetch" for args in calls) == 2
 
 
+@pytest.mark.parametrize("guard_path,blocked", [("unrelated.md", True), ("crypto-only", False)])
+def test_recovery_guard_checks_remote_before_rebase(repository: Repository, guard_path, blocked):
+    repository.request = replace(repository.request, guarded_paths=(Path(guard_path),))
+    advanced = False
+
+    def hook(args):
+        nonlocal advanced
+        if args[1] == "push" and not advanced:
+            advanced = True
+            repository.advance_remote()
+
+    calls, runner = repository.runner(hook)
+    if blocked:
+        with pytest.raises(PublicationReceiptError) as captured:
+            _publish(repository, runner=runner)
+        assert "original edition changed" in captured.value.last_stderr
+        assert not any(args[1] == "rebase" for args in calls)
+    else:
+        assert _publish(repository, runner=runner).status == "remote_confirmed"
+
+
 def test_changed_remote_metadata_blocks_even_clean_rebase(repository: Repository) -> None:
     advanced = False
 

@@ -378,6 +378,7 @@ def prepare_news_window_publication(
     coverage: Sequence[SourceWindowCoverage],
     consumed: Sequence[NewsWindowConsumption],
     event_metadata: Mapping[Path, bytes] | None = None,
+    preserve_segments: tuple[MarketSegment, ...] = (),
 ) -> tuple[PublicationRequest, dict[Path, bytes]] | None:
     """Prepare transaction bytes only; E11 remote confirmation makes them committed."""
     if plan.mode != "active" or plan.replay or plan.dry_run:
@@ -415,6 +416,8 @@ def prepare_news_window_publication(
         or len(consumed) > MAX_NEWS_WINDOWS
     ):
         raise ValueError("duplicate or excessive news coverage receipts")
+    if any(item.segment in preserve_segments for item in consumed):
+        raise ValueError("consumption for an already published market")
     receipts = {(item.source_name, item.segment): item for item in consumed}
     if len(receipts) != len(consumed):
         raise ValueError("duplicate consumed news window")
@@ -422,7 +425,8 @@ def prepare_news_window_publication(
     seen = {
         (row.source_name, row.segment, row.document_id, row.revision_id): row
         for row in baseline.ledger.seen_revisions
-        if plan.observed_at - timedelta(days=7) <= row.observed_at
+        if row.segment in preserve_segments
+        or plan.observed_at - timedelta(days=7) <= row.observed_at
     }
     manifest_rows: list[dict[str, object]] = []
     requested = union_news_windows(plan)

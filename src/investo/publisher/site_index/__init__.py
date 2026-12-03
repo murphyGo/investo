@@ -125,6 +125,7 @@ def update_latest_index_pages(
     segment_briefings: Mapping[MarketSegment, ReadablePublicDocument] | None = None,
     heatmap_svg: str | None = None,
     finalized_documents: tuple[FinalizedPublicDocument, ...] | None = None,
+    preserve_segment_indices: tuple[MarketSegment, ...] = (),
 ) -> tuple[Path, ...]:
     """Refresh Home + Archive landing surfaces for ``target_date``.
 
@@ -215,6 +216,8 @@ def update_latest_index_pages(
         else None
     )
     for segment in _SEGMENTS:
+        if segment in preserve_segment_indices:
+            continue
         segment_index = archive_root / segment / "index.md"
         update_segment_archive_index(
             segment, segment_index_path=segment_index, finalized_documents=sealed_by_path

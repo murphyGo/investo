@@ -358,3 +358,50 @@ def test_held_briefing_can_still_execute_only_the_dashboard_collection(tmp_path,
         exec(script, {})
     assert outcome.value.code == 0
     assert len(results) == 1
+
+
+@pytest.mark.parametrize(
+    "event,manual,original,pin,expected",
+    [
+        ("workflow_dispatch", "true", "a" * 40, "d" * 40, "d"),
+        ("workflow_dispatch", "true", "a" * 40, "", None),
+        ("workflow_dispatch", "true", "invalid", "d" * 40, None),
+        ("workflow_dispatch", "false", "a" * 40, "d" * 40, None),
+        ("schedule", "", "a" * 40, "d" * 40, None),
+        ("schedule", "", "", "d" * 40, "c"),
+        ("workflow_dispatch", "true", "", "d" * 40, "c"),
+    ],
+)
+def test_recovery_sha_is_selected_only_by_explicit_manual_request(
+    tmp_path, event, manual, original, pin, expected
+):
+    workflow = yaml.load(PRODUCTION.read_text(), Loader=yaml.BaseLoader)
+    step = next(s for s in workflow["jobs"]["briefing"]["steps"] if s.get("id") == "start")
+    output = tmp_path / "output"
+    result = subprocess.run(
+        ["bash", "-c", step["run"]],
+        env={
+            "PATH": os.defpath,
+            "GITHUB_ENV": str(tmp_path / "environment"),
+            "GITHUB_OUTPUT": str(output),
+            "RUNNER_TEMP": str(tmp_path),
+            "GITHUB_EVENT_NAME": event,
+            "MANUAL_CHIEF": manual,
+            "INVESTO_EVENT_BRIEFING_MODE": "active",
+            "INVESTO_TARGET_DATE": "2026-12-02",
+            "INVESTO_RECOVER_EQUITIES_FROM": original,
+            "REVIEWED_EQUITY_RECOVERY_SHA": pin,
+            "REVIEWED_CODE_SHA": "a" * 40,
+            "REVIEWED_ARTICLE_TRIAL_SHA": "b" * 40,
+            "REVIEWED_CHIEF_EDITOR_SHA": "c" * 40,
+            "INVESTO_LLM_PROVIDER": "codex",
+            "INVESTO_CODEX_MODEL": "gpt-6-astra",
+        },
+        capture_output=True,
+        text=True,
+    )
+    if expected is None:
+        assert result.returncode and not output.exists()
+    else:
+        assert result.returncode == 0, result.stderr
+        assert "code_sha=" + expected * 40 in output.read_text()

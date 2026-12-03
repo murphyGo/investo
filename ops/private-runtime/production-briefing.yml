@@ -13,6 +13,10 @@ on:
         description: Publish the confirmed current trading date using the reviewed chief editor
         type: boolean
         default: false
+      recover_equities_from:
+        description: Optional original crypto-only publication commit, with chief editor and target date
+        type: string
+        required: false
 
   schedule:
     - cron: '0 22 * * 0,1,2,3,4'
@@ -40,6 +44,7 @@ jobs:
       INVESTO_LLM_PROVIDER: codex
       INVESTO_CODEX_MODEL: gpt-6-astra
       INVESTO_TARGET_DATE: ${{ inputs.target_date }}
+      INVESTO_RECOVER_EQUITIES_FROM: ${{ inputs.recover_equities_from }}
       INVESTO_DRY_RUN: '0'
       INVESTO_OPENAI_VISUALS: '0'
       INVESTO_EXTERNAL_IMAGE_ASSETS: '1'
@@ -58,12 +63,26 @@ jobs:
         env:
           REVIEWED_ARTICLE_TRIAL_SHA: ${{ vars.REVIEWED_ARTICLE_TRIAL_SHA }}
           REVIEWED_CHIEF_EDITOR_SHA: ${{ vars.REVIEWED_CHIEF_EDITOR_SHA }}
+          REVIEWED_EQUITY_RECOVERY_SHA: ${{ vars.REVIEWED_EQUITY_RECOVERY_SHA }}
           MANUAL_CHIEF: ${{ inputs.chief_editor }}
         shell: bash
         run: |
           set -euo pipefail
           article_trial=0
+          if [[ -n "${INVESTO_RECOVER_EQUITIES_FROM:-}" ]]; then
+            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$MANUAL_CHIEF" == true && "$INVESTO_RECOVER_EQUITIES_FROM" =~ ^[0-9a-f]{40}$ ]] || {
+              echo 'Recovery requires explicit manual chief editor and an original commit SHA.' >&2
+              exit 1
+            }
+          fi
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$MANUAL_CHIEF" == true ]]; then
+            if [[ -n "${INVESTO_RECOVER_EQUITIES_FROM:-}" ]]; then
+              [[ "${REVIEWED_EQUITY_RECOVERY_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || {
+                echo 'No reviewed equity recovery release is enabled.' >&2
+                exit 1
+              }
+              REVIEWED_CHIEF_EDITOR_SHA="$REVIEWED_EQUITY_RECOVERY_SHA"
+            fi
             [[ "$INVESTO_EVENT_BRIEFING_MODE" == active && -n "$REVIEWED_CHIEF_EDITOR_SHA" && "$INVESTO_TARGET_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || {
               echo 'Chief editor requires active mode, a reviewed pin and an explicit target date.' >&2
               exit 1
@@ -170,7 +189,15 @@ jobs:
           # A delayed job can cross midnight in Korea while the US session is still open.
           next_day = target + timedelta(days=1)
           slot = datetime.combine(next_day, time(9 if next_day.weekday() == 5 else 7), ZoneInfo("Asia/Seoul"))
-          if state == "new" and now < slot:
+          recovery_sha = os.environ.get("INVESTO_RECOVER_EQUITIES_FROM", "")
+          if recovery_sha and state != "complete":
+              from investo.orchestrator.equity_recovery import validate_recovery_tree
+
+              if existing != [CRYPTO] or target != live:
+                  raise SystemExit("Recovery requires the original crypto-only current edition.")
+              validate_recovery_tree(recovery_sha, target)
+              state = "recover_equities"
+          if state in {"new", "recover_equities"} and now < slot:
               state = "before_slot"
               print(f"Briefing will be eligible at {slot.isoformat()}.")
           print(f"Edition {target}: {state} (published markets: {', '.join(existing) or 'none'})")
@@ -287,7 +314,7 @@ jobs:
           set -euo pipefail
           echo "started_at=$(date +%s)" >> "$GITHUB_OUTPUT"
           case "$EDITION_STATE" in
-            new)
+            new|recover_equities)
               for required in INVESTO_PUBLIC_PUBLISH_TOKEN TELEGRAM_BOT_TOKEN TELEGRAM_BRIEFING_CHANNEL_ID TELEGRAM_OPERATOR_CHAT_ID CODEX_AUTH_JSON CODEX_SECRET_WRITE_TOKEN; do
                 if [[ -z "${!required}" ]]; then
                   echo "Required runtime Secret missing: $required" >&2
@@ -301,7 +328,7 @@ jobs:
               echo "Briefing publication and notifications skipped for $EDITION_STATE edition."
               pipeline_rc=0
               # Replay never writes live Insights. A live run still refreshes its dashboard independently.
-              if [[ "$INVESTO_INSIGHTS_MODE" != off && ( -z "$INVESTO_TARGET_DATE" || "${INVESTO_EVENT_GENERATION_PROFILE:-}" == chief_editor ) ]]; then
+              if [[ -z "${INVESTO_RECOVER_EQUITIES_FROM:-}" && "$INVESTO_INSIGHTS_MODE" != off && ( -z "$INVESTO_TARGET_DATE" || "${INVESTO_EVENT_GENERATION_PROFILE:-}" == chief_editor ) ]]; then
                 "$UV_PROJECT_ENVIRONMENT/bin/python" -I - <<'PYINSIGHTS' || pipeline_rc=1
           import asyncio, os
           import httpx

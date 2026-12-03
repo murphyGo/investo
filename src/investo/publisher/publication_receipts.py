@@ -295,6 +295,28 @@ def publish_with_receipt(
         baseline = _sha_at(commands, tracking_ref)
         if _tree_hash(commands, baseline, request.metadata_paths) != request.baseline_metadata_hash:
             raise fail("publication metadata baseline changed; regenerate from remote")
+
+        def validate_guarded_paths(remote_sha: str) -> None:
+            if (
+                request.guarded_paths
+                and commands.run(
+                    [
+                        "git",
+                        "diff",
+                        "--quiet",
+                        initial_head,
+                        remote_sha,
+                        "--",
+                        *(str(p) for p in request.guarded_paths),
+                    ]
+                ).returncode
+                != 0
+            ):
+                raise fail(
+                    "original edition changed on the remote; recovery requires a new baseline"
+                )
+
+        validate_guarded_paths(baseline)
         ancestry = commands.run(["git", "merge-base", "--is-ancestor", initial_head, baseline])
         if ancestry.returncode != 0:
             raise fail("publication must start from the remote baseline, not pending local history")
@@ -390,6 +412,7 @@ def publish_with_receipt(
                 record(replace(receipt, status="remote_confirmed"))
                 return receipt
             record(replace(receipt, status="definitely_unpublished"))
+            validate_guarded_paths(remote_sha)
             if remote_hash != request.baseline_metadata_hash:
                 raise fail("remote publication metadata changed; regenerate from remote")
             if observation == confirmations - 1:

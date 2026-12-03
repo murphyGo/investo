@@ -36,6 +36,7 @@ class PublicationRequest:
     metadata_paths: tuple[Path, ...] = (Path("archive/_meta/event_receipts.json"),)
     remote_ref: str = "refs/heads/main"
     total_budget_s: float = 60.0
+    guarded_paths: tuple[Path, ...] = ()
 
     def __post_init__(self) -> None:
         if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}", self.run_id) is None:
@@ -63,6 +64,12 @@ class PublicationRequest:
         if len(set(paths)) != len(paths):
             raise ValueError("duplicate metadata paths")
         object.__setattr__(self, "metadata_paths", paths)
+        guards = tuple(Path(path) for path in self.guarded_paths)
+        if len(guards) > 32 or any(
+            path.is_absolute() or ".." in path.parts or not path.parts for path in guards
+        ):
+            raise ValueError("invalid guarded publication paths")
+        object.__setattr__(self, "guarded_paths", guards)
 
 
 @dataclass(frozen=True, slots=True)

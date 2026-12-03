@@ -89,6 +89,30 @@ async def test_segment_runner_receives_v2_only_for_reviewed_markets(
 
 
 @pytest.mark.asyncio
+async def test_recovery_never_requests_crypto_generation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured: dict[MarketSegment, GenerationInput] = {}
+
+    async def generate(request: GenerationInput) -> GenerationResult:
+        assert request.segment is not None
+        captured[request.segment] = request
+        return GenerationResult(
+            briefing=build_data_limited_briefing(request.target_date, request.segment)
+        )
+
+    monkeypatch.setattr(pipeline, "_u2_generate_from_input", generate)
+    briefings, failures, *_ = await pipeline._stage_generate_segments(
+        NOW.date(),
+        _three_segment_items(),
+        event_config=EventExecutionConfig("active"),
+        generation_segments=(DOMESTIC_EQUITY, US_EQUITY),
+    )
+    assert failures == {} and tuple(briefings) == (DOMESTIC_EQUITY, US_EQUITY)
+    assert set(captured) == {DOMESTIC_EQUITY, US_EQUITY}
+
+
+@pytest.mark.asyncio
 async def test_mixed_confirmed_publication_keeps_legacy_crypto_and_scopes_event_receipts(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -75,6 +75,7 @@ class QualitySnapshot:
     # u159 — precommit terminal measurements, never a publication receipt.
     event_coverage: Mapping[MarketSegment, EventCoverage] | None = None
     news_observation: Mapping[MarketSegment, NewsObservationQuality] | None = None
+    original_crypto_quality: Mapping[str, object] | None = None
 
 
 _SEVERITY_RANK: Final[dict[str, int]] = {
@@ -149,6 +150,8 @@ def append_quality_snapshot(
         "domestic_anchor_withheld_reasons": list(snapshot.domestic_anchor_withheld_reasons),
         "watchpoint_synthesized": max(snapshot.watchpoint_synthesized, 0),
     }
+    if snapshot.original_crypto_quality is not None:
+        row["original_crypto_quality"] = dict(snapshot.original_crypto_quality)
     if snapshot.current_run_configured_sources or snapshot.current_run_skipped_sources:
         row.update(
             {
