@@ -2,6 +2,25 @@
 
 _자동 생성된 페이지 — 매 게시 직후 갱신됩니다._
 
+<!-- u33 entry 2026-12-02 begin -->
+
+## 2026-12-02
+
+- [cftc-cot-positioning] **ticker**: CFTC Bitcoin CME leveraged_money net -941 contracts
+- [coingecko-global-market] **ticker**: Global crypto market cap $2,069,365,032,702; BTC dominance 57.66%
+- [coingecko-price] **ticker**: 조회 시점 가격 · BTC $59,400.00 (-0.46%)
+- [coinmetrics-exchange-flows] **ticker**: BTC 거래소 일별 순유입 (2026-12-01, UTC)
+- [coinmetrics-network-activity] **ticker**: BTC 일별 거래 건수 (2026-12-02, UTC)
+- [coinmetrics-network-activity] **ticker**: BTC 일별 활성 주소 수 (2026-12-02, UTC)
+- [okx-derivatives] **ticker**: BTC 미결제약정 $683,251,970 (OKX, UTC 24h)
+- [okx-derivatives] **ticker**: BTC 펀딩비 0.0000705725963067 (OKX, UTC 24h)
+- [theblock-crypto] **ticker**: Bitcoin ETFs bleed record $6.2 billion in November, Fidelity confirms Hyperliquid Fund trust, and more
+- [theblock-crypto] **ticker**: Bitcoin could trade between $60,000 and $90,000 in 2027, CoinShares says, as analysts flag recovery hurdles
+- [theblock-crypto] **ticker**: CryptoQuant says bitcoin price could fall toward $50,000 if demand stays weak
+- [theblock-crypto] **ticker**: GoMining buys first wholly owned US Bitcoin mine in Texas for $7 million
+- [theblock-crypto] **ticker**: StoneX raises Hut 8 price target to $183 on $7.2 billion AI data center lease
+
+<!-- u33 entry 2026-12-02 end -->
 <!-- u33 entry 2026-11-27 begin -->
 
 ## 2026-11-27

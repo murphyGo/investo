@@ -386,6 +386,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "01d8cb89e22cb275be14bc6b9c4b7b4004e0779cb78d247641e513dedd077dfb": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "01f70d37b719a5a8d5a5d5f04833820e66892937054722945496b486c270d28e": {
     "first_seen": "2026-11-06",
     "last_seen": "2026-11-06",
@@ -1448,6 +1457,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "064ee9a8ff6262c9dade3854438ab5e0ae74d38f184bd0271cfdb7010942038e": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "067190a5525d086b89cd75c46243bbb685ea1d119c78567c9deec936a864f70a": {
     "first_seen": "2026-10-21",
     "last_seen": "2026-10-21",
@@ -1538,6 +1556,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "071b8d7208deccb173cafc9bdb71e6edca4441849f60fdf05ebcb1f86a100d84": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "07302dc0fe21d84884ac34ba0c98bd2f07617ed87d1db2fe27045b4ca6991ac1": {
     "first_seen": "2026-10-28",
     "last_seen": "2026-10-28",
@@ -1562,6 +1589,15 @@
     "seen_count": 1,
     "sources": [
       "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "074f3f9b88eace609747e676288b7eebfd6f21e8ff250385b54b0116a138415d": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
     ],
     "rights_state": "metadata-only"
   },
@@ -2330,6 +2366,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "0b18c235528e9b4d3133b03e7daca0ad700db9fc0677e7968786e22dedfee6f9": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "0b23a4908992d6430a31333d8323fe55e46fd71cf6edf1cfe720b70733b63ba6": {
     "first_seen": "2026-09-08",
     "last_seen": "2026-09-08",
@@ -2881,8 +2926,8 @@
   },
   "0df1178fb0dd73e8e855b16a60b8686958b6129eaa128e53a15cbd9db5db2506": {
     "first_seen": "2026-08-13",
-    "last_seen": "2026-10-21",
-    "seen_count": 3,
+    "last_seen": "2026-12-02",
+    "seen_count": 4,
     "sources": [
       "yonhap-market"
     ],
@@ -4510,8 +4555,8 @@
   },
   "15a5031e273d81b64ae1ec87b5a15db4bde900a330f873bc8f27c74fcfd04ddc": {
     "first_seen": "2026-07-28",
-    "last_seen": "2026-11-26",
-    "seen_count": 6,
+    "last_seen": "2026-12-02",
+    "seen_count": 7,
     "sources": [
       "yonhap-market"
     ],
@@ -4781,6 +4826,15 @@
   "17153090bd3754772fed3e8938460f0bd14e779b7e1be3abb35ed0b8eed434df": {
     "first_seen": "2026-08-03",
     "last_seen": "2026-08-03",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "17157f3181f2055c79feed605ffa0c69d82f8d00b0a344366348429ebf815d48": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -5660,6 +5714,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "1b5a475c74f078012b1460d8071525f0ac949b59aa74a5694cb32b5ff71a4773": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "1b5cd3a59d39a5c1068d516238ded3ab7bcd397b3005d74aabc5618464ccbfc9": {
     "first_seen": "2026-09-22",
     "last_seen": "2026-09-22",
@@ -5932,8 +5995,8 @@
   },
   "1c8ddc155f19c8a18d65bb9a04ad7359d730bcb82a4efb5d9ed668ff82938ff1": {
     "first_seen": "2026-08-04",
-    "last_seen": "2026-11-27",
-    "seen_count": 5,
+    "last_seen": "2026-12-02",
+    "seen_count": 6,
     "sources": [
       "yonhap-market"
     ],
@@ -7352,6 +7415,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "23a914a2da3246a16714f8d5611ccc0dbda2ced95a1e6707f8f989fa6788dcd7": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "23c81645cfe3a092609e80e527c459743073353a686643a1b0da680996729dc3": {
     "first_seen": "2026-09-18",
     "last_seen": "2026-09-18",
@@ -8135,6 +8207,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "27a5b930949672229ab36e0cce56216a885b53b60e35600cb54d9a60f7253593": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
   "27a9eee240c1405c7630160b8d1929dcbd4f3b99fac9d2c8fa565adca935af6e": {
     "first_seen": "2026-08-28",
     "last_seen": "2026-08-28",
@@ -8642,6 +8723,15 @@
   "2a472d0688862baf436d4b2972d64b32b4f471fe05f084614c257b34ad9b9ba8": {
     "first_seen": "2026-08-10",
     "last_seen": "2026-08-10",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "2a492f2aa242d6f6e65510654fdb544ee70b7773ab623284149e3be145b28abb": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -10133,6 +10223,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "32a2632969d2aa672cbeba922a6f2fdec930021536a6f1a19c5f2920fa6debd1": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
   "32b29782c0f6ac153049ad613068a3e6c6090feda4e88e705e4c8e1dca4a1467": {
     "first_seen": "2026-09-01",
     "last_seen": "2026-09-01",
@@ -10226,6 +10325,15 @@
   "32eb48921484267591c6118dcdb44b5eeb36e90428142950edf51fd0d766bbc9": {
     "first_seen": "2026-07-31",
     "last_seen": "2026-07-31",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "32ec1ca739017c40b696dd4ae899d36fdd14bfd88ec2577ae923ee2c575e53c4": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -11024,6 +11132,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "3637948d7d2ed113517170b2bfbeafec0d2b46eee987b0feb63dbdfff8f4e919": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
   "36485fdc784f1ecbee9cae70307d6d6f308fd7e76b667f41641b1210113814d4": {
     "first_seen": "2026-08-11",
     "last_seen": "2026-08-11",
@@ -11219,6 +11336,15 @@
     "seen_count": 1,
     "sources": [
       "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "375a00cf9a0c87fff3764c19e3f445774dc4615c7ac6c1a15be12671daae3143": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
     ],
     "rights_state": "metadata-only"
   },
@@ -12491,6 +12617,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "3d41ac148ae108ececc2d848963b0885af437f45a8b588baf4c9138c626f2ac8": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
   "3d4238c2e90bd7879fc9bde035108b506ebc75f9a4c42ab3f400c36f439b359a": {
     "first_seen": "2026-08-13",
     "last_seen": "2026-08-13",
@@ -13691,6 +13826,15 @@
   "4398a50ac835ff3378631529cd82b89830d3292821cb025800fb2ca551096305": {
     "first_seen": "2026-08-03",
     "last_seen": "2026-08-03",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "43acd95f431930d8763da62c79eeb31761349aa099cd19653720143ae6664301": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -15245,6 +15389,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "4b0b2e38c388b5914f9aa43a4ed9748e63e11e0d5a0f8c664a4b0d900e142227": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
   "4b11aa62eb712e10be30b03bbc6b9cfd79e971796cb1ede8d1febc99244e564f": {
     "first_seen": "2026-08-04",
     "last_seen": "2026-08-04",
@@ -15536,6 +15689,15 @@
   "4bd71928a3eac539c9bf7af79b962406b3b6d11648f8651b5197049f3be3f0cf": {
     "first_seen": "2026-09-28",
     "last_seen": "2026-09-28",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "4be0710347a4ef157bdf33d4da0047db5923e5aa7aa7af9495d1cc6352af17d0": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -15965,6 +16127,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "4df805d2aad4f14fd5de2bda2188254f22d1c4417effe33f43236637385b3746": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
   "4df8689166069a9dc3c8dd111bee6b360795f8e7525cea10200a7760b3583eb9": {
     "first_seen": "2026-08-03",
     "last_seen": "2026-08-03",
@@ -16133,6 +16304,15 @@
     "seen_count": 1,
     "sources": [
       "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "4eacdcb04b6813aa7673c2f503238bc12630492d9e1257ed773a3d9795c0ceb4": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
     ],
     "rights_state": "metadata-only"
   },
@@ -16472,6 +16652,15 @@
   "4ffc032aadc1a7cb611288abac064a9ed60e1804517ef6410e8dc29b906b15a7": {
     "first_seen": "2026-07-21",
     "last_seen": "2026-07-21",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "4ffcf5e03508b4624e65b1ef67723e11e5d9a61b72e18a70a6638734b63d4096": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -17147,6 +17336,15 @@
   "533317fa7aba8bf5388430a0407cb595d49072258a6c3b1f2ec26c4f1036f2a8": {
     "first_seen": "2026-08-25",
     "last_seen": "2026-08-25",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "5337518649b40db8d1fea5a56c1005255067eedf62258104f070480f1f13d3b3": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -18503,6 +18701,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "59a790649efdc5eae2e28284d2e83dc755d95749acb0503c2a3b4b65c96df54f": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "59c30ea080ea61bc13a3010162f151409f9bdc32005a7612bfe75bc7bfba3a61": {
     "first_seen": "2026-09-23",
     "last_seen": "2026-09-23",
@@ -18785,6 +18992,15 @@
   "5b2bd78cf91a7ba90e1a6c554fa4958b061651c02f72fa567279829ba76f1df2": {
     "first_seen": "2026-08-21",
     "last_seen": "2026-08-21",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "5b2cffc8fce12d816a0667b7ef1c2e237f12a0db538c117416c890610510d90b": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -22760,6 +22976,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "6e7802a0ccd3be9b7ef3ae5777963f62d82ab2355652eccd4d922022ad8305dc": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "6e7f93c6ceab908b5e1fa4883f6edfa5c15697dba8b77b684cbe559a4d5f8abe": {
     "first_seen": "2026-09-14",
     "last_seen": "2026-09-18",
@@ -23588,6 +23813,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "71d36cd4838d917fd334e25c2d2b91c69702ee66493d62e5c2fbe184b4c90869": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "71dc48fb1ad3086f25837dba8e21e1193911a264c2cfe7a17851933003c32cce": {
     "first_seen": "2026-09-11",
     "last_seen": "2026-09-11",
@@ -23894,6 +24128,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "731d5b97f7b8f2cdb2648743b3b154dc80b7dcea1ec62449e8d590cb68cf3509": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
   "732670addc807d5c4dd95d40cd61594be9bf5a68330f6276bfb1d832ebb20c92": {
     "first_seen": "2026-07-23",
     "last_seen": "2026-07-23",
@@ -24149,6 +24392,15 @@
   "742ebb0614a5c34125af5bb55ed15122572a6d089d5c42993e40250632013446": {
     "first_seen": "2026-07-24",
     "last_seen": "2026-07-24",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "742fc5291a759efcb50efad18d8b76f8fcf6178663d1ce60fff7e41701d901c8": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -25678,8 +25930,8 @@
   },
   "7c2002c5816468dbc31d7f7b44f9023a4237fc7e57db432d3985395e778d4bd6": {
     "first_seen": "2026-08-10",
-    "last_seen": "2026-10-28",
-    "seen_count": 5,
+    "last_seen": "2026-12-02",
+    "seen_count": 6,
     "sources": [
       "yonhap-market"
     ],
@@ -25778,6 +26030,15 @@
   "7c9a9174d226326b717a4e11c990036a75077364f2f53d9314eae71620e70864": {
     "first_seen": "2026-09-10",
     "last_seen": "2026-09-10",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "7c9f2df6bcfa70a0e2f0f4940d9a8a00157649ee5f6265d0f54ab8967d37cd07": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -27944,6 +28205,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "87974c56d5bb6180f1bba9bd0aa07afe142e5c2f05e8dd1d14543684e57f9ca2": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
   "8798d25b65a39fea663b33ae2cb978f43b18b9985918ba43274b5a69d26df905": {
     "first_seen": "2026-10-15",
     "last_seen": "2026-10-15",
@@ -28109,6 +28379,15 @@
   "8819602266fb1976f2dbe3a5e15a6c1e2bd1868025d4dcb11d0f8329c346d50f": {
     "first_seen": "2026-08-31",
     "last_seen": "2026-08-31",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "882a2d6c2b5176d400823a65ab73fe2c97862fabfe0a1abe862ae568ee56b07e": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -28495,8 +28774,8 @@
   },
   "89f39b4f3a6dadaea1010e95f8f567932400c3c2d00ea557de7aedc82b760854": {
     "first_seen": "2026-10-13",
-    "last_seen": "2026-11-27",
-    "seen_count": 6,
+    "last_seen": "2026-12-02",
+    "seen_count": 7,
     "sources": [
       "yonhap-market"
     ],
@@ -28882,8 +29161,8 @@
   },
   "8c3c9895607a73b2dc2cdc9ff5a7f8e9345c58b15f2039cc852276d013967114": {
     "first_seen": "2026-09-11",
-    "last_seen": "2026-11-27",
-    "seen_count": 3,
+    "last_seen": "2026-12-02",
+    "seen_count": 4,
     "sources": [
       "yonhap-market"
     ],
@@ -31895,6 +32174,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "9abbb7b279bba05d8d6e6708bade393963a0e6ace0fd89d449fdcc17129ceb64": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "9ac01e7e53ed733b92254670f893fdbf64e9251d7254e827b67c4ebbba89bc7e": {
     "first_seen": "2026-08-13",
     "last_seen": "2026-08-13",
@@ -34660,8 +34948,8 @@
   },
   "a865f0cdd0ac2958e9c0fda15849b6334365d5ee59831991c98c5dd6c897023e": {
     "first_seen": "2026-09-07",
-    "last_seen": "2026-11-20",
-    "seen_count": 3,
+    "last_seen": "2026-12-02",
+    "seen_count": 4,
     "sources": [
       "yonhap-market"
     ],
@@ -35102,6 +35390,15 @@
   "aa8b64dac2265afbb3de3429b4b9ecf6165511c1ac045776febeaeed8eb6c4c7": {
     "first_seen": "2026-10-19",
     "last_seen": "2026-10-19",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "aa9a65604a508c181c40996080493bba40f15bc4be835d75553937e51096cd75": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -36332,6 +36629,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "b0a4a553ea538d92447c60cdd403839076a3143ccf7258c68a1110f84ce9395a": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "b0ba8d78f908179674d2d48380e2ac375e5c4f05d102ad9b90fdb50c657a2f6f": {
     "first_seen": "2026-09-01",
     "last_seen": "2026-09-01",
@@ -37331,6 +37637,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "b56cdc7cc697d55174460f8ef54ac12cd4fd41f93dee841232af004cc9976d22": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "b5983cffff5e232f5728911d13c44b81e42a5596d01e4aa56a47b2edfc763170": {
     "first_seen": "2026-10-12",
     "last_seen": "2026-10-12",
@@ -37373,6 +37688,15 @@
     "seen_count": 1,
     "sources": [
       "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "b5b3d76564dec0c6c9627df287ca3b0179aa28775b5347c6b80b7b782d3d5feb": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
     ],
     "rights_state": "metadata-only"
   },
@@ -38021,6 +38345,15 @@
     "seen_count": 1,
     "sources": [
       "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "b942c8bb63b2132bc186f4a3e28e5045da2d242e88344ce248a0984e465f5293": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
     ],
     "rights_state": "metadata-only"
   },
@@ -39116,6 +39449,15 @@
   "be90f7990d5ca3f816be595aaacccc2bcf216b75834c9127c2589466fa22d783": {
     "first_seen": "2026-10-30",
     "last_seen": "2026-10-30",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "be93d20598b60cb3a4af184b47fa924e38715296dee31d9da14284764dd0531e": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -41075,6 +41417,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "c7c2adbcad0fc1f650d65337f73839993c63855bc7211b9712bf5e6ab801a90e": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "c7d1ef2f8c72f668ce64990ca89c1d7fcdabca0682bec04ef75ded42f6e449da": {
     "first_seen": "2026-10-23",
     "last_seen": "2026-10-23",
@@ -41246,6 +41597,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "c87cea82f1aa07bcda2ca12fcc95ce4e4cb1c06bfa41deebd62d223be6ae4e2e": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
   "c8841618ea738348f5fbda4c60e260c9cea777ca9f511bc0a37edce8df63240f": {
     "first_seen": "2026-09-02",
     "last_seen": "2026-09-02",
@@ -41270,6 +41630,15 @@
     "seen_count": 1,
     "sources": [
       "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "c89eb2bfef76631ae516a3494abbc88c299dbea5aef013e65cdd8e1959d8d1f9": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
     ],
     "rights_state": "metadata-only"
   },
@@ -41621,6 +41990,24 @@
     "seen_count": 1,
     "sources": [
       "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "ca16b971ab8ef1f275e05f352bf369ad7c2f4fea16d73bdb4e8856d17a6b0681": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "ca195a40afce0e5d37542b09c6db4ba1872ef065e456791ded17764c8d6f9fe9": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
     ],
     "rights_state": "metadata-only"
   },
@@ -42832,8 +43219,8 @@
   },
   "cfa30030a5cd52e1aacbf862becc996358fca376867f3c822efca74ba8baaa80": {
     "first_seen": "2026-09-15",
-    "last_seen": "2026-10-12",
-    "seen_count": 5,
+    "last_seen": "2026-12-02",
+    "seen_count": 6,
     "sources": [
       "yonhap-market"
     ],
@@ -43372,8 +43759,8 @@
   },
   "d1a7e19b9edff1d575ae6b889898a7f21eeb2874f4c5e361eb3f4f28838b30dc": {
     "first_seen": "2026-07-31",
-    "last_seen": "2026-11-19",
-    "seen_count": 8,
+    "last_seen": "2026-12-02",
+    "seen_count": 9,
     "sources": [
       "yonhap-market"
     ],
@@ -43430,6 +43817,15 @@
     "seen_count": 1,
     "sources": [
       "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "d1d31da4b665520e6d69740554ce0aadf2fd2bbb535dca262c178b7013bc202b": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
     ],
     "rights_state": "metadata-only"
   },
@@ -43883,6 +44279,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "d3cc3b2225d6e507acf1dad0a3b5a68f0f84c973ee52b23a94b5fac7adb7aa13": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "d3d017aadb35cf3033a36ec4a438de4f3e729f987cb4ff9ffb442cc8753cd0c5": {
     "first_seen": "2026-11-06",
     "last_seen": "2026-11-06",
@@ -43994,6 +44399,15 @@
   "d43cbefb7be8a205e1b298f2ee923f7e4856789634fba0a56603819633464be9": {
     "first_seen": "2026-09-18",
     "last_seen": "2026-09-18",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "d44d952e351ba3d1f1ddd74b3e3f3c8ffe2d9f7405a3a0669a17b2894b57dea3": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -45005,6 +45419,15 @@
     "seen_count": 1,
     "sources": [
       "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "d8674b9b74fcd21c92f25a2348f4b3ce8ac08cac1f3741b6a1835307fed64282": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
     ],
     "rights_state": "metadata-only"
   },
@@ -46835,6 +47258,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "e13a6cbdfcb26e61e17902f654ac84310b9793266636f33538186bba9bbd0cd3": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "e14cc01d9173db66d04e2bebcd1cd46e0bc03d04aed895d7518ae72c70e1727a": {
     "first_seen": "2026-08-26",
     "last_seen": "2026-08-26",
@@ -48518,6 +48950,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "ea3f5421d3baf7eea8ae703260e8fdeb4c027dffd1a7510a01cea5cf53027ab4": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
+    ],
+    "rights_state": "metadata-only"
+  },
   "ea453c95b17455cb80b9aca9cb1d5ab13f4b70491015a94d70899305ce448d04": {
     "first_seen": "2026-10-08",
     "last_seen": "2026-10-08",
@@ -48641,6 +49082,15 @@
     "seen_count": 1,
     "sources": [
       "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "ead149f71f2c126cf0f154ccb28e1e58a244cb46a269b53cc54d48c584c075d3": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
     ],
     "rights_state": "metadata-only"
   },
@@ -48776,6 +49226,15 @@
     "seen_count": 1,
     "sources": [
       "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "ebc41f34c0664ab1bfe4897c18a2d676dfe97d11c2f52213caac6672c7b1622a": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
     ],
     "rights_state": "metadata-only"
   },
@@ -49121,6 +49580,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "ed5a7e57e76e2e0cab66280720bde518b4069ef9120a6d69a74d3d2be0a948d7": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "ed5c3b78101d729cd5583721eeed485fbfb740561a89356ab7add2b3a09ffc8d": {
     "first_seen": "2026-10-20",
     "last_seen": "2026-10-20",
@@ -49368,6 +49836,15 @@
     "first_seen": "2026-08-07",
     "last_seen": "2026-08-24",
     "seen_count": 2,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "ee664cf4415b2a2f52ddcb8625f8196a481d05b6c7473fb80aed89c04c29b33a": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
     "sources": [
       "yonhap-market"
     ],
@@ -50090,6 +50567,15 @@
     "seen_count": 1,
     "sources": [
       "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "f165b2ce6b4b6bd6a6dae2ec73f13b6bd59c8838194fd3322e4d90b6fd57f177": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "theblock-crypto"
     ],
     "rights_state": "metadata-only"
   },
@@ -50816,6 +51302,15 @@
   "f4b6257bb9168912df5271459e2dd876019277dba975076fdefd39c7304775d4": {
     "first_seen": "2026-10-29",
     "last_seen": "2026-10-29",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "f4b7f6a67e5759a433d71d9d05f774c9c31056de1225fd22cea0b32ad0e766bb": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"
@@ -52073,6 +52568,15 @@
     ],
     "rights_state": "metadata-only"
   },
+  "fafd890a3aaf6f33d8d082feb7ae67e563fa6018559ef52851dac80274b3e796": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
   "fb10cf834fa746a752441076c3d1c1202d1d3c1a831423ca814cda79298026a8": {
     "first_seen": "2026-09-04",
     "last_seen": "2026-09-04",
@@ -52886,6 +53390,15 @@
   "fe919beb7748b0300bf44fd35686380bae5afa82fad90d205aeb49da6c186f72": {
     "first_seen": "2026-08-03",
     "last_seen": "2026-08-03",
+    "seen_count": 1,
+    "sources": [
+      "yonhap-market"
+    ],
+    "rights_state": "metadata-only"
+  },
+  "fe930b85156cabf36d47d78ee5155bee5c8a7ae31a1fb6d7f43e3123e4ce2457": {
+    "first_seen": "2026-12-02",
+    "last_seen": "2026-12-02",
     "seen_count": 1,
     "sources": [
       "yonhap-market"

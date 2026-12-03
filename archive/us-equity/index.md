@@ -25,7 +25,6 @@
 
 [2026-11-27](2026/11/2026-11-27.md){ .investo-archive-link }
 
-<p class="investo-archive-snippet" markdown="0">Sentinel Holdings Ltd.의 Material Definitive Agreement가 종료됐습니다.</p>
 </div>
 <div class="investo-archive-entry" data-date="2026-11-26" markdown="1">
 
