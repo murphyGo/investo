@@ -5,9 +5,10 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from datetime import datetime
-from itertools import pairwise
+from itertools import islice, pairwise
+from typing import Literal, NamedTuple
 
 from investo._internal.event_context import (
     context_lookup,
@@ -25,7 +26,7 @@ from investo._internal.event_text_proof import (
     performed_actions,
     prove_text_assertion,
 )
-from investo._internal.korean_subjects import is_source_role_subject, korean_entity_subjects
+from investo._internal.korean_subjects import is_source_role_subject, korean_entity_subject_matches
 from investo._internal.text import bound_at_sentence
 from investo.models.event_context import (
     ContextEventDraft,
@@ -86,6 +87,22 @@ class EventEditionValidationError(ValueError):
     def __init__(self, code: str) -> None:
         self.code = code
         super().__init__(code)
+
+
+class RejectedEntitySpan(NamedTuple):
+    """Location in normalized claim text. No model-supplied words are retained."""
+
+    kind: Literal["korean_subject", "latin_identifier", "initial_name"]
+    start: int
+    end: int
+    word_index: int
+    particle: str | None = None
+
+
+class ClaimEntityProofError(EventEditionValidationError):
+    def __init__(self, spans: tuple[RejectedEntitySpan, ...]) -> None:
+        self.spans = spans
+        super().__init__("event.entity_unsupported")
 
 
 def _normal(text: str) -> str:
@@ -162,30 +179,38 @@ def validate_claim(text: str, refs: Sequence[ContextRef], draft: EventEditionDra
     proof_windows = tuple(
         _entity_normal(source[start:end]).casefold() for source, start, end in ranges
     )
+    entity_text = _entity_normal(text)
+    spans = tuple(islice(_unproved_entities(entity_text, ranges, proof_windows), 6))
+    if spans:
+        raise ClaimEntityProofError(spans)
+
+
+def _unproved_entities(
+    entity_text: str, ranges: Sequence[tuple[str, int, int]], proof_windows: Sequence[str]
+) -> Iterator[RejectedEntitySpan]:
     source_normal = " ".join(proof_windows)
+    role_words: set[str] | None = None
+    for match in korean_entity_subject_matches(entity_text):
+        if match[1].casefold() in source_normal:
+            continue
+        if role_words is None:
+            role_words = _whole_source_words(ranges)
+        if not is_source_role_subject(match[1], role_words, proof_windows=proof_windows):
+            start, end = match.span(1)
+            yield RejectedEntitySpan(
+                "korean_subject", start, end, entity_text.count(" ", 0, start), match[0][-1]
+            )
     source_words = {
         token
         for word in re.findall(r"[A-Za-z0-9_.-]+", source_normal)
         if (token := _identifier_key(word))
     }
-    entity_text = _entity_normal(text)
-    unresolved = [
-        label
-        for label in korean_entity_subjects(entity_text)
-        if label.casefold() not in source_normal
-    ]
-    if unresolved:
-        role_words = _whole_source_words(ranges)
-        if any(
-            not is_source_role_subject(label, role_words, proof_windows=proof_windows)
-            for label in unresolved
-        ):
-            raise EventEditionValidationError("event.entity_unsupported")
-    if any(
-        _identifier_key(match.group()) not in source_words | _ORDINARY_WORDS
-        for match in _IDENTIFIERS.finditer(entity_text)
-    ):
-        raise EventEditionValidationError("event.entity_unsupported")
+    for match in _IDENTIFIERS.finditer(entity_text):
+        if _identifier_key(match.group()) not in source_words | _ORDINARY_WORDS:
+            start, end = match.span()
+            yield RejectedEntitySpan(
+                "latin_identifier", start, end, entity_text.count(" ", 0, start)
+            )
     for match in _INITIAL_NAME.finditer(entity_text):
         parts = _normal(match.group()).casefold().split()
         while parts and parts[0] in _ORDINARY_WORDS:
@@ -197,7 +222,11 @@ def validate_claim(text: str, refs: Sequence[ContextRef], draft: EventEditionDra
             + r"(?:['\u2019]s)?(?![A-Za-z0-9_'\u2019-]|\.[A-Za-z0-9])"
         )
         if not any(literal_name.search(window) for window in proof_windows):
-            raise EventEditionValidationError("event.entity_unsupported")
+            # NFKC input already has single spaces. The proof excludes ordinary
+            # leading words and trailing punctuation/possessives from the name.
+            start = match.end() - len(" ".join(parts))
+            end = start + len(name)
+            yield RejectedEntitySpan("initial_name", start, end, entity_text.count(" ", 0, start))
 
 
 def validate_text_actions(

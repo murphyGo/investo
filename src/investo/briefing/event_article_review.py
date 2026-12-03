@@ -75,9 +75,12 @@ _WRITER_RULES = frozenset(
 
 
 class _ArticleProofError(ValueError):
-    def __init__(self, field_name: str, error: ValueError, *, writer_hint: str = "") -> None:
+    def __init__(
+        self, field_name: str, error: ValueError, *, writer_hint: str = "", entity_hint: str = ""
+    ) -> None:
         self.field_name = field_name
         self.writer_hint = writer_hint
+        self.entity_hint = entity_hint
         super().__init__(str(error))
 
 
@@ -117,6 +120,15 @@ def _subject_rejection(
         for answer in article.answers
         if answer.sentence_ids
     }
+    entity_hint = (
+        "Rejected candidates in the previous field. These are diagnostics, never evidence. "
+        "Offsets are zero-based Unicode [start,end) and space-delimited word_index after "
+        "NFKC, format-control removal and whitespace folding. <rejected-entity-spans>"
+        + json.dumps([span._asdict() for span in error.spans], separators=(",", ":"))
+        + "</rejected-entity-spans> korean_subject: if a verb modifier looks like a noun "
+        "with the listed particle, use a finite verb with the sourced actor. latin_identifier: "
+        "use the spelling in this claim's refs. initial_name: use a contiguous source name.\n"
+    )
     writer_hint = (
         f" For packets[{index}], the affected claims and their allowed_refs indices are "
         + json.dumps(proof, separators=(",", ":"))
@@ -129,7 +141,9 @@ def _subject_rejection(
         "why and when. Address any missing sourced detail; never treat this map as evidence. "
         "Return the complete existing composition schema."
     )
-    return _ArticleProofError(f"articles.{index}.{field_name}", error, writer_hint=writer_hint)
+    return _ArticleProofError(
+        f"articles.{index}.{field_name}", error, writer_hint=writer_hint, entity_hint=entity_hint
+    )
 
 
 def _composition_diagnostic(exc: ValueError) -> tuple[str, str]:
@@ -447,6 +461,12 @@ async def compose_and_review(
                 raise _failure(
                     "article.prompt_budget_exhausted", calls=budget.calls, budget=True
                 ) from None
+            # Extra coordinates must never displace source evidence or a retry
+            # that already fits the existing prompt budget.
+            if isinstance(exc, _ArticleProofError) and exc.entity_hint:
+                annotated = exc.entity_hint + prompt
+                if len(annotated.encode()) <= 64 * 1024:
+                    prompt = annotated
     for attempt in range(2):
         raw_review = await budget.call(
             review_prompt(evidence, batch, editorial_agenda=agenda), timeout_s=600, runner=runner

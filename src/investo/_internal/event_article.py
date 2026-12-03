@@ -6,7 +6,12 @@ import re
 from datetime import datetime
 
 from investo._internal.event_context import resolve_context_ref
-from investo._internal.event_v3_contract import EventEditionValidationError, validate_claim
+from investo._internal.event_v3_contract import (
+    ClaimEntityProofError,
+    EventEditionValidationError,
+    RejectedEntitySpan,
+    validate_claim,
+)
 from investo.models.event_article import ArticleComposition, ArticleReview, EventEvidencePacket
 from investo.models.event_context import ContextRef
 from investo.models.event_document import EventEditionDraft
@@ -15,9 +20,12 @@ from investo.models.event_document import EventEditionDraft
 class ArticleSubjectProofError(EventEditionValidationError):
     """Locate the original entity rejection without retaining reader text."""
 
-    def __init__(self, code: str, sentence_index: int | None) -> None:
+    def __init__(
+        self, code: str, sentence_index: int | None, spans: tuple[RejectedEntitySpan, ...]
+    ) -> None:
         super().__init__(code)
         self.sentence_index = sentence_index  # None identifies the headline.
+        self.spans = spans
 
 
 def _validate_article_claim(
@@ -25,10 +33,8 @@ def _validate_article_claim(
 ) -> None:
     try:
         validate_claim(text, refs, draft)
-    except EventEditionValidationError as exc:
-        if exc.code == "event.entity_unsupported":
-            raise ArticleSubjectProofError(exc.code, sentence_index) from exc
-        raise
+    except ClaimEntityProofError as exc:
+        raise ArticleSubjectProofError(exc.code, sentence_index, exc.spans) from exc
 
 
 def validate_composition(
