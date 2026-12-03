@@ -236,7 +236,7 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
             break
         packets = build_article_packets(plan, selected, buffer.documents)
         try:
-            evidence = packet_payload(packets, buffer.documents)
+            evidence = packet_payload(packets, buffer.documents, include_timing=chief_editor)
         except ValueError as exc:
             if str(exc) != "context.budget_exhausted":
                 raise

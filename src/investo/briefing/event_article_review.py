@@ -13,10 +13,15 @@ from typing import Annotated, Literal, get_args
 
 from pydantic import Field, ValidationError
 
-from investo._internal.event_article import review_gaps, validate_composition
+from investo._internal.event_article import (
+    ArticleSubjectProofError,
+    review_gaps,
+    validate_composition,
+)
 from investo.briefing.claude_code import ClaudeRunner, RetryBudget, call_claude_code
 from investo.briefing.errors import BriefingGenerationError
 from investo.briefing.event_article import (
+    CHIEF_TIME_POLICY,
     chief_editing_instructions,
     composition_prompt,
     packet_payload,
@@ -24,6 +29,7 @@ from investo.briefing.event_article import (
 from investo.models.chief_editor import ChiefSelectionReason
 from investo.models.event_article import (
     ARTICLE_POLICY_HASH,
+    ArticleComposition,
     ArticleCompositionBatch,
     ArticleGenerationTrace,
     ArticleReadiness,
@@ -69,16 +75,68 @@ _WRITER_RULES = frozenset(
 
 
 class _ArticleProofError(ValueError):
-    def __init__(self, index: int, error: ValueError) -> None:
-        self.index = index
+    def __init__(self, field_name: str, error: ValueError, *, writer_hint: str = "") -> None:
+        self.field_name = field_name
+        self.writer_hint = writer_hint
         super().__init__(str(error))
+
+
+def _subject_rejection(
+    index: int,
+    article: ArticleComposition,
+    packet: EventEvidencePacket,
+    error: ArticleSubjectProofError,
+) -> _ArticleProofError:
+    # This index goes only to the writer. It contains no draft prose or model-supplied IDs.
+    locations = {
+        sentence.sentence_id: f"narrative.blocks.{b}.sentences.{s}"
+        for b, block in enumerate(article.narrative.blocks)
+        for s, sentence in enumerate(block.sentences)
+    }
+    field_name = "headline"
+    claim_ids = article.narrative.headline_claim_ids
+    if error.sentence_index is not None:
+        sentence = article.narrative.sentences[error.sentence_index]
+        field_name = locations[sentence.sentence_id] + ".text"
+        claim_ids = sentence.claim_ids
+    identity_refs = {ref for entity in packet.entities for ref in entity.identity_refs}
+    span_indices = {ref: i for i, ref in enumerate(packet.allowed_refs)}
+    proof = []
+    for i, claim in enumerate(article.claims):
+        if claim.claim_id in claim_ids:
+            entry = {
+                "claim_index": i,
+                "allowed_ref_indices": [span_indices[r] for r in claim.source_refs],
+            }
+            actor = claim.attributed_actor_ref
+            if actor in identity_refs and actor in claim.source_refs:
+                entry["actor_allowed_ref_index"] = span_indices[actor]
+            proof.append(entry)
+    coverage = {
+        answer.question_id: [locations[sid] for sid in answer.sentence_ids]
+        for answer in article.answers
+        if answer.sentence_ids
+    }
+    writer_hint = (
+        f" For packets[{index}], the affected claims and their allowed_refs indices are "
+        + json.dumps(proof, separators=(",", ":"))
+        + ". Resolve the indicated actor span verbatim when present. If the source describes "
+        "a party, retain document attribution; never turn it into the party's own speech. "
+        "Write actions as Korean predicates using that actor or document attribution. "
+        "The prior question-to-sentence map was "
+        + json.dumps(coverage, separators=(",", ":"))
+        + ". Preserve the supported content of unaffected sentences and the context answering "
+        "why and when. Address any missing sourced detail; never treat this map as evidence. "
+        "Return the complete existing composition schema."
+    )
+    return _ArticleProofError(f"articles.{index}.{field_name}", error, writer_hint=writer_hint)
 
 
 def _composition_diagnostic(exc: ValueError) -> tuple[str, str]:
     """Emit only contract-owned rules, field names and bounded array positions."""
     if not isinstance(exc, ValidationError):
         code = str(exc)
-        field_name = f"articles.{exc.index}" if isinstance(exc, _ArticleProofError) else "articles"
+        field_name = exc.field_name if isinstance(exc, _ArticleProofError) else "articles"
         return (code if code in _WRITER_RULES else "article.internal_contract", field_name)
     error = exc.errors(include_input=False, include_url=False)[0]
     schema = ArticleCompositionBatch.model_json_schema()
@@ -245,6 +303,11 @@ def review_prompt(
             "interpretation when that story cannot support more. Each issue must use the "
             "affected article's exact event_id. Do not rewrite, reorder or add stories.\n"
             f"<editorial-agenda>{editorial_agenda}</editorial-agenda>\n"
+            + CHIEF_TIME_POLICY
+            + "Judge when only from its linked prose. Mark it missing for a bare action, a "
+            "generic disclaimer in place of known timing, or a publication date passed off as "
+            "the event date. Accept an accurate, source-scoped timing limitation together "
+            "with supported status when the evidence supplies no closer event time.\n"
         )
     return (
         "Return only JSON matching the review schema. You are reviewing a separate writer's "
@@ -288,8 +351,10 @@ def _validate_batch(
     for index, (article, packet) in enumerate(zip(batch.articles, packets, strict=True)):
         try:
             validate_composition(article, packet, draft, observed_at=observed_at)
+        except ArticleSubjectProofError as exc:
+            raise _subject_rejection(index, article, packet, exc) from None
         except ValueError as exc:
-            raise _ArticleProofError(index, exc) from None
+            raise _ArticleProofError(f"articles.{index}", exc) from None
 
 
 async def compose_and_review(
@@ -323,7 +388,7 @@ async def compose_and_review(
             [{"event_id": p.event_id, "reason": selection_reasons[p.event_id]} for p in packets],
             separators=(",", ":"),
         )
-    evidence = packet_payload(packets, draft.documents)
+    evidence = packet_payload(packets, draft.documents, include_timing=chief_editor)
     budget.require(900 + 600 + 60)
     original_prompt = composition_prompt(evidence, editorial_agenda=agenda)
     prompt = original_prompt
@@ -367,6 +432,8 @@ async def compose_and_review(
                 if rule == "event.entity_unsupported"
                 else ""
             )
+            if isinstance(exc, _ArticleProofError):
+                subject_hint += exc.writer_hint
             prompt = (
                 f"Your previous composition failed {rule} at {field_name}. "
                 "Draft again from the identical evidence and agenda. Match every required "

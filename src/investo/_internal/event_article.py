@@ -6,9 +6,29 @@ import re
 from datetime import datetime
 
 from investo._internal.event_context import resolve_context_ref
+from investo._internal.event_v3_contract import EventEditionValidationError, validate_claim
 from investo.models.event_article import ArticleComposition, ArticleReview, EventEvidencePacket
 from investo.models.event_context import ContextRef
 from investo.models.event_document import EventEditionDraft
+
+
+class ArticleSubjectProofError(EventEditionValidationError):
+    """Locate the original entity rejection without retaining reader text."""
+
+    def __init__(self, code: str, sentence_index: int | None) -> None:
+        super().__init__(code)
+        self.sentence_index = sentence_index  # None identifies the headline.
+
+
+def _validate_article_claim(
+    text: str, refs: tuple[ContextRef, ...], draft: EventEditionDraft, sentence_index: int | None
+) -> None:
+    try:
+        validate_claim(text, refs, draft)
+    except EventEditionValidationError as exc:
+        if exc.code == "event.entity_unsupported":
+            raise ArticleSubjectProofError(exc.code, sentence_index) from exc
+        raise
 
 
 def validate_composition(
@@ -19,7 +39,7 @@ def validate_composition(
     observed_at: datetime,
 ) -> None:
     """Refs/atoms are hard checks; Korean entailment needs a separate review."""
-    from investo._internal.event_v3_contract import validate_claim, validate_fact_roles
+    from investo._internal.event_v3_contract import validate_fact_roles
 
     if composition.event_id != packet.event_id or composition.packet_hash != packet.packet_hash:
         raise ValueError("article.packet_mismatch")
@@ -98,13 +118,13 @@ def validate_composition(
             baseline_unit = observed_unit(observation.baseline_ref)
             if baseline_unit is None or baseline_unit != observed_unit(observation.value_ref):
                 raise ValueError("article.observation_unbound")
-    for sentence in composition.narrative.sentences:
+    for sentence_index, sentence in enumerate(composition.narrative.sentences):
         refs = tuple(
             dict.fromkeys(
                 r for claim_id in sentence.claim_ids for r in claims[claim_id].source_refs
             )
         )
-        validate_claim(sentence.text, refs, draft)
+        _validate_article_claim(sentence.text, refs, draft, sentence_index)
         validate_fact_roles(
             sentence.text,
             binding,
@@ -137,7 +157,7 @@ def validate_composition(
             r for c in composition.narrative.headline_claim_ids for r in claims[c].source_refs
         )
     )
-    validate_claim(composition.headline, headline_refs, draft)
+    _validate_article_claim(composition.headline, headline_refs, draft, None)
     validate_fact_roles(
         composition.headline,
         binding,
