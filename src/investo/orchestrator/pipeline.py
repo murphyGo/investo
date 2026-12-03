@@ -623,6 +623,10 @@ async def _default_generate_segment_briefing(
     )
 
 
+class _EventHistoryOptions(TypedDict, total=False):
+    preserve_segments: tuple[MarketSegment, ...]
+
+
 class _CollectionClockOptions(TypedDict, total=False):
     evidence_received_at: datetime
     price_snapshot_at: datetime
@@ -4133,12 +4137,15 @@ class PublishStage:
                         event_options["transactional_metadata"] = metadata
                         event_options["publication_receipts"] = publication_receipts
                 if ctx.event_config.uses_v3 and not _is_dry_run() and not ctx.news_replay:
+                    history_options: _EventHistoryOptions = (
+                        {"preserve_segments": (CRYPTO,)} if ctx.equity_recovery else {}
+                    )
                     publication_request, metadata = prepare_event_v3_publication(
                         cast("EventV3Baseline | None", accumulated.get("event_v3_baseline")),
                         finalized_bundle,
                         run_id="event-v3-" + uuid4().hex,
                         observed_at=public_document_context.entity_observed_at_utc,
-                        **({"preserve_segments": (CRYPTO,)} if ctx.equity_recovery else {}),
+                        **history_options,
                     )
                     event_options["publication_request"] = publication_request
                     event_options["transactional_metadata"] = metadata
