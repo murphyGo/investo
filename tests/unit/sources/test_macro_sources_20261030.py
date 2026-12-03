@@ -283,6 +283,16 @@ async def test_metadata_identity_unit_conflicts_and_native_cutoff():
 
 
 async def test_sibling_survives_aggregate_collection_failure(monkeypatch):
+    class CollectionClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return AS_OF.astimezone(tz) if tz is not None else AS_OF.replace(tzinfo=None)
+
+    # Replay the HTTP responses at their fixture's collection time. The live
+    # adapter timestamps receipt separately from the historical evidence cutoff.
+    monkeypatch.setattr("investo.sources.nyfed_gscpi.datetime", CollectionClock)
+    monkeypatch.setattr("investo.sources._macro_reference.datetime", CollectionClock)
+
     def handler(request):
         if request.url.host == "api.fiscaldata.treasury.gov":
             return httpx.Response(403)
@@ -296,6 +306,7 @@ async def test_sibling_survives_aggregate_collection_failure(monkeypatch):
     )
     result = await collect_sources(WINDOW.target_date, evidence_received_at=AS_OF)
     assert {item.source_name for item in result.items} == {"nyfed-gscpi"}
+    assert result.items[0].published_at == AS_OF
     assert {row.source_name: row.status for row in result.outcomes} == {
         "treasury-tga-balance": "failed",
         "nyfed-gscpi": "ok",
