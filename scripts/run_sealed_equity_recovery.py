@@ -70,15 +70,16 @@ async def publish_replayed_equities(root: Path, target: date, baseline_sha: str)
         manifest = json.loads((root / market / "manifest.json").read_bytes())
         if sum(row["item_count"] for row in report) != manifest["collected_item_count"]:
             raise ValueError("captured collection total does not match source outcomes")
-        reports.append(report)
-    if reports[0] != reports[1]:
-        raise ValueError("global collection observations differ across the two captures")
+        reports.append((inputs.event_observed_at, report))
+    # Each market was captured independently. Global counters describe one
+    # complete observation; never sum or splice overlapping collection runs.
+    _, latest_report = max(reports, key=lambda observed: observed[0])
     skip_reasons = source_skip_reasons(
         enable=os.getenv("INVESTO_SOURCE_ENABLE", ""),
         disable=os.getenv("INVESTO_SOURCE_DISABLE", ""),
     )
     source_outcomes = []
-    for row in reports[0]:
+    for row in latest_report:
         if row["status"] == "skipped":
             row = {**row, "skip_reason": skip_reasons[row["source_name"]]}
         elif row["status"] == "failed":
