@@ -158,6 +158,7 @@ from investo.models import (
     SendResult,
     SourceOutcome,
 )
+from investo.models.briefing import PublicMarkdownView
 from investo.models.bundle_context import BundleContext
 from investo.models.coverage import SourceCollectionReport, SourceWindowCoverage
 from investo.models.enrichment import (
@@ -1537,7 +1538,9 @@ async def _stage_publish_segments(
         publication_request = replace(
             publication_request, guarded_paths=recovery_guard_paths(target_date)
         )
-    public_edition = {**briefings, CRYPTO: equity_recovery.crypto} if equity_recovery else briefings
+    public_edition: Mapping[MarketSegment, PublicMarkdownView] = (
+        {**briefings, CRYPTO: equity_recovery.crypto} if equity_recovery else briefings
+    )
     snapshot_paths = [
         *(compute_archive_path(target_date, segment=segment) for segment in published_segments),
     ]
@@ -2441,7 +2444,7 @@ class QualityConsistencyError(RuntimeError):
 def _enforce_quality_consistency_gate(
     target_date: date,
     *,
-    briefings: Mapping[MarketSegment, ReadablePublicDocument],
+    briefings: Mapping[MarketSegment, PublicMarkdownView],
     history_path: Path,
     quality_page_path: Path,
     expected_event_coverage: Mapping[MarketSegment, EventCoverage] | None = None,

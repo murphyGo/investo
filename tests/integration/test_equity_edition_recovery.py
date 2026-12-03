@@ -34,12 +34,18 @@ def local_publication_paths(monkeypatch):
     )
 
 
-def original(repository: Repository) -> tuple[str, dict[Path, bytes]]:
+def original(
+    repository: Repository, *, crypto_bytes: bytes | None = None
+) -> tuple[str, dict[Path, bytes]]:
     layout = ArchiveLayout()
     archived = layout.briefing_path(TARGET, CRYPTO)
     asset = layout.asset_dir(TARGET, CRYPTO) / "chart.svg"
     sentinel_files = {
-        archived: build_data_limited_briefing(TARGET, CRYPTO).rendered_markdown.encode(),
+        archived: (
+            build_data_limited_briefing(TARGET, CRYPTO).rendered_markdown.encode()
+            if crypto_bytes is None
+            else crypto_bytes
+        ),
         asset: b"<svg/>",
         Path(f"archive/_meta/run_traces/{TARGET}/crypto.json"): b'{"watched_events":[]}',
         Path("archive/_meta/forecast_log.jsonl"): b'{"segment":"crypto","value":1}\n',
@@ -79,6 +85,22 @@ def original(repository: Repository) -> tuple[str, dict[Path, bytes]]:
     _checked(repository.work, "commit", "-m", "original crypto publication")
     _checked(repository.work, "push", "origin", "main")
     return repository.head(), sentinel_files
+
+
+def test_archived_view_round_trips_the_exact_original_blob(repository):
+    markdown = build_data_limited_briefing(TARGET, CRYPTO).rendered_markdown
+    # The byte stream includes decomposed Hangul, CRLF and trailing whitespace.
+    # Parsing sections for validation must preserve all three in the public projection.
+    original_bytes = (
+        ("# \u1100\u1161\n" + markdown + "\n  \n").replace("\n", "\r\n").encode("utf-8")
+    )
+    sha, _ = original(repository, crypto_bytes=original_bytes)
+    view = EquityEditionRecovery.load(sha, TARGET).crypto
+    path = ArchiveLayout().briefing_path(TARGET, CRYPTO)
+    assert view.rendered_markdown.encode("utf-8") == original_bytes == path.read_bytes()
+    assert repository.head() == sha
+    path.write_bytes(b"subsequent working-tree edit")
+    assert view.rendered_markdown.encode("utf-8") == original_bytes
 
 
 def test_original_receipt_accepts_independent_updates_and_detects_protected_changes(repository):

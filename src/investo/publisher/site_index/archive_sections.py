@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
-from investo.models.event_document import ReadablePublicDocument
+from investo.models.briefing import PublicMarkdownView
 from investo.models.segments import SEGMENT_LABELS, MarketSegment
 
 from ._blocks import _replace_marker_block
@@ -80,7 +80,7 @@ def _build_bundle_states(
     target_date: date,
     *,
     archive_root: Path,
-    segment_briefings: Mapping[MarketSegment, ReadablePublicDocument] | None,
+    segment_briefings: Mapping[MarketSegment, PublicMarkdownView] | None,
 ) -> tuple[SegmentBundleState, ...]:
     generated = (
         frozenset(segment_briefings) if segment_briefings is not None else frozenset(_SEGMENTS)

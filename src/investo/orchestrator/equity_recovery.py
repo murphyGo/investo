@@ -13,7 +13,6 @@ from typing import Any
 from investo._internal.archive_layout import ArchiveLayout
 from investo.briefing._assembly.text_normalize import parse_six_sections
 from investo.briefing.quality_history import DEFAULT_QUALITY_HISTORY_PATH, QualitySnapshot
-from investo.models import Briefing
 from investo.models.segments import CRYPTO, DOMESTIC_EQUITY, US_EQUITY
 
 EQUITIES = (DOMESTIC_EQUITY, US_EQUITY)
@@ -74,31 +73,37 @@ def validate_recovery_tree(sha: str, target: date) -> None:
             raise ValueError("equity edition already exists")
 
 
+@dataclass(frozen=True, slots=True)
+class ArchivedCryptoEdition:
+    """Original Git blob for read-only projections of the already published market."""
+
+    target_date: date
+    original_bytes: bytes
+
+    def __post_init__(self) -> None:
+        body, marker, disclaimer = self.rendered_markdown.partition("## ⑦ 면책조항")
+        if not marker or not disclaimer.strip():
+            raise ValueError("archived crypto disclaimer missing")
+        parse_six_sections(body)
+
+    @property
+    def rendered_markdown(self) -> str:
+        return self.original_bytes.decode("utf-8")
+
+
 @dataclass(frozen=True)
 class EquityEditionRecovery:
-    crypto: Briefing
+    crypto: ArchivedCryptoEdition
     quality_row: dict[str, Any]
 
     @classmethod
     def load(cls, sha: str, target: date) -> EquityEditionRecovery:
         validate_recovery_tree(sha, target)
         crypto_path = ArchiveLayout().briefing_path(target, CRYPTO)
-        markdown = crypto_path.read_bytes().decode("utf-8")
-        body, marker, disclaimer = markdown.partition("## ⑦ 면책조항")
-        if not marker or not disclaimer.strip():
-            raise ValueError("archived crypto disclaimer missing")
-        summary, issues, sectors, indicators, tickers, watch = parse_six_sections(body)
-        crypto = Briefing(
-            target_date=target,
-            market_summary=summary,
-            key_issues=issues,
-            sector_flow=sectors,
-            indicators_events=indicators,
-            notable_tickers=tickers,
-            today_watch=watch,
-            disclaimer=disclaimer.strip(),
-            rendered_markdown=markdown,
+        original_bytes = subprocess.check_output(
+            ["git", "cat-file", "blob", f"{sha}:{crypto_path}"], timeout=15
         )
+        crypto = ArchivedCryptoEdition(target, original_bytes)
         rows = [
             r
             for line in _git("show", f"{sha}:{DEFAULT_QUALITY_HISTORY_PATH}").splitlines()

@@ -20,7 +20,8 @@ from urllib.parse import quote
 from investo._internal.briefing_extract import extract_conclusion as _extract_conclusion_chokepoint
 from investo._internal.event_public_text import document_excerpt
 from investo._internal.public_quality_language import project_public_quality_language
-from investo.models.event_document import PublicEditionView, ReadablePublicDocument
+from investo.models.briefing import PublicMarkdownView
+from investo.models.event_document import PublicEditionView
 from investo.models.segments import COVERAGE_STATUS_LABELS, MarketSegment
 from investo.publisher.quality_consistency import parse_segment_status_block
 
@@ -37,7 +38,7 @@ from .archive_sections import SegmentBundleState, _build_bundle_states, _site_se
 
 def update_index_hero(
     target_date: date,
-    segment_briefings: Mapping[MarketSegment, ReadablePublicDocument],
+    segment_briefings: Mapping[MarketSegment, PublicMarkdownView],
     *,
     site_index_path: Path | None = None,
     bundle_states: tuple[SegmentBundleState, ...] | None = None,
@@ -89,7 +90,7 @@ def extract_conclusion(rendered_markdown: str) -> str:
 
 def _render_hero_block(
     target_date: date,
-    segment_briefings: Mapping[MarketSegment, ReadablePublicDocument],
+    segment_briefings: Mapping[MarketSegment, PublicMarkdownView],
     *,
     bundle_states: tuple[SegmentBundleState, ...] | None = None,
     terminal_summaries: Mapping[MarketSegment, str] | None = None,

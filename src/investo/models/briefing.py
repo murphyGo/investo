@@ -13,7 +13,7 @@ Reference: aidlc-docs/inception/application-design/component-methods.md
 from __future__ import annotations
 
 from datetime import date
-from typing import Self
+from typing import Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
@@ -22,6 +22,13 @@ from investo.models._validators import reject_blank_preserve
 # Telegram's hard limit for ``sendMessage`` text payload, measured in
 # UTF-16 code units (the unit Telegram's API uses for length checks).
 TELEGRAM_MESSAGE_LIMIT = 4096
+
+
+class PublicMarkdownView(Protocol):
+    """Read-only document input for the public index, OG card and consistency check."""
+
+    @property
+    def rendered_markdown(self) -> str: ...
 
 
 class Briefing(BaseModel):

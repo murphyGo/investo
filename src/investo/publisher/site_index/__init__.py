@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from investo._internal.archive_layout import ArchiveLayout
-from investo.models.event_document import ReadablePublicDocument
+from investo.models.briefing import PublicMarkdownView
 from investo.models.segments import MarketSegment
 
 from ._blocks import (
@@ -122,7 +122,7 @@ def update_latest_index_pages(
     *,
     site_index_path: Path | None = None,
     archive_index_path: Path | None = None,
-    segment_briefings: Mapping[MarketSegment, ReadablePublicDocument] | None = None,
+    segment_briefings: Mapping[MarketSegment, PublicMarkdownView] | None = None,
     heatmap_svg: str | None = None,
     finalized_documents: tuple[FinalizedPublicDocument, ...] | None = None,
     preserve_segment_indices: tuple[MarketSegment, ...] = (),

@@ -33,7 +33,8 @@ from typing import Final
 from investo._internal._io import write_atomic, write_atomic_bytes
 from investo._internal.briefing_extract import extract_conclusion
 from investo._internal.event_public_text import document_excerpt
-from investo.models.event_document import PublicEditionView, ReadablePublicDocument
+from investo.models.briefing import PublicMarkdownView
+from investo.models.event_document import PublicEditionView
 from investo.models.segments import (
     CRYPTO,
     DOMESTIC_EQUITY,
@@ -69,7 +70,7 @@ class OGCardInput:
 
 def build_og_card_input(
     target_date: date,
-    segment_briefings: Mapping[MarketSegment, ReadablePublicDocument],
+    segment_briefings: Mapping[MarketSegment, PublicMarkdownView],
 ) -> OGCardInput:
     """Pull conclusion lines off each segmented briefing for the OG card."""
     rows: list[tuple[MarketSegment, str]] = []
@@ -133,7 +134,7 @@ def render_og_card_svg(card: OGCardInput) -> str:
 
 def write_og_card(
     target_date: date,
-    segment_briefings: Mapping[MarketSegment, ReadablePublicDocument],
+    segment_briefings: Mapping[MarketSegment, PublicMarkdownView],
     *,
     out_path: Path | None = None,
 ) -> tuple[Path, ...]:
