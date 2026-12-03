@@ -237,10 +237,11 @@ async def test_packet_overflow_defers_whole_event_and_preserves_selected_facts(m
     )
     original_packet_payload = article_api.packet_payload
 
-    def bounded(packets, documents):
+    def bounded(packets, documents, *, include_timing=False):
+        assert include_timing is False
         if len(packets) > 1:
             raise ValueError("context.budget_exhausted")
-        return original_packet_payload(packets, documents)
+        return original_packet_payload(packets, documents, include_timing=include_timing)
 
     monkeypatch.setattr(article_api, "packet_payload", bounded)
     calls = []
