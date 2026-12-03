@@ -114,9 +114,9 @@ def _entity_normal(text: str) -> str:
     )
 
 
-def _proof_windows(
+def _proof_ranges(
     refs: Sequence[ContextRef], documents: Sequence[EventContextDocument]
-) -> tuple[str, ...]:
+) -> list[tuple[str, int, int]]:
     """Join only contiguous assigned text from the same immutable source chunk."""
     groups: dict[tuple[str, str, str], list[tuple[int, int]]] = defaultdict(list)
     for ref in refs:
@@ -132,10 +132,23 @@ def _proof_windows(
             if following_start <= end or not chunk.text[end:following_start].strip():
                 end = max(end, following_end)
             else:
-                result.append(_entity_normal(chunk.text[start:end]).casefold())
+                result.append((chunk.text, start, end))
                 start, end = following_start, following_end
-        result.append(_entity_normal(chunk.text[start:end]).casefold())
-    return tuple(result)
+        result.append((chunk.text, start, end))
+    return result
+
+
+def _whole_source_words(ranges: Sequence[tuple[str, int, int]]) -> set[str]:
+    """A citation inside a longer identifier cannot prove a translated subject."""
+    words = set()
+    for source, start, end in ranges:
+        for match in re.finditer(r"\w+(?:[.'\u2019\u2010\u2011-]\w+)*", source):
+            left, right = match.span()
+            if start <= left and right <= end:
+                borders = source[max(0, left - 1) : left] + source[right : right + 1]
+                if not any(unicodedata.category(char) == "Cf" for char in borders):
+                    words.add(match[0].casefold())
+    return words
 
 
 def validate_claim(text: str, refs: Sequence[ContextRef], draft: EventEditionDraft) -> None:
@@ -145,7 +158,10 @@ def validate_claim(text: str, refs: Sequence[ContextRef], draft: EventEditionDra
     numbers = {_number(match.group()) for match in _NUMBERS.finditer(source)}
     if any(_number(match.group()) not in numbers for match in _NUMBERS.finditer(text)):
         raise EventEditionValidationError("event.fact_unsupported")
-    proof_windows = _proof_windows(refs, draft.documents)
+    ranges = _proof_ranges(refs, draft.documents)
+    proof_windows = tuple(
+        _entity_normal(source[start:end]).casefold() for source, start, end in ranges
+    )
     source_normal = " ".join(proof_windows)
     source_words = {
         token
@@ -153,12 +169,18 @@ def validate_claim(text: str, refs: Sequence[ContextRef], draft: EventEditionDra
         if (token := _identifier_key(word))
     }
     entity_text = _entity_normal(text)
-    if any(
-        label.casefold() not in source_normal
-        and not is_source_role_subject(label, source_words, proof_windows=proof_windows)
+    unresolved = [
+        label
         for label in korean_entity_subjects(entity_text)
-    ):
-        raise EventEditionValidationError("event.entity_unsupported")
+        if label.casefold() not in source_normal
+    ]
+    if unresolved:
+        role_words = _whole_source_words(ranges)
+        if any(
+            not is_source_role_subject(label, role_words, proof_windows=proof_windows)
+            for label in unresolved
+        ):
+            raise EventEditionValidationError("event.entity_unsupported")
     if any(
         _identifier_key(match.group()) not in source_words | _ORDINARY_WORDS
         for match in _IDENTIFIERS.finditer(entity_text)

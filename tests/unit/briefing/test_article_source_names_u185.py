@@ -232,6 +232,26 @@ def test_guidance_subject_requires_the_exact_word_in_its_own_claim_proof():
 
 
 @pytest.mark.parametrize(
+    "written", ["misguidance", "guidance-based", "guidance.example", "mis\u200bguidance"]
+)
+def test_citing_only_the_guidance_substring_cannot_establish_a_source_word(written):
+    _, draft, _, _ = article_case(detail=f"Acme published {written}.")
+    with pytest.raises(ValueError, match="entity_unsupported"):
+        validate_claim("지침이 공개됐다.", (ref(draft.documents[0], "guidance"),), draft)
+
+
+def test_owned_adjacent_spans_can_prove_guidance_before_sentence_punctuation():
+    _, draft, _, _ = article_case(detail="Acme published guidance.")
+    ref_full = ref(draft.documents[0], "guidance")
+    split = ref_full.start + 3
+    parts = (
+        ref_full.model_copy(update={"end": split}),
+        ref_full.model_copy(update={"start": split}),
+    )
+    validate_claim("지침이 공개됐다.", parts, draft)
+
+
+@pytest.mark.parametrize(
     "source,label",
     [
         ("Acme describes misguidance.", "지침"),
