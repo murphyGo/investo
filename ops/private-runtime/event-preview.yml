@@ -28,7 +28,7 @@ on:
         required: false
         default: role_v1
         type: choice
-        options: [role_v1, article_v2]
+        options: [role_v1, article_v2, chief_editor]
       official_body_preview:
         description: 'Bounded qualified Fed bodies for article_v2 only; production remains unchanged.'
         required: false
@@ -83,17 +83,25 @@ jobs:
     steps:
       - name: Validate trusted code reference
         id: start
+        env:
+          ARTICLE_PROFILE: ${{ inputs.article_profile }}
+          CHIEF_PREVIEW_SHA: ${{ vars.REVIEWED_CHIEF_EDITOR_PREVIEW_SHA }}
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "$ARTICLE_PROFILE" == chief_editor ]]; then
+            REVIEWED_CODE_SHA="$CHIEF_PREVIEW_SHA"
+          fi
           [[ "$REVIEWED_CODE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          echo "REVIEWED_CODE_SHA=$REVIEWED_CODE_SHA" >> "$GITHUB_ENV"
+          echo "code_sha=$REVIEWED_CODE_SHA" >> "$GITHUB_OUTPUT"
           echo "started_at=$(date +%s)" >> "$GITHUB_OUTPUT"
           echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/investo-preview-venv" >> "$GITHUB_ENV"
       - name: Checkout reviewed preview code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: murphyGo/investo
-          ref: ${{ vars.REVIEWED_EVENT_PREVIEW_SHA }}
+          ref: ${{ steps.start.outputs.code_sha }}
           path: runtime-code
           persist-credentials: false
       - name: Checkout current public data

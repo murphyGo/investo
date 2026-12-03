@@ -84,7 +84,13 @@ def composition_prompt(evidence: str, *, editorial_agenda: str | None = None) ->
         "analysis needs mechanism and assumption refs and explicit Korean conditional language.\n"
     )
     if editorial_agenda is not None:
-        instructions += chief_editing_instructions(editorial_agenda)
+        instructions += chief_editing_instructions(editorial_agenda) + (
+            "Copy event_id and packet_hash from each packet in order. Use each sentence_id "
+            "only once; lead_sentence_id must name the first sentence. The union of all "
+            "sentences' claim_ids must exactly equal the IDs in claims. Headline claim IDs "
+            "must be among those IDs. Return exactly one answers row per packet question, "
+            "using its question_id and existing sentence_ids or an empty sentence_ids list.\n"
+        )
     prompt = instructions + json.dumps(
         ArticleCompositionBatch.model_json_schema(), ensure_ascii=False
     )

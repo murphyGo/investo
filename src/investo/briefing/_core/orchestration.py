@@ -450,11 +450,13 @@ async def classify_context(
     segment: MarketSegment,
     observed_at: datetime,
     observation: Callable[[int, int, float], None] | None = None,
+    reserve_correction: Callable[[float], None] | None = None,
     assertion_hints: bool = False,
     chief_editor: bool = False,
 ) -> ContextClassificationResult:
     """Schema-three replacement for Stage 1, with the existing CLI/budget owner."""
     from investo.briefing.chief_editor import (
+        ChiefStatusCorrectionError,
         parse_chief_classification,
         render_chief_classification_prompt,
     )
@@ -462,21 +464,33 @@ async def classify_context(
     render = (
         render_chief_classification_prompt if chief_editor else render_context_classification_prompt
     )
-    parse = parse_chief_classification if chief_editor else parse_context_classification
     prompt = render(buffer.text, segment=segment, assertion_hints=assertion_hints)
     prompt += "\nRequired actual item IDs: " + json.dumps(sorted(buffer.required_prompt_item_ids))
     cause: ContextEvidenceError | None = None
-    for attempt in range(policy.max_attempts):
+    attempts = 0
+    for attempt in range(2 if chief_editor else policy.max_attempts):
+        correction = cause if isinstance(cause, ChiefStatusCorrectionError) else None
+        if chief_editor and attempt and correction is None:
+            break
         backoff = _BACKOFF_SCHEDULE[attempt] if attempt else 0.0
         accounted = backoff if isinstance(runner, CodexRunner) else 0.0
         if budget.would_exceed(policy.timeout_s + accounted):
             raise BriefingGenerationError(
                 stage="budget", attempt_count=attempt, last_stderr=None, cause=cause
             )
+        if correction is not None and reserve_correction is not None:
+            reserve_correction(policy.timeout_s + 60 + backoff)
         if attempt:
             await asyncio.sleep(backoff)
             budget.record(accounted)
         feedback = "\nRetry rule: " + cause.rule_code if cause is not None else ""
+        if correction is not None:
+            feedback += correction.feedback()
+            if len((prompt + feedback).encode()) > 32 * 1024:
+                raise BriefingGenerationError(
+                    stage="budget", attempt_count=attempt, last_stderr=None, cause=cause
+                )
+        attempts += 1
         outcome = await call_claude_code(
             prompt + feedback, timeout_s=policy.timeout_s, runner=runner
         )
@@ -498,7 +512,15 @@ async def classify_context(
             cause = ContextEvidenceError("context.invalid_schema")
             continue
         try:
-            return parse(
+            if chief_editor:
+                return parse_chief_classification(
+                    outcome.stdout,
+                    buffer.documents,
+                    observed_at=observed_at,
+                    required_item_ids=buffer.required_prompt_item_ids,
+                    correction=correction,
+                )
+            return parse_context_classification(
                 outcome.stdout,
                 buffer.documents,
                 observed_at=observed_at,
@@ -508,7 +530,7 @@ async def classify_context(
             cause = exc
     raise BriefingGenerationError(
         stage="classification",
-        attempt_count=policy.max_attempts,
+        attempt_count=attempts,
         last_stderr=None,
         cause=cause,
     )

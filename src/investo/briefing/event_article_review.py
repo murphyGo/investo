@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import math
 import time
 from collections.abc import Mapping, Sequence
@@ -31,6 +32,71 @@ from investo.models.event_article import (
 )
 from investo.models.event_document import EventEditionDraft
 from investo.models.events import EventId, EventModel
+
+_logger = logging.getLogger(__name__)
+
+# Only these writer-correctable rules or built-in schema errors are fed back.
+# Parent packet, binding and passage failures cannot be corrected by a writer.
+_WRITER_RULES = frozenset(
+    {
+        "article.selection_mismatch",
+        "article.packet_mismatch",
+        "article.required_fact_missing",
+        "article.unassigned_evidence",
+        "article.fact_proof_missing",
+        "article.fact_table_unbound",
+        "article.observation_unbound",
+        "article.condition_missing",
+        "article.attribution_missing",
+        "article.causality_unbound",
+        "article.question_mismatch",
+        "article.invalid_fact_table",
+        "article.invalid_prose_block",
+        "article.invalid_narrative",
+        "article.duplicate_fact_table_row",
+        "article.plain_text_required",
+        "article.claim_duplicate",
+        "article.claim_coverage_invalid",
+        "article.fact_binding_required",
+        "article.attribution_required",
+        "article.condition_required",
+        "article.observation_required",
+        "event.narrative_invalid",
+        "event.entity_unsupported",
+        "event.fact_unsupported",
+    }
+)
+
+
+class _ArticleProofError(ValueError):
+    def __init__(self, index: int, error: ValueError) -> None:
+        self.index = index
+        super().__init__(str(error))
+
+
+def _composition_diagnostic(exc: ValueError) -> tuple[str, str]:
+    """Emit only contract-owned rules, field names and bounded array positions."""
+    if not isinstance(exc, ValidationError):
+        code = str(exc)
+        field_name = f"articles.{exc.index}" if isinstance(exc, _ArticleProofError) else "articles"
+        return (code if code in _WRITER_RULES else "article.internal_contract", field_name)
+    error = exc.errors(include_input=False, include_url=False)[0]
+    schema = ArticleCompositionBatch.model_json_schema()
+    fields = {
+        field
+        for model in (schema, *schema["$defs"].values())
+        for field in model.get("properties", {})
+    }
+    parts = [
+        str(part)
+        for part in error["loc"]
+        if (isinstance(part, int) and 0 <= part < 100) or part in fields
+    ]
+    code = str(error.get("ctx", {}).get("error", ""))
+    if code not in _WRITER_RULES:
+        # Pydantic's built-in type is supplied by this closed model, never by the input.
+        code = "schema." + error["type"]
+    return code, ".".join(parts) or "batch"
 
 
 def _failure(code: str, *, calls: int, budget: bool = False) -> BriefingGenerationError:
@@ -211,8 +277,11 @@ def _validate_batch(
 ) -> None:
     if tuple(a.event_id for a in batch.articles) != tuple(p.event_id for p in packets):
         raise ValueError("article.selection_mismatch")
-    for article, packet in zip(batch.articles, packets, strict=True):
-        validate_composition(article, packet, draft, observed_at=observed_at)
+    for index, (article, packet) in enumerate(zip(batch.articles, packets, strict=True)):
+        try:
+            validate_composition(article, packet, draft, observed_at=observed_at)
+        except ValueError as exc:
+            raise _ArticleProofError(index, exc) from None
 
 
 async def compose_and_review(
@@ -248,14 +317,45 @@ async def compose_and_review(
         )
     evidence = packet_payload(packets, draft.documents)
     budget.require(900 + 600 + 60)
-    raw = await budget.call(
-        composition_prompt(evidence, editorial_agenda=agenda), timeout_s=900, runner=runner
-    )
-    try:
-        batch = ArticleCompositionBatch.model_validate_json(raw)
-        _validate_batch(batch, packets, draft, observed_at)
-    except (ValueError, ValidationError):
-        raise _failure("article.composition_invalid", calls=budget.calls) from None
+    original_prompt = composition_prompt(evidence, editorial_agenda=agenda)
+    prompt = original_prompt
+    redrafted = False
+    while True:
+        raw = await budget.call(prompt, timeout_s=900, runner=runner)
+        try:
+            batch = ArticleCompositionBatch.model_validate_json(raw)
+            _validate_batch(batch, packets, draft, observed_at)
+            break
+        except ValueError as exc:
+            rule, field_name = _composition_diagnostic(exc)
+            _logger.warning(
+                "article composition rejected segment=%s calls=%d rule=%s field=%s",
+                draft.segment,
+                budget.calls,
+                rule,
+                field_name,
+            )
+            # Reserve one writer call and one independent review. A rejected draft
+            # supplies no evidence and is deliberately absent from the replacement prompt.
+            if (
+                not chief_editor
+                or redrafted
+                or rule == "article.internal_contract"
+                or budget.calls + 2 > 5
+                or budget.remaining <= 900 + 600 + 60
+            ):
+                raise _failure("article.composition_invalid", calls=budget.calls) from None
+            redrafted = True
+            prompt = (
+                f"Your previous composition failed {rule} at {field_name}. "
+                "Draft again from the identical evidence and agenda. Match every required "
+                "field, event, question and proof span. Omit any unsupported explanation, "
+                "number, entity or causal link; never invent a substitute.\n" + original_prompt
+            )
+            if len(prompt.encode()) > 64 * 1024:
+                raise _failure(
+                    "article.prompt_budget_exhausted", calls=budget.calls, budget=True
+                ) from None
     for attempt in range(2):
         raw_review = await budget.call(
             review_prompt(evidence, batch, editorial_agenda=agenda), timeout_s=600, runner=runner
@@ -298,6 +398,7 @@ async def compose_and_review(
             )
         if (
             attempt
+            or redrafted
             or unsupported_link
             or any(
                 result.verdict != "supported"
@@ -313,6 +414,8 @@ async def compose_and_review(
             )
         ):
             raise _failure("article.content_not_ready", calls=budget.calls)
+        if budget.calls + 2 > 5:
+            raise _failure("article.budget_exhausted", calls=budget.calls, budget=True)
         budget.require(900 + 600 + 60)
         repair_prompt = (
             "Repair this entire batch once using only the SAME source packet and selected "

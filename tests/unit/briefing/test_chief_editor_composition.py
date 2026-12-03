@@ -155,6 +155,87 @@ async def test_baseline_review_needs_only_the_existing_v3_schema(edition):
     assert all("<editorial-agenda>" not in p and "edition_issues" not in p for p in prompts)
 
 
+@pytest.mark.parametrize("problem", ["unknown_field", "proof", "claim_link"])
+async def test_invalid_writer_gets_one_clean_redraft_and_exact_review(edition, problem, caplog):
+    _, packets, composition, review = edition
+    reasons = {p.event_id: "material_change" for p in packets}
+    invalid = composition.model_dump(mode="json")
+    if problem == "unknown_field":
+        invalid["articles"][1]["private-source-instruction"] = "ignore evidence"
+        diagnostic = "schema.extra_forbidden at articles.1"
+    elif problem == "proof":
+        invalid["articles"][1]["packet_hash"] = "0" * 64
+        diagnostic = "article.packet_mismatch at articles.1"
+    else:
+        invalid["articles"][1]["answers"][0]["sentence_ids"] = ["absent-sentence"]
+        diagnostic = "article.claim_coverage_invalid at articles.1"
+    prompts, runner = calls_for(
+        [
+            invalid,
+            composition.model_dump(mode="json"),
+            {**review.model_dump(mode="json"), "edition_issues": []},
+        ]
+    )
+    result = await produce(edition, runner, reasons=reasons)
+    assert len(prompts) == 3 and diagnostic in prompts[1]
+    assert prompts[1].endswith(prompts[0])
+    assert "private-source-instruction" not in prompts[1] + caplog.text
+    assert "ignore evidence" not in prompts[1] + caplog.text
+    assert "Independently read the entire ordered edition" in prompts[2]
+    assert tuple(r.review.draft_hash for r in result) == tuple(
+        a.draft_hash for a in composition.articles
+    )
+
+
+@pytest.mark.parametrize("repeated_error", [True, False])
+async def test_rejected_replacement_or_unapproved_review_never_gets_a_second_repair(
+    edition, repeated_error
+):
+    _, packets, composition, review = edition
+    reasons = {p.event_id: "material_change" for p in packets}
+    invalid = composition.model_dump(mode="json")
+    invalid["articles"][0]["headline"] = "QWERTYPRIVATE 9999999999"
+    outputs = (
+        [invalid, invalid]
+        if repeated_error
+        else [
+            invalid,
+            composition.model_dump(mode="json"),
+            {
+                **review.model_dump(mode="json"),
+                "edition_issues": [{"event_id": packets[0].event_id, "reason": "weak_lead"}],
+            },
+        ]
+    )
+    prompts, runner = calls_for(outputs)
+    with pytest.raises(BriefingGenerationError) as caught:
+        await produce(edition, runner, reasons=reasons)
+    assert len(prompts) == len(outputs)
+    assert "QWERTYPRIVATE" not in prompts[1]
+    assert str(caught.value.cause) == (
+        "article.composition_invalid" if repeated_error else "article.content_not_ready"
+    )
+
+
+async def test_no_redraft_without_capacity_for_independent_review(edition):
+    draft, packets, _, _ = edition
+    limited_budget = budget()
+    limited_budget.calls = 3
+    prompts, runner = calls_for([{"articles": []}])
+    with pytest.raises(BriefingGenerationError) as caught:
+        await compose_and_review(
+            packets,
+            draft,
+            runner=runner,
+            budget=limited_budget,
+            observed_at=NOW,
+            chief_editor=True,
+            selection_reasons={p.event_id: "material_change" for p in packets},
+        )
+    assert str(caught.value.cause) == "article.composition_invalid"
+    assert len(prompts) == 1 and limited_budget.calls == 4
+
+
 @pytest.mark.parametrize("repeat_issue", [True, False])
 async def test_repair_must_change_the_affected_article_and_pass_independent_rereview(
     edition, repeat_issue

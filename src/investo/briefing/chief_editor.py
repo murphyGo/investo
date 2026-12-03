@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Sequence
 from datetime import datetime
 from typing import Annotated
@@ -17,7 +18,11 @@ from investo.models.chief_editor import (
     ChiefSelectionReason,
     accounts_for_prompt_items,
 )
-from investo.models.event_context import ContextClassificationResult, EventContextDocument
+from investo.models.event_context import (
+    ContextClassificationResult,
+    ContextEventDraft,
+    EventContextDocument,
+)
 from investo.models.event_identity import CanonicalEventBinding
 from investo.models.segments import MarketSegment
 
@@ -83,34 +88,138 @@ def render_chief_classification_prompt(
     )
 
 
-def parse_chief_classification(
-    stdout: str,
-    documents: Sequence[EventContextDocument],
-    *,
-    observed_at: datetime,
-    required_item_ids: frozenset[int] = frozenset(),
+class ChiefStatusCorrectionError(ContextEvidenceError):
+    """Keep valid choices in memory; only bounded item numbers enter the correction prompt."""
+
+    def __init__(self, original: ChiefClassificationResult, rejected: tuple[int, ...]) -> None:
+        super().__init__("context.status_unbound")
+        self.original = original
+        self.rejected = rejected
+        self.item_ids = frozenset(i for n in rejected for i in original.events[n].item_ids)
+
+    def feedback(self) -> str:
+        ids = ",".join(str(i) for i in sorted(self.item_ids))
+        return (
+            f"\nCorrection scope: item IDs [{ids}] only. Other choices are retained. "
+            "Return events/reasons/omissions for this scope only, using original IDs. "
+            "Copy the complete matching assertion_hints frame or exact typed status span. "
+            "Omit unsupported optional items with insufficient_evidence. Keep required actuals."
+        )
+
+    def merge(self, replacement: ChiefClassificationResult) -> ChiefClassificationResult:
+        # Preserve the original order of every accepted event. Put the editor's
+        # corrected group in its first rejected position.
+        selected = [
+            (event, reason)
+            for n, (event, reason) in enumerate(
+                zip(self.original.events, self.original.selection_reasons, strict=True)
+            )
+            if n not in self.rejected
+        ]
+        selected[self.rejected[0] : self.rejected[0]] = zip(
+            replacement.events, replacement.selection_reasons, strict=True
+        )
+        selected_ids = {i for event, _ in selected for i in event.item_ids}
+        return self.original.model_copy(
+            update={
+                "events": tuple(event for event, _ in selected),
+                "selection_reasons": tuple(reason for _, reason in selected),
+                "omitted_items": (
+                    *self.original.omitted_items,
+                    *(o for o in replacement.omitted_items if o.item_id not in selected_ids),
+                ),
+            }
+        )
+
+
+def _read_selection(
+    stdout: str, *, item_ids: frozenset[int], required_item_ids: frozenset[int]
 ) -> ChiefClassificationResult:
-    if len(documents) > 96 or len(stdout.encode("utf-8")) > 128 * 1024:
+    if len(stdout.encode("utf-8")) > 128 * 1024:
         raise ContextEvidenceError("context.invalid_schema")
     try:
         result = ChiefClassificationResult.model_validate_json(stdout)
     except ValidationError:
         raise ContextEvidenceError("context.invalid_schema") from None
-    # Reuse the canonical facts, source spans, status and required-release gates on the
-    # exact transmitted documents. The editorial reasons never enter evidence validation.
-    parse_context_classification(
-        result.model_dump_json(include={"schema_version", "events"}, exclude_unset=True),
-        documents,
-        observed_at=observed_at,
-        required_item_ids=required_item_ids,
-    )
-    if len(result.selection_reasons) != len(result.events) or not accounts_for_prompt_items(
+    if len(result.events) != len(result.selection_reasons) or not accounts_for_prompt_items(
         (i for event in result.events for i in event.item_ids),
         result.omitted_items,
-        document_count=len(documents),
+        expected_ids=item_ids,
     ):
         raise ContextEvidenceError("context.item_mismatch")
     for event, reason in zip(result.events, result.selection_reasons, strict=True):
         if reason == "required_release" and required_item_ids.isdisjoint(event.item_ids):
             raise ContextEvidenceError("context.item_mismatch")
     return result
+
+
+def parse_chief_classification(
+    stdout: str,
+    documents: Sequence[EventContextDocument],
+    *,
+    observed_at: datetime,
+    required_item_ids: frozenset[int] = frozenset(),
+    correction: ChiefStatusCorrectionError | None = None,
+) -> ChiefClassificationResult:
+    if len(documents) > 96:
+        raise ContextEvidenceError("context.invalid_schema")
+    result = _read_selection(
+        stdout,
+        item_ids=correction.item_ids if correction else frozenset(range(1, len(documents) + 1)),
+        required_item_ids=required_item_ids,
+    )
+    if correction is not None:
+        merged = correction.merge(result)
+        result = _read_selection(
+            merged.model_dump_json(exclude_unset=True),
+            item_ids=frozenset(range(1, len(documents) + 1)),
+            required_item_ids=required_item_ids,
+        )
+
+    def verify(events: tuple[ContextEventDraft, ...], required: frozenset[int]) -> None:
+        payload = ContextClassificationResult(schema_version=3, events=events)
+        parse_context_classification(
+            payload.model_dump_json(exclude_unset=True),
+            documents,
+            observed_at=observed_at,
+            required_item_ids=required,
+        )
+
+    try:
+        verify(result.events, required_item_ids)
+        return result
+    except ContextEvidenceError as exc:
+        if exc.rule_code != "context.status_unbound" or correction is not None:
+            raise
+
+    rejected = []
+    for n, event in enumerate(result.events):
+        try:
+            verify((event,), frozenset())
+        except ContextEvidenceError as exc:
+            if exc.rule_code != "context.status_unbound":
+                raise
+            rejected.append(n)
+    repair = ChiefStatusCorrectionError(result, tuple(rejected))
+    if len(rejected) == len(result.events) or not required_item_ids.isdisjoint(repair.item_ids):
+        raise repair
+    # Valid siblings can run unchanged; an item cited by another valid event
+    # remains selected. Required release ownership is checked on the final set.
+    filtered = repair.merge(
+        ChiefClassificationResult(
+            schema_version=3,
+            events=(),
+            selection_reasons=(),
+            omitted_items=tuple(
+                ChiefOmittedItem(item_id=i, reason="insufficient_evidence")
+                for i in sorted(repair.item_ids)
+            ),
+        )
+    )
+    verify(filtered.events, required_item_ids)
+    logging.getLogger(__name__).info(
+        "chief classification isolated context.status_unbound rejected=%d retained=%d",
+        len(rejected),
+        len(filtered.events),
+    )
+    return filtered

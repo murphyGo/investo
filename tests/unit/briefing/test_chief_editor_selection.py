@@ -139,3 +139,66 @@ def test_malformed_or_oversized_response_fails_closed():
     for stdout in ("", "not JSON", " " * (128 * 1024 + 1), '{"schema_version":3,"events":[]}'):
         with pytest.raises(ContextEvidenceError, match=r"context\.invalid_schema"):
             parse_chief_classification(stdout, (), observed_at=NOW)
+
+
+def test_unbound_optional_event_isolated_and_original_order_retained():
+    docs = (document("first"), document("bad"), document("last"), document("omitted"))
+    events = tuple(draft(doc, i) for i, doc in enumerate(docs[:3], 1))
+    raw = classification(
+        events, ("material_change", "counterpoint", "market_breadth"), ((4, "background_only"),)
+    )
+    raw["events"][1]["facts"][0]["status_refs"] = []
+    result = parse_chief_classification(json.dumps(raw), docs, observed_at=NOW)
+    assert result.events == (events[0], events[2])
+    assert result.selection_reasons == ("material_change", "market_breadth")
+    assert [(o.item_id, o.reason) for o in result.omitted_items] == [
+        (4, "background_only"),
+        (2, "insufficient_evidence"),
+    ]
+
+
+@pytest.mark.parametrize("repair_kind", ["fixed", "unproven", "omit_required", "out_of_scope"])
+def test_scoped_correction_keeps_approved_sibling_and_protected_actual(repair_kind):
+    from investo.briefing.chief_editor import ChiefStatusCorrectionError
+
+    docs = (document("first"), document("required"))
+    first, second = draft(docs[0]), draft(docs[1], 2)
+    first_round = classification((first, second), ("counterpoint", "required_release"))
+    first_round["events"][1]["facts"][0]["status_refs"] = []
+    required = frozenset({2})
+    with pytest.raises(ChiefStatusCorrectionError) as rejected:
+        parse_chief_classification(
+            json.dumps(first_round), docs, observed_at=NOW, required_item_ids=required
+        )
+    repair = rejected.value
+    assert repair.item_ids == {2}
+    assert "item IDs [2] only" in repair.feedback()
+    response = classification((second,), ("required_release",))
+    if repair_kind == "unproven":
+        response["events"][0]["facts"][0]["status_refs"] = []
+    elif repair_kind == "omit_required":
+        response = classification(omitted=((2, "insufficient_evidence"),))
+    elif repair_kind == "out_of_scope":
+        response = classification((first,), ("material_change",))
+
+    def parse():
+        return parse_chief_classification(
+            json.dumps(response),
+            docs,
+            observed_at=NOW,
+            required_item_ids=required,
+            correction=repair,
+        )
+
+    if repair_kind == "fixed":
+        result = parse()
+        assert result.events == (first, second)
+        assert result.selection_reasons == ("counterpoint", "required_release")
+    else:
+        expected = {
+            "unproven": "status_unbound",
+            "omit_required": "required_missing",
+            "out_of_scope": "item_mismatch",
+        }
+        with pytest.raises(ContextEvidenceError, match=expected[repair_kind]):
+            parse()

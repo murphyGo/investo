@@ -174,6 +174,17 @@ def test_private_preview_workflow_shares_auth_lock_without_publication_credentia
     assert "github.event.repository.private == true" in job["if"]
     assert "refs/heads/main" in job["if"]
     assert job["env"]["REVIEWED_CODE_SHA"] == "${{ vars.REVIEWED_EVENT_PREVIEW_SHA }}"
+    assert (
+        "chief_editor"
+        in workflow[True]["workflow_dispatch"]["inputs"]["article_profile"]["options"]
+    )
+    selection = next(step for step in job["steps"] if step.get("id") == "start")
+    assert selection["env"]["CHIEF_PREVIEW_SHA"] == "${{ vars.REVIEWED_CHIEF_EDITOR_PREVIEW_SHA }}"
+    assert 'REVIEWED_CODE_SHA="$CHIEF_PREVIEW_SHA"' in selection["run"]
+    checkout = next(
+        step for step in job["steps"] if step.get("name") == "Checkout reviewed preview code"
+    )
+    assert checkout["with"]["ref"] == "${{ steps.start.outputs.code_sha }}"
     assert "TELEGRAM" not in text and "INVESTO_PUBLIC_PUBLISH_TOKEN" not in text
     assert "REVIEWED_CODE_SHA }}" not in text  # Production pointer is never changed/reused.
     generation = next(step for step in job["steps"] if step.get("id") == "preview")

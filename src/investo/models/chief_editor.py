@@ -40,14 +40,14 @@ class ChiefSelectedEvent(EventModel):
 
 
 def accounts_for_prompt_items(
-    selected: Iterable[int], omitted: Sequence[ChiefOmittedItem], *, document_count: int
+    selected: Iterable[int], omitted: Sequence[ChiefOmittedItem], *, expected_ids: Iterable[int]
 ) -> bool:
     selected_ids = set(selected)
     omitted_ids = {item.item_id for item in omitted}
     return (
         len(omitted_ids) == len(omitted)
         and selected_ids.isdisjoint(omitted_ids)
-        and selected_ids | omitted_ids == set(range(1, document_count + 1))
+        and selected_ids | omitted_ids == set(expected_ids)
     )
 
 
@@ -67,7 +67,7 @@ class ChiefEditorialAgenda(EventModel):
         if not accounts_for_prompt_items(
             (item for event in self.selected for item in event.item_ids),
             self.omitted_items,
-            document_count=len(self.document_keys),
+            expected_ids=range(1, len(self.document_keys) + 1),
         ):
             raise ValueError("agenda does not account for transmitted documents")
         return self

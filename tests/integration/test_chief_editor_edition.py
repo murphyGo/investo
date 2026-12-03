@@ -130,3 +130,57 @@ def test_chief_requires_private_v3_and_does_not_change_defaults():
         EventExecutionConfig.from_env({**env, "INVESTO_EVENT_DOCUMENT_SCHEMA": "2"})
     with pytest.raises(ValueError, match="isolated"):
         EventExecutionConfig.from_env({**env, "INVESTO_EVENT_BRIEFING_MODE": "active"})
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("repair_succeeds", [True, False])
+async def test_chief_status_correction_is_counted_and_cannot_publish_unproven_fact(repair_succeeds):
+    from investo.briefing.errors import BriefingGenerationError
+
+    item, draft, composition, review = article_case("domestic-equity")
+    selection = ChiefClassificationResult(
+        schema_version=3,
+        events=(draft.editorial_plan.events[0].source_event,),
+        selection_reasons=("material_change",),
+        omitted_items=(),
+    )
+    invalid = selection.model_dump(mode="json")
+    invalid["events"][0]["facts"][0]["status_refs"] = []
+    responses = [
+        json.dumps(invalid),
+        selection.model_dump_json() if repair_succeeds else json.dumps(invalid),
+        ArticleCompositionBatch(articles=(composition,)).model_dump_json(),
+        json.dumps(
+            {**ArticleReviewBatch(articles=(review,)).model_dump(mode="json"), "edition_issues": []}
+        ),
+    ]
+    prompts = []
+
+    def runner(args, **kwargs):
+        prompts.append(kwargs["input"])
+        return subprocess.CompletedProcess(args, 0, responses[len(prompts) - 1], "")
+
+    request = GenerationInput(
+        target_date=draft.target_date,
+        segment="domestic-equity",
+        items=(item,),
+        event_observed_at=NOW,
+        watchlist_config=WatchlistConfig(),
+        event_generation_policy=EventExecutionConfig("preview", 3, profile="chief_editor"),
+        runner=runner,
+    )
+    if repair_succeeds:
+        result = await preview_event_briefing(request)
+        assert [e.event_id for e in result.finalized.documents[0].edition_view.edition.events] == [
+            composition.event_id
+        ]
+        assert result.generation.document.article_generation_trace.calls == len(prompts) == 4
+    else:
+        with pytest.raises(BriefingGenerationError) as failure:
+            await preview_event_briefing(request)
+        assert (
+            failure.value.stage == "classification"
+            and failure.value.attempt_count == len(prompts) == 2
+        )
+    assert "Correction scope: item IDs [1] only" in prompts[1]
+    assert all(len(prompt.encode()) <= 32 * 1024 for prompt in prompts[:2])
