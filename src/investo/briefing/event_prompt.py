@@ -17,19 +17,22 @@ from investo.briefing.event_evidence import build_event_candidates
 from investo.briefing.event_input import item_evidence_key
 from investo.briefing.event_selection import select_events
 from investo.models import NormalizedItem
+from investo.models.event_context import ContextClassificationResult
 from investo.models.events import EventIdentityReceipt, EventSelectionPlan, EvidenceDocument
 from investo.models.segments import MarketSegment
 
 
 def render_context_classification_prompt(
-    evidence_json: str, *, segment: MarketSegment, assertion_hints: bool = False
+    evidence_json: str,
+    *,
+    segment: MarketSegment,
+    assertion_hints: bool = False,
+    result_type: type[ContextClassificationResult] = ContextClassificationResult,
 ) -> str:
     """V3 Stage-one template; evidence is the exact 24KiB-accounted buffer."""
     import json
 
-    from investo.models.event_context import ContextClassificationResult
-
-    schema = json.dumps(ContextClassificationResult.model_json_schema(), ensure_ascii=False)
+    schema = json.dumps(result_type.model_json_schema(), ensure_ascii=False)
     hints_instruction = (
         "For nonnumeric article facts select a complete supplied assertion_hints frame; "
         "do not count or trim its text offsets again. Map subject/action/value/assertion "

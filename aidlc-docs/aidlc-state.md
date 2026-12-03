@@ -568,3 +568,13 @@ privateHEADaef573a7·previewpin39f75729,production378bccee/preparation4737ec42/q
 새 미리보기 파서로 11월 26일 공시의 날짜 4개와 주석 328자를 검증했다. 11월 29일 실제 본문 준비 46243582062에서 1건이 준비됐고, 11월 26일자 기사 재검증 46243636153에서 모델에 주석 전체가 전송됐다. 분류된 사건과 상세 기사는 0건이었다. 11월 29일자 실행 46243757978은 당일 B001 데이터가 없었고, 다른 뉴스의 사실 상태를 입증하지 못해 최종판을 생성하지 못했다. 애플리케이션 커밋은 `46b943db`, 전체 CI는 8,384개 통과·1개 건너뜀이다. 당일 DART 상세 기사와 사람 검수는 미완료다.
 
 [세션](../docs/sessions/2026-11-29-dart-trust-notes.md) · [결과와 후속 검증](construction/event-v3-acceptance-20261028/dart-trust-notes-20261129/handoff.json)
+
+### u201 · 시황 총괄 편집 (2026-12-02)
+
+| 유닛 | 기능·비기능 설계 | 구현 | 제품 수용 |
+| --- | --- | --- | --- |
+| u201 chief-editor | [편집 권한·실행 예산·비교 설계](construction/u201-chief-editor/design-brief.md) | [구현 및 검증 계획](construction/plans/u201-chief-editor-code-generation-plan.md) | 국내·미국 시범 배포 요청. 시장별 실제 모델 짝비교·독자 평가는 대기 |
+
+기존 기사형 v3의 입력 준비·근거·검토·봉인 경로를 공유한다. 단독 실행은 지정한 정책 한 번, 비공개 비교 실행은 같은 시장 자료에서 정책별 한 번씩 실행한다. [교차 검수](../docs/cross-checks/2026-12-02-u201-chief-editor.md)
+
+12월 3일 기존 국내·미국 시범 운영에 총괄 편집을 배포해 달라는 요청을 받았다. 11월 30일 및 12월 2일의 공개 품질 집계 오류도 같은 배포에서 수정한다. [운영 기록](../docs/sessions/2026-12-03-chief-editor-release.md)

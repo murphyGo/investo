@@ -4225,6 +4225,66 @@ async def test_stage_publish_segments_rolls_back_quality_history_append(
     assert history.read_text(encoding="utf-8") == original
 
 
+def test_source_limited_edition_and_weekly_fallback_share_public_evidence(tmp_path: Path) -> None:
+    archive = tmp_path / "archive"
+    history = tmp_path / "quality_history.jsonl"
+    page = tmp_path / "quality.md"
+    segments = (DOMESTIC_EQUITY, US_EQUITY, CRYPTO)
+    briefings = {}
+    for segment in segments:
+        availability = "quiet" if segment == CRYPTO else "source_limited"
+        markdown = (
+            f"<!-- investo:edition schema=3 -->\n<!-- investo:availability {availability} -->"
+        )
+        briefings[segment] = _briefing(segment=segment).model_copy(
+            update={"rendered_markdown": markdown}
+        )
+        path = archive / segment / f"{_TARGET:%Y/%m}/{_TARGET}.md"
+        path.parent.mkdir(parents=True)
+        path.write_text(markdown, encoding="utf-8")
+    # Four earlier normal documents dilute the daily 2/3 to a weekly 2/7.
+    for day in range(23, 27):
+        (archive / CRYPTO / f"2026/04/2026-04-{day}.md").write_text("정상 본문", encoding="utf-8")
+
+    snapshot = pipeline_module._build_quality_snapshot(
+        briefings=briefings,
+        published_segments=segments,
+        items=(),
+        source_outcomes=(),
+        severities_by_segment={DOMESTIC_EQUITY: "partial", US_EQUITY: "normal", CRYPTO: "normal"},
+    )
+    pipeline_module.append_quality_snapshot(_TARGET, snapshot=snapshot, history_path=history)
+    pipeline_module.update_quality_page(
+        _TARGET,
+        coverage_path=tmp_path / "coverage.jsonl",
+        archive_root=archive,
+        quality_history_path=history,
+        quality_page_path=page,
+    )
+    pipeline_module._enforce_quality_consistency_gate(
+        _TARGET,
+        briefings=briefings,
+        history_path=history,
+        quality_page_path=page,
+    )
+    assert snapshot.worst_severity == "limited"
+    assert snapshot.current_run_core_missing_segments == 0
+    assert snapshot.current_run_segments_limited_or_worse == 2
+    assert snapshot.current_run_data_limited_briefings == 2
+    weekly_page = page.read_text(encoding="utf-8")
+    assert "| 데이터 부족 폴백 | 28.6% | 7 건 |" in weekly_page
+    page.write_text(weekly_page.replace("28.6% | 7 건", "14.3% | 7 건"), encoding="utf-8")
+    with pytest.raises(
+        pipeline_module.QualityConsistencyError, match=r"quality\.current_run_understated"
+    ):
+        pipeline_module._enforce_quality_consistency_gate(
+            _TARGET,
+            briefings=briefings,
+            history_path=history,
+            quality_page_path=page,
+        )
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("outcome", ["success", "contradiction", "cancel"])
 @pytest.mark.parametrize("existing_history", [False, True])

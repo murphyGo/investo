@@ -9,6 +9,10 @@ on:
         description: Optional YYYY-MM-DD
         type: string
         required: false
+      chief_editor:
+        description: Publish the confirmed current trading date using the reviewed chief editor
+        type: boolean
+        default: false
 
   schedule:
     - cron: '0 22 * * 0,1,2,3,4'
@@ -19,6 +23,7 @@ permissions:
 
 concurrency:
   group: investo-codex-auth-v1
+  queue: max
   cancel-in-progress: false
 
 jobs:
@@ -50,20 +55,50 @@ jobs:
     steps:
       - name: Validate trusted configuration
         id: start
+        env:
+          REVIEWED_ARTICLE_TRIAL_SHA: ${{ vars.REVIEWED_ARTICLE_TRIAL_SHA }}
+          REVIEWED_CHIEF_EDITOR_SHA: ${{ vars.REVIEWED_CHIEF_EDITOR_SHA }}
+          MANUAL_CHIEF: ${{ inputs.chief_editor }}
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$REVIEWED_CODE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          article_trial=0
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$MANUAL_CHIEF" == true ]]; then
+            [[ "$INVESTO_EVENT_BRIEFING_MODE" == active && -n "$REVIEWED_CHIEF_EDITOR_SHA" && "$INVESTO_TARGET_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || {
+              echo 'Chief editor requires active mode, a reviewed pin and an explicit target date.' >&2
+              exit 1
+            }
+            REVIEWED_CODE_SHA="$REVIEWED_CHIEF_EDITOR_SHA"
+            article_trial=1
+            echo 'INVESTO_EVENT_GENERATION_PROFILE=chief_editor' >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_EVENT_NAME" == schedule && "$INVESTO_EVENT_BRIEFING_MODE" == active ]]; then
+            kst_day="$(TZ=Asia/Seoul date +%F)"
+            if [[ -n "$REVIEWED_CHIEF_EDITOR_SHA" ]]; then
+              REVIEWED_CODE_SHA="$REVIEWED_CHIEF_EDITOR_SHA"
+              article_trial=1
+              echo 'INVESTO_EVENT_GENERATION_PROFILE=chief_editor' >> "$GITHUB_ENV"
+            elif [[ -n "$REVIEWED_ARTICLE_TRIAL_SHA" && "$kst_day" > 2026-11-30 ]]; then
+              REVIEWED_CODE_SHA="$REVIEWED_ARTICLE_TRIAL_SHA"
+              article_trial=1
+            fi
+          fi
+          if ! [[ "$REVIEWED_CODE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'Invalid reviewed code SHA' >&2
+            exit 1
+          fi
           [[ "$INVESTO_LLM_PROVIDER" == codex ]]
           [[ "$INVESTO_CODEX_MODEL" == gpt-6-astra ]]
+          echo "code_sha=$REVIEWED_CODE_SHA" >> "$GITHUB_OUTPUT"
           echo "started_at=$(date +%s)" >> "$GITHUB_OUTPUT"
+          echo "REVIEWED_CODE_SHA=$REVIEWED_CODE_SHA" >> "$GITHUB_ENV"
+          echo "INVESTO_EVENT_ARTICLE_TRIAL=$article_trial" >> "$GITHUB_ENV"
           echo "UV_PROJECT_ENVIRONMENT=$RUNNER_TEMP/investo-venv" >> "$GITHUB_ENV"
 
       - name: Checkout reviewed execution code
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: murphyGo/investo
-          ref: ${{ vars.REVIEWED_CODE_SHA }}
+          ref: ${{ steps.start.outputs.code_sha }}
           path: runtime-code
           persist-credentials: false
 
@@ -91,8 +126,104 @@ jobs:
           test "$(git rev-parse HEAD)" = "$REVIEWED_CODE_SHA"
           uv python install 3.11.9
           sudo apt-get update
-          sudo apt-get install -y libcairo2
+          sudo apt-get install -y libcairo2 fontconfig fonts-noto-cjk
           uv sync --frozen --no-dev --extra operations --no-editable --python 3.11.9
+          if [[ "$INVESTO_EVENT_ARTICLE_TRIAL" == 1 ]]; then
+            "$UV_PROJECT_ENVIRONMENT/bin/python" -I - <<'PYTRIAL'
+          import os
+          from investo.models.event_config import EventExecutionConfig
+
+          policy = EventExecutionConfig.from_env(os.environ)
+          policy.validate_publication()
+          assert policy.article_trial and policy.document_schema == 3 and policy.profile == os.environ.get("INVESTO_EVENT_GENERATION_PROFILE", "article_v2")
+          assert policy.v3_segments == ("domestic-equity", "us-equity")
+          assert policy.for_segment("crypto") == EventExecutionConfig(mode="shadow")
+          print(f"{policy.profile} trial: domestic-equity, us-equity")
+          PYTRIAL
+          fi
+
+      - name: Check edition against the current archive
+        id: edition
+        working-directory: public-data
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$UV_PROJECT_ENVIRONMENT/bin/python" -I - <<'PYEDITION'
+          import os
+          from datetime import UTC, date, datetime, time, timedelta
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          from investo._internal.archive_layout import ArchiveLayout
+          from investo.models.segments import DOMESTIC_EQUITY, US_EQUITY, CRYPTO
+          from investo.orchestrator.date_resolution import resolve_target_date, validate_target_date_sanity
+
+          now = datetime.now(UTC)
+          live = resolve_target_date(now)
+          requested = os.environ.get("INVESTO_TARGET_DATE", "")
+          target = validate_target_date_sanity(date.fromisoformat(requested)) if requested else live
+          if os.environ.get("INVESTO_EVENT_GENERATION_PROFILE") == "chief_editor" and target != live:
+              raise SystemExit(f"Chief editor date must equal the current live edition {live}.")
+          paths = ArchiveLayout()
+          markets = (DOMESTIC_EQUITY, US_EQUITY, CRYPTO)
+          existing = [s for s in markets if paths.briefing_path(target, s).is_file()]
+          state = "complete" if len(existing) == len(markets) else "partial" if existing else "new"
+          # A delayed job can cross midnight in Korea while the US session is still open.
+          next_day = target + timedelta(days=1)
+          slot = datetime.combine(next_day, time(9 if next_day.weekday() == 5 else 7), ZoneInfo("Asia/Seoul"))
+          if state == "new" and now < slot:
+              state = "before_slot"
+              print(f"Briefing will be eligible at {slot.isoformat()}.")
+          print(f"Edition {target}: {state} (published markets: {', '.join(existing) or 'none'})")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
+              print(f"state={state}", file=output)
+          with Path(os.environ["GITHUB_ENV"]).open("a") as env:
+              print(f"INVESTO_CONFIRMED_EDITION_DATE={target}", file=env)
+          PYEDITION
+
+      - name: Verify Korean raster fonts before model access
+        timeout-minutes: 2
+        working-directory: runtime-code
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/investo-fonts.conf" <<'FC'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <include>/etc/fonts/fonts.conf</include>
+            <alias binding="strong">
+              <family>Noto Sans KR</family>
+              <prefer><family>Noto Sans CJK KR</family></prefer>
+            </alias>
+          </fontconfig>
+          FC
+          export FONTCONFIG_FILE="$RUNNER_TEMP/investo-fonts.conf"
+          echo "FONTCONFIG_FILE=$FONTCONFIG_FILE" >> "$GITHUB_ENV"
+          uv run --no-sync --frozen python -I - <<'PYFONT'
+          import hashlib, io, json, subprocess
+          from pathlib import Path
+          import cairosvg
+          from PIL import Image
+          def match(field):
+              return subprocess.check_output(["fc-match", "-f", "%{"+field+"}", "Noto Sans KR"], text=True, timeout=10).strip()
+          family, filename, index = match("family"), match("file"), match("index")
+          assert family == "Noto Sans CJK KR", "render_font.family"
+          assert index.isdecimal(), "render_font.index"
+          charset = subprocess.check_output(["fc-query", "--index", index, "--format", "%{charset}", filename], text=True, timeout=10)
+          ranges = []
+          for token in charset.split():
+              bounds = token.split("-")
+              ranges.append((int(bounds[0],16), int(bounds[-1],16)))
+          assert all(any(lo <= char <= hi for lo,hi in ranges) for char in range(0xAC00,0xD7A4)), "render_font.hangul"
+          pixels = []
+          for word in ("\ud55c\uae00", "\uac80\uc99d"):
+              svg = f"<svg xmlns='http://www.w3.org/2000/svg' width='240' height='100'><text x='10' y='70' font-family='Noto Sans KR' font-size='48'>{word}</text></svg>"
+              image = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg.encode()))).convert("RGBA")
+              assert image.getbbox() is not None, "render_font.empty"
+              pixels.append(image.tobytes())
+          assert pixels[0] != pixels[1], "render_font.tofu"
+          print(json.dumps({"status":"korean_font_verified", "family":family, "font_sha256":hashlib.sha256(Path(filename).read_bytes()).hexdigest(), "hangul_syllables":11172, "pixel_buffers_differ":True}))
+          PYFONT
 
       - name: Install pinned Codex native CLI
         timeout-minutes: 5
@@ -132,6 +263,7 @@ jobs:
         working-directory: public-data
         timeout-minutes: 225
         env:
+          EDITION_STATE: ${{ steps.edition.outputs.state }}
           INVESTO_PUBLIC_PUBLISH_TOKEN: ${{ secrets.INVESTO_PUBLIC_PUBLISH_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_BRIEFING_CHANNEL_ID: ${{ secrets.TELEGRAM_BRIEFING_CHANNEL_ID }}
@@ -140,10 +272,9 @@ jobs:
           CODEX_AUTH_JSON: ${{ secrets.CODEX_AUTH_JSON }}
           CODEX_SECRET_WRITE_TOKEN: ${{ secrets.CODEX_SECRET_WRITE_TOKEN }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-          # Optional free CoinGecko Demo plan; no Pro API fallback (u164).
-          COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
           INVESTO_INSIGHTS_MODE: ${{ vars.INVESTO_INSIGHTS_MODE || 'off' }}
           INVESTO_INSIGHTS_MODULES: ${{ vars.INVESTO_INSIGHTS_MODULES || 'macro' }}
+          COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
           INVESTO_SOURCE_ENABLE: ${{ vars.INVESTO_SOURCE_ENABLE }}
           INVESTO_SOURCE_DISABLE: ${{ vars.INVESTO_SOURCE_DISABLE }}
           BEA_API_KEY: ${{ secrets.BEA_API_KEY }}
@@ -154,16 +285,54 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for required in INVESTO_PUBLIC_PUBLISH_TOKEN TELEGRAM_BOT_TOKEN TELEGRAM_BRIEFING_CHANNEL_ID TELEGRAM_OPERATOR_CHAT_ID CODEX_AUTH_JSON CODEX_SECRET_WRITE_TOKEN; do
-            if [[ -z "${!required}" ]]; then
-              echo "Required runtime Secret missing: $required" >&2
-              exit 1
-            fi
-          done
           echo "started_at=$(date +%s)" >> "$GITHUB_OUTPUT"
-          set +e
-          "$UV_PROJECT_ENVIRONMENT/bin/python" -I -m investo.orchestrator.codex_runtime
-          pipeline_rc=$?
+          case "$EDITION_STATE" in
+            new)
+              for required in INVESTO_PUBLIC_PUBLISH_TOKEN TELEGRAM_BOT_TOKEN TELEGRAM_BRIEFING_CHANNEL_ID TELEGRAM_OPERATOR_CHAT_ID CODEX_AUTH_JSON CODEX_SECRET_WRITE_TOKEN; do
+                if [[ -z "${!required}" ]]; then
+                  echo "Required runtime Secret missing: $required" >&2
+                  exit 1
+                fi
+              done
+              pipeline_rc=0
+              "$UV_PROJECT_ENVIRONMENT/bin/python" -I -m investo.orchestrator.codex_runtime || pipeline_rc=$?
+              ;;
+            complete|partial|before_slot)
+              echo "Briefing publication and notifications skipped for $EDITION_STATE edition."
+              pipeline_rc=0
+              # Replay never writes live Insights. A live run still refreshes its dashboard independently.
+              if [[ "$INVESTO_INSIGHTS_MODE" != off && ( -z "$INVESTO_TARGET_DATE" || "${INVESTO_EVENT_GENERATION_PROFILE:-}" == chief_editor ) ]]; then
+                "$UV_PROJECT_ENVIRONMENT/bin/python" -I - <<'PYINSIGHTS' || pipeline_rc=1
+          import asyncio, os
+          import httpx
+          from pydantic import HttpUrl
+          from investo.__main__ import _write_github_outputs
+          from investo.models import PipelineStatus
+          from investo.notifier import BriefingPublisher, OperatorAlerter
+          from investo.orchestrator.pipeline import CollectStage, run_pipeline
+
+          async def collect():
+              async with httpx.AsyncClient() as client:
+                  result = await run_pipeline(
+                      site_url_base=HttpUrl(os.environ["SITE_URL_BASE"]),
+                      publisher=BriefingPublisher(bot_token="", channel_id="", http=client, dry_run=True),
+                      alerter=OperatorAlerter(bot_token="", operator_chat_id="", http=client, dry_run=True),
+                      stages=(CollectStage(),),
+                  )
+              _write_github_outputs(result)
+              failed = result.insights is None or result.insights.status in {"failed", "outcome_unknown"}
+              return int(result.status == PipelineStatus.FAILED or failed)
+
+          raise SystemExit(asyncio.run(collect()))
+          PYINSIGHTS
+              fi
+              if [[ "$EDITION_STATE" == partial ]]; then
+                echo 'Partial public edition requires market-specific recovery.' >&2
+                pipeline_rc=1
+              fi
+              ;;
+            *) echo 'Missing archive disposition.' >&2; exit 1 ;;
+          esac
           echo "process_exit_code=$pipeline_rc" >> "$GITHUB_OUTPUT"
           echo "published_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           exit 0

@@ -22,12 +22,17 @@ def test_default_and_preview_cannot_activate_public_schema_three():
         EventExecutionConfig(mode="preview", document_schema=3).validate_publication()
 
 
-def test_article_trial_routes_existing_active_markets_and_leaves_crypto_in_shadow():
+@pytest.mark.parametrize("profile", ["article_v2", "chief_editor"])
+def test_article_trial_routes_existing_active_markets_and_leaves_crypto_in_shadow(profile):
     trial = EventExecutionConfig.from_env(
-        {"INVESTO_EVENT_BRIEFING_MODE": "active", "INVESTO_EVENT_ARTICLE_TRIAL": "1"}
+        {
+            "INVESTO_EVENT_BRIEFING_MODE": "active",
+            "INVESTO_EVENT_ARTICLE_TRIAL": "1",
+            "INVESTO_EVENT_GENERATION_PROFILE": profile,
+        }
     )
     trial.validate_publication()
-    assert trial.profile == "article_v2" and trial.document_schema == 3
+    assert trial.profile == profile and trial.document_schema == 3
     assert trial.v3_segments == ("domestic-equity", "us-equity")
     assert trial.v2_segments == ()
     assert trial.for_segment("crypto") == EventExecutionConfig(mode="shadow")

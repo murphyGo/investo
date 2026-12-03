@@ -520,7 +520,7 @@ _COMPLETE_WITH_DEGRADED_OUTCOMES = (
         (PipelineStatus.PARTIAL, "partial", _CONTENT_PARTIAL_OUTCOMES, 2),
         (PipelineStatus.FAILED, "none", (), 1),
         (PipelineStatus.FAILED, "complete", (), 1),
-        (PipelineStatus.FAILED, "partial", _CONTENT_PARTIAL_OUTCOMES, 2),
+        (PipelineStatus.FAILED, "partial", _CONTENT_PARTIAL_OUTCOMES, 1),
     ],
 )
 def test_main_exit_code_maps_public_content_disposition(
@@ -530,7 +530,7 @@ def test_main_exit_code_maps_public_content_disposition(
     segment_outcomes: tuple[SegmentFinalizationOutcome, ...],
     expected_rc: int,
 ) -> None:
-    """Content partial wins; notifier-only partial remains successful."""
+    """A failed uncommitted publication overrides its partial finalized count."""
     _set_env(monkeypatch)
     result = _make_pipeline_result(
         status,
@@ -809,22 +809,38 @@ def test_main_happy_path_runs_pipeline_and_exits_0(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    ("repository", "event", "target_date", "expected_exit"),
+    ("repository", "event", "target", "profile", "confirmed", "expected_exit"),
     [
-        ("murphyGo/automation-runtime", "schedule", "", 0),
-        ("murphyGo/investo", "schedule", "", 1),
-        ("murphyGo/automation-runtime", "workflow_dispatch", "", 1),
-        ("murphyGo/automation-runtime", "schedule", "2026-11-27", 1),
+        ("murphyGo/automation-runtime", "schedule", "", "article_v2", "", 0),
+        ("murphyGo/investo", "schedule", "", "article_v2", "", 1),
+        ("murphyGo/automation-runtime", "workflow_dispatch", "", "article_v2", "", 1),
+        ("murphyGo/automation-runtime", "schedule", "live", "article_v2", "", 1),
+        ("murphyGo/automation-runtime", "schedule", "", "chief_editor", "live", 0),
+        ("murphyGo/automation-runtime", "workflow_dispatch", "live", "chief_editor", "live", 0),
+        ("murphyGo/automation-runtime", "workflow_dispatch", "", "chief_editor", "live", 1),
+        (
+            "murphyGo/automation-runtime",
+            "workflow_dispatch",
+            "2024-01-01",
+            "chief_editor",
+            "live",
+            1,
+        ),
+        ("murphyGo/automation-runtime", "workflow_dispatch", "live", "chief_editor", "", 1),
+        ("murphyGo/investo", "workflow_dispatch", "live", "chief_editor", "live", 1),
     ],
 )
 async def test_article_trial_boot_boundary(
     monkeypatch: pytest.MonkeyPatch,
     repository: str,
     event: str,
-    target_date: str,
+    target: str,
+    profile: str,
+    confirmed: str,
     expected_exit: int,
 ) -> None:
     _set_env(monkeypatch)
+    live = main_mod.resolve_target_date(main_mod.datetime.now(main_mod.UTC)).isoformat()
     for name, value in {
         "GITHUB_ACTIONS": "true",
         "GITHUB_REPOSITORY": repository,
@@ -836,7 +852,9 @@ async def test_article_trial_boot_boundary(
         "INVESTO_CODEX_HOME": "/synthetic/codex-home",
         "INVESTO_EVENT_BRIEFING_MODE": "active",
         "INVESTO_EVENT_ARTICLE_TRIAL": "1",
-        "INVESTO_TARGET_DATE": target_date,
+        "INVESTO_EVENT_GENERATION_PROFILE": profile,
+        "INVESTO_CONFIRMED_EDITION_DATE": live if confirmed == "live" else confirmed,
+        "INVESTO_TARGET_DATE": live if target == "live" else target,
     }.items():
         monkeypatch.setenv(name, value)
 
@@ -853,6 +871,9 @@ async def test_article_trial_boot_boundary(
         )
     if expected_exit == 0:
         assert calls[0]["event_config"].v3_segments == (DOMESTIC_EQUITY, US_EQUITY)
+        assert calls[0]["target_date"] is None
+        if profile == "chief_editor":
+            assert main_mod.resolve_target_date(calls[0]["run_started_at"]).isoformat() == live
     else:
         assert calls == []
 

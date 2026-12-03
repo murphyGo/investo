@@ -317,6 +317,7 @@
 - **Description**: 문서 전체를 지난 발행 이후의 새 변화·확인된 사실·시장 관련성·반응·다음 확인으로 조직한다. v3는 고정7섹션과6개freebody,anchor-first,정확히3요약채우기,중복topcallout,80자본문첫문장,price-onlynews영향을 폐기한다. 정상 사건0건과수집/생성/신뢰한계를구별한다. 숫자 자체가 뉴스인 정책/실적은 충분히 설명한다.
 - **2026-10-25 사용자 편집 결정**: 사건별 섹션 안에서는 종합적인 뉴스 기사형 산문을 기본으로 한다. 사건/배경/의미/반응은 내부 근거 역할이며 독자용 고정 소제목을 강제하지 않는다. 주제에 따라 문단·일반 목록·항목명 목록·검증된 사실 표를 선택하고, 필요한 요소만 분리한다. 빈 역할을 채우는 문장을 만들지 않으며 사실·조건·인과 한계·시점·출처 검증은 유지한다. [편집 정책](../aidlc-docs/construction/event-news-v3/article-first-editorial-policy-20261025.md).
 - **2026-10-26 사용자 편집 결정**: 자료 안내·기준일·관측창·면책은 본문 뒤 하단으로 모으고, 기사별 출처·조건·인과 한계는 해당 기사 곁에 둔다. 기사0건의 이유는 본문에 유지한다. 면책 전문 보존과 E1/E5 위치 검증은 NFR-004를 따른다.
+- **2026-12-02 총괄 편집 실험 (u201)**. 같은 schema 3 경로에서 첫 호출이 사건의 순서와 제외 이유를 결정하고 같은 편집 방침으로 전체 원고를 쓴다. 독립 검토는 사실·인과와 판 전체의 반복·리드를 확인한다. 기존 기사형과 같은 자료의 비공개 짝비교와 단독 미리보기로 구현을 검증한다. 시장별 정식 수용은 u172에서 기록한다. [유닛 설계](../aidlc-docs/construction/u201-chief-editor/design-brief.md)
 - **Acceptance Criteria**:
   - [x] actor/fact와별도인background/comparison/meaning/reaction/follow_upchunk가같은사건의sourceownership/정확한span/예산을통해실제모델입력과최종본문에전달된다. u167.
   - [x] 발생/발표/보도/수집시각·통계기준기간과precision을구분하고,내용/time/history/locator/meaning/reaction품질을독립계측한다. source없는시각·actual/forecast/단위를발명하지않는다. u167/u173.

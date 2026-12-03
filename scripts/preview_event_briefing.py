@@ -38,7 +38,7 @@ from investo.models.enrichment import (
     EnrichmentQualification,
 )
 from investo.models.event_article import ARTICLE_FAILURE_CODES
-from investo.models.event_config import EventExecutionConfig, EventProfile
+from investo.models.event_config import EVENT_PROFILES, EventExecutionConfig, EventProfile
 from investo.models.event_context import ContextRule
 from investo.models.segments import DOMESTIC_EQUITY, MarketSegment
 from investo.orchestrator._event_preview_capture import DartCapture
@@ -278,17 +278,17 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         default="price",
     )
     parser.add_argument("--dart-parser-version", choices=("v1", "v2"), default="v1")
-    parser.add_argument("--article-profile", choices=("role_v1", "article_v2"), default="role_v1")
+    parser.add_argument("--article-profile", choices=EVENT_PROFILES, default="role_v1")
     parser.add_argument(
         "--record-model-io",
         action="store_true",
         help="Record bounded schema-three Codex model IO in the encrypted private artifact.",
     )
     args = parser.parse_args(argv)
-    if (args.record_model_io or args.article_profile == "article_v2") and args.document_schema != 3:
+    if (args.record_model_io or args.article_profile != "role_v1") and args.document_schema != 3:
         raise PreviewInputError
     if args.official_body_preview and (
-        args.document_schema != 3 or args.article_profile != "article_v2"
+        args.document_schema != 3 or args.article_profile == "role_v1"
     ):
         raise PreviewInputError
     if args.dart_body_preview and not args.official_body_preview:
@@ -348,6 +348,8 @@ def _preview_native_baseline(
     baseline_sha: str | None,
     observed_at: datetime,
     target_date: date,
+    *,
+    local_only: bool = False,
 ) -> EventV3Baseline | None:
     if baseline_sha is None:
         return None
@@ -357,7 +359,16 @@ def _preview_native_baseline(
     def run(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
         del kwargs
         return subprocess.run(
-            args, cwd=repository_root, capture_output=True, text=True, check=False, timeout=10
+            args,
+            cwd=repository_root,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
+            # A partial clone must not lazy-fetch missing blobs during an offline comparison.
+            env={**os.environ, "GIT_ALLOW_PROTOCOL": "", "GIT_NO_REPLACE_OBJECTS": "1"}
+            if local_only
+            else None,
         )
 
     head = run(["git", "rev-parse", "--verify", "HEAD^{commit}"])
@@ -369,7 +380,12 @@ def _preview_native_baseline(
 
 
 def _private_path(
-    output_dir: Path, repository_root: Path, *, record_model_io: bool = False
+    output_dir: Path,
+    repository_root: Path,
+    *,
+    record_model_io: bool = False,
+    chief_editor: bool = False,
+    artifact_names: tuple[str, ...] | None = None,
 ) -> Path:
     """Require a new, untracked, ignored directory below the real repo .tmp."""
     root = repository_root.resolve(strict=True)
@@ -390,6 +406,15 @@ def _private_path(
         if record_model_io
         else ()
     )
+    if chief_editor:
+        names += ("editor-agenda.json",)
+    if artifact_names is not None:
+        if not artifact_names or any(
+            Path(name).is_absolute() or ".." in Path(name).parts or name in ("", ".")
+            for name in artifact_names
+        ):
+            raise PreviewInputError
+        names = artifact_names
     for name in names:
         relative = (output / name).relative_to(root).as_posix()
         ignored = subprocess.run(
@@ -565,13 +590,13 @@ async def run_preview(
     if (
         segment not in SEGMENT_ORDER
         or document_schema not in (2, 3)
-        or article_profile not in ("role_v1", "article_v2")
-        or (article_profile == "article_v2" and document_schema != 3)
+        or article_profile not in EVENT_PROFILES
+        or (article_profile != "role_v1" and document_schema != 3)
         or enrichment_policy.mode == "active"
     ):
         raise PreviewInputError
     if type(official_body_preview) is not bool or (
-        official_body_preview and (article_profile != "article_v2" or document_schema != 3)
+        official_body_preview and (article_profile == "role_v1" or document_schema != 3)
     ):
         raise PreviewInputError
     if type(dart_body_preview) is not bool or (dart_body_preview and not official_body_preview):
@@ -634,7 +659,12 @@ async def run_preview(
     if clock.utcoffset() is None:
         raise PreviewInputError
     clock = clock.astimezone(UTC)
-    output = _private_path(output_dir, repository_root, record_model_io=record_model_io)
+    output = _private_path(
+        output_dir,
+        repository_root,
+        record_model_io=record_model_io,
+        chief_editor=article_profile == "chief_editor",
+    )
     baseline = (
         _preview_baseline(repository_root, baseline_sha, clock) if document_schema == 2 else None
     )
@@ -755,10 +785,10 @@ async def run_preview(
             select_event_input_items(
                 candidates[segment],
                 target_date=target_date,
-                article_v2=article_profile == "article_v2",
+                article_v2=article_profile != "role_v1",
             ),
             received_at=clock,
-            article_passages=article_profile == "article_v2",
+            article_passages=article_profile != "role_v1",
         )
         if record_model_io
         else ()
@@ -882,12 +912,12 @@ async def run_preview(
             if getattr(getattr(native, "availability", None), "status", None) == "quiet"
             else "content_not_ready"
         )
-        if article_profile == "article_v2"
+        if article_profile != "role_v1"
         else None,
         "model_call_count": trace.calls
         if trace is not None
         else (1 if getattr(native, "documents", ()) else 0)
-        if article_profile == "article_v2"
+        if article_profile != "role_v1"
         else None,
         "classified_event_count": len(
             getattr(getattr(result.generation, "context_classification", None), "events", ())
@@ -946,6 +976,9 @@ async def run_preview(
         raise PreviewInputError
     if document:
         _write_private(output, "preview.md", markdown)
+    agenda = getattr(result.generation, "chief_agenda", None)
+    if agenda is not None:
+        _write_private(output, "editor-agenda.json", agenda.model_dump_json().encode())
     _write_private(output, "manifest.json", encoded)
     return manifest
 

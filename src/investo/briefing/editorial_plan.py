@@ -23,6 +23,7 @@ def build_editorial_plan(
     observed_at: datetime,
     max_articles: int = 5,
     max_evidence_bytes: int = 16384,
+    chief_editor: bool = False,
 ) -> tuple[EditorialPlan, tuple[CanonicalEventBinding, ...], str]:
     if len(events) != len(bindings):
         raise ValueError("edition.selection_mismatch")
@@ -66,7 +67,7 @@ def build_editorial_plan(
             + (15 if event.relation == "direct" else 8)
             + (10 if any(documents[j - 1].source_tier == "official" for j in event.item_ids) else 5)
         )
-        if reason is None and score < 45:
+        if not chief_editor and reason is None and score < 45:
             reason = "low_importance"
         if reason in {"repeat", "background"} and binding.facts and event.relation != "unrelated":
             references.add(i)
@@ -78,8 +79,18 @@ def build_editorial_plan(
             exclusions.append((binding.identity.event_id, reason))
         else:
             eligible.append((not required, -score, binding.identity.event_id, i))
-    ordered = [row[3] for row in sorted(eligible)]
+    # Admit mandatory events before optional ones. Only then restore the
+    # chief's original running order, so a mandatory reference cannot take the lead.
+    if chief_editor:
+        eligible.sort(key=lambda row: (row[0], row[3] in references, row[3]))
+        if sum(not row[0] for row in eligible) > max_articles:
+            raise ValueError("context.budget_exhausted")
+    else:
+        eligible.sort()
+    ordered = [row[3] for row in eligible]
     selected = ordered[:max_articles]
+    if chief_editor:
+        selected.sort()
     exclusions.extend(
         (bindings[i].identity.event_id, "budget_deferred") for i in ordered[max_articles:]
     )
@@ -148,8 +159,11 @@ def build_editorial_plan(
         separators=(",", ":"),
     )
     if len(payload.encode("utf-8")) > max_evidence_bytes:
-        if max_articles <= 1 or any(
-            required_item_ids & set(events[i].item_ids) for i in selected[max_articles - 1 :]
+        if max_articles <= 1 or (
+            not chief_editor
+            and any(
+                required_item_ids & set(events[i].item_ids) for i in selected[max_articles - 1 :]
+            )
         ):
             raise ValueError("context.budget_exhausted")
         return build_editorial_plan(
@@ -161,6 +175,7 @@ def build_editorial_plan(
             observed_at=observed_at,
             max_articles=max_articles - 1,
             max_evidence_bytes=max_evidence_bytes,
+            chief_editor=chief_editor,
         )
     return (
         EditorialPlan(

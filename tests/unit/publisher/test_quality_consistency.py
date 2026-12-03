@@ -6,7 +6,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from investo.briefing.quality_eval import QualityKPIs
+from investo.briefing.quality_eval import QualityKPIs, compute_quality_kpis
 from investo.briefing.segments import CRYPTO, DOMESTIC_EQUITY, US_EQUITY
 from investo.publisher.quality_consistency import (
     CODE_BODY_EVIDENCE_UNTRACKED,
@@ -120,6 +120,43 @@ def test_parse_status_block_reads_current_run_data_limited_markers() -> None:
             US_EQUITY,
         )
         assert block.data_limited is True
+
+
+def test_native_source_limits_and_whole_document_fallback_are_distinct(tmp_path: Path) -> None:
+    from investo.models.event_document import EditionAvailability
+    from investo.publisher.event_edition import render_event_edition
+    from tests._helpers.event_document_v3 import native_case
+
+    _, draft = native_case()
+    limited = draft.model_copy(
+        update={"availability": EditionAvailability(status="source_limited")}
+    )
+    article_body = render_event_edition(limited)
+    no_article_body = render_event_edition(limited.model_copy(update={"articles": ()}))
+    event_id = limited.articles[0].event_id
+    # Even an article heading and a source line need their matching end marker.
+    broken = no_article_body + (
+        f"\n<!-- investo:block event:{event_id} -->\n"
+        "## 제목\n\n본문\n출처: 위치 확인 불가\n"
+        "<!-- /investo:block event:abcdefabcdefabcdefabcdef -->\n"
+    )
+    for segment, text, expected_count in (
+        (US_EQUITY, article_body, 1),
+        (CRYPTO, no_article_body, 0),
+        (DOMESTIC_EQUITY, broken, 0),
+    ):
+        parsed = parse_segment_status_block(text, segment)
+        assert parsed.status == "limited"
+        assert parsed.body_used_count == expected_count
+        assert parsed.data_limited == (expected_count == 0)
+        archive_path = tmp_path / segment / f"{draft.target_date}.md"
+        archive_path.parent.mkdir()
+        archive_path.write_text(text, encoding="utf-8")
+    weekly = compute_quality_kpis(
+        draft.target_date, archive_root=tmp_path, coverage_path=tmp_path / "coverage"
+    )
+    assert weekly.briefings_observed == 3
+    assert weekly.briefings_data_limited == 2
 
 
 def test_parse_status_block_handles_missing_block() -> None:

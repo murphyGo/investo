@@ -163,7 +163,11 @@ def test_private_preview_workflow_shares_auth_lock_without_publication_credentia
     recording = workflow[True]["workflow_dispatch"]["inputs"]["record_model_io"]
     assert recording["type"] == "boolean" and recording["default"] is False
     production = yaml.safe_load((ROOT / "ops/private-runtime/production-briefing.yml").read_text())
-    assert workflow["concurrency"] == production["concurrency"]
+    assert workflow["concurrency"]["group"] == production["concurrency"]["group"]
+    assert (
+        workflow["concurrency"]["cancel-in-progress"]
+        == production["concurrency"]["cancel-in-progress"]
+    )
     assert workflow["permissions"] == {"contents": "read"}
     job = workflow["jobs"]["preview"]
     assert job["environment"] == "codex-runtime"

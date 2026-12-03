@@ -10,6 +10,10 @@ from datetime import UTC, datetime
 from pydantic import ValidationError
 
 from investo._internal.event_v3_contract import EventEditionValidationError, validate_event_edition
+from investo.briefing.chief_editor import (
+    ChiefClassificationResult,
+    render_chief_classification_prompt,
+)
 from investo.briefing.editorial_plan import build_editorial_plan
 from investo.briefing.event_context import (
     ContextEvidenceError,
@@ -106,44 +110,43 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
     segment = request.segment
     if segment is None:
         raise ValueError("native event generation requires a market segment")
-    article_v2 = bool(
-        request.event_generation_policy and request.event_generation_policy.profile == "article_v2"
+    profile = (
+        request.event_generation_policy.profile if request.event_generation_policy else "role_v1"
     )
-    reference_item = is_article_reference_item if article_v2 else is_event_reference_item
+    chief_editor = profile == "chief_editor"
+    uses_article_contract = profile in ("article_v2", "chief_editor")
+    reference_item = is_article_reference_item if uses_article_contract else is_event_reference_item
     started_at = time.monotonic()
     policy = replace(request.generation_policy or GenerationPolicy(), event_mode="preview")
-    if article_v2:
+    if uses_article_contract:
         policy = replace(policy, timeout_s=600, max_attempts=1, total_budget_s=3900)
     budget = request.budget or RetryBudget(total_budget_s=policy.total_budget_s)
     observed_at = request.event_observed_at or datetime.now(UTC)
     candidates = select_event_input_items(
-        request.items, target_date=request.target_date, article_v2=article_v2
+        request.items, target_date=request.target_date, article_v2=uses_article_contract
     )
     documents = prepare_context_documents(
-        candidates, received_at=observed_at, article_passages=article_v2
+        candidates, received_at=observed_at, article_passages=uses_article_contract
     )
     from investo.briefing.event_article import classification_documents
 
     full_documents = documents
-    if article_v2:
+    if uses_article_contract:
         documents = classification_documents(documents)
     if request.event_context_documents and request.event_context_documents != full_documents:
         raise ContextEvidenceError("context.buffer_conflict")
     context_bytes = 24 * 1024
-    if article_v2:
+    if uses_article_contract:
         from investo.briefing.event_prompt import render_context_classification_prompt
 
         # Reserve the real schema/instructions and worst-case required-ID suffix.
-        context_bytes = min(
-            context_bytes,
-            32 * 1024
-            - len(
-                render_context_classification_prompt(
-                    "", segment=segment, assertion_hints=True
-                ).encode("utf-8")
-            )
-            - 512,
+        overhead = len(
+            render_context_classification_prompt("", segment=segment, assertion_hints=True).encode()
         )
+        if chief_editor or request.match_editor_candidates:
+            chief_overhead = len(render_chief_classification_prompt("", segment=segment).encode())
+            overhead = max(overhead, chief_overhead)
+        context_bytes = min(context_bytes, 32 * 1024 - overhead - 512)
     buffer = build_context_prompt_buffer(
         documents,
         required_item_ids=frozenset(
@@ -154,11 +157,11 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
         preferred_item_ids=frozenset(
             i for i, item in enumerate(candidates, 1) if not reference_item(item)
         ),
-        assertion_hints=article_v2,
+        assertion_hints=uses_article_contract,
         max_bytes=context_bytes,
     )
     article_calls = None
-    if article_v2:
+    if uses_article_contract:
         from investo.briefing.event_article_review import ArticleCallBudget
 
         runner_deadline = getattr(request.runner, "deadline", None)
@@ -180,12 +183,17 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
             segment=segment,
             observed_at=observed_at,
             observation=article_calls.observe_classification if article_calls is not None else None,
-            assertion_hints=article_v2,
+            assertion_hints=uses_article_contract,
+            chief_editor=chief_editor,
         )
         if buffer.documents
+        else ChiefClassificationResult(
+            schema_version=3, events=(), selection_reasons=(), omitted_items=()
+        )
+        if chief_editor
         else ContextClassificationResult(schema_version=3, events=())
     )
-    if article_v2:
+    if uses_article_contract:
         buffer = replace(buffer, documents=tuple(full_documents[i - 1] for i in buffer.item_ids))
     bindings = tuple(
         canonical_event_binding(
@@ -196,6 +204,11 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
             baseline_available=request.event_baseline_available,
         )
         for event in classification.events
+    )
+    agenda = (
+        classification.bind_agenda(bindings, buffer.documents)
+        if isinstance(classification, ChiefClassificationResult)
+        else None
     )
     from investo.briefing.event_article import build_article_packets, packet_payload
     from investo.models.event_article import EventEvidencePacket
@@ -215,9 +228,10 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
             ),
             observed_at=observed_at,
             max_articles=limit,
-            max_evidence_bytes=49152 if article_v2 else 16384,
+            max_evidence_bytes=49152 if uses_article_contract else 16384,
+            chief_editor=chief_editor,
         )
-        if not article_v2 or not any(p.placement == "article" for p in plan.events):
+        if not uses_article_contract or not any(p.placement == "article" for p in plan.events):
             break
         packets = build_article_packets(plan, selected, buffer.documents)
         try:
@@ -226,9 +240,9 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
             if str(exc) != "context.budget_exhausted":
                 raise
             last = plan.events[-1]
-            if (
-                len(plan.events) <= 1
-                or set(last.source_event.item_ids) & buffer.required_prompt_item_ids
+            if len(plan.events) <= 1 or (
+                not chief_editor
+                and set(last.source_event.item_ids) & buffer.required_prompt_item_ids
             ):
                 raise ContextEvidenceError("context.budget_exhausted") from None
             limit = len(plan.events) - 1
@@ -246,6 +260,8 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
             }
         )
         break
+    if request.observe_editorial_plan is not None:
+        request.observe_editorial_plan(plan, agenda)
     vectors = tuple(
         support_vector(
             p.source_event, buffer.documents, baseline_available=request.event_baseline_available
@@ -267,7 +283,7 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
     )
     has_articles = any(p.placement == "article" for p in plan.events)
     base = EventEditionDraft(
-        content_contract_version=2 if article_v2 else 1,
+        content_contract_version=2 if uses_article_contract else 1,
         segment=segment,
         target_date=request.target_date,
         price_reference_date=price_date,
@@ -307,13 +323,23 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
         )
         return draft
 
-    if article_v2 and has_articles:
+    if uses_article_contract and has_articles:
         from investo.briefing.event_article_review import compose_and_review
         from investo.models.event_document import EventArticle
 
         assert article_calls is not None
         readiness = await compose_and_review(
-            packets, base, runner=request.runner, budget=article_calls, observed_at=observed_at
+            packets,
+            base,
+            runner=request.runner,
+            budget=article_calls,
+            observed_at=observed_at,
+            chief_editor=chief_editor,
+            selection_reasons=(
+                {s.event_id: s.reason for s in agenda.selected if s.event_id in packets_by_id}
+                if agenda is not None
+                else None
+            ),
         )
         draft = base.model_copy(
             update={
@@ -352,6 +378,8 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
             if has_articles
             else base
         )
+        if chief_editor and article_calls is not None and article_calls.calls:
+            draft = draft.model_copy(update={"article_generation_trace": article_calls.trace()})
     if request.event_baseline_available:
         from investo.briefing.event_story import attach_story_follow_ups
 
@@ -370,6 +398,7 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
         document=draft,
         asset_selection_terms=asset_terms,
         context_classification=classification,
+        chief_agenda=agenda,
         event_support_vectors=vectors,
         news_window_consumptions=request.news_window_consumptions,
     )

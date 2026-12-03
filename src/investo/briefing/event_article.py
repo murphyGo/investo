@@ -13,7 +13,23 @@ from investo.models.event_article import ARTICLE_POLICY_HASH as ARTICLE_POLICY_H
 from investo.models.event_article import ArticleCompositionBatch
 
 
-def composition_prompt(evidence: str) -> str:
+def chief_editing_instructions(agenda: str) -> str:
+    return (
+        "You are the Korean chief editor responsible for this complete market edition. "
+        "Continue the selection desk's ordered agenda. The first article's reviewed headline "
+        "and first sentence are the edition lead. Make its most important supported change "
+        "clear there. Give each subsequent story a distinct angle. Use the agenda's selection "
+        "reasons only for emphasis; they are not evidence for claims. Write a brief for a thin "
+        "packet. Explain significance, competing readings and what could distinguish them "
+        "when that event's own packet supports them. Keep independent stories independent. "
+        "Remove repeated background, generic transitions and dashboard lists. Preserve every "
+        "required fact in its own article. Do not write an extra overview or borrow another "
+        "packet's facts, refs, opinions or market reactions. Never invent a common cause.\n"
+        f"<editorial-agenda>{agenda}</editorial-agenda>\n"
+    )
+
+
+def composition_prompt(evidence: str, *, editorial_agenda: str | None = None) -> str:
     instructions = (
         "Return only JSON matching the schema. Write Korean news articles, one per given event. "
         "Default to coherent prose paragraphs; choose bullets or a fact-ID table only when useful. "
@@ -67,6 +83,8 @@ def composition_prompt(evidence: str) -> str:
         "in their claim's source_refs. Conditional "
         "analysis needs mechanism and assumption refs and explicit Korean conditional language.\n"
     )
+    if editorial_agenda is not None:
+        instructions += chief_editing_instructions(editorial_agenda)
     prompt = instructions + json.dumps(
         ArticleCompositionBatch.model_json_schema(), ensure_ascii=False
     )

@@ -16,6 +16,7 @@ from urllib.parse import urlsplit
 from investo._internal.briefing_extract import CAUTION_PREFIX, CONCLUSION_PREFIX, DRIVER_PREFIX
 from investo._internal.event_rendering import (
     COLLECTION_LIMITED_EVENTS,
+    EVENT_BLOCK_RE,
     MEANING_UNAVAILABLE,
     NO_SELECTED_EVENTS,
     NO_SURVIVING_EVENTS,
@@ -27,11 +28,6 @@ from investo._internal.text import bound_at_sentence
 from investo.models.event_narratives import EventGenerationPayload
 from investo.models.public_notification import PublicEventSummary
 
-_BLOCK = re.compile(
-    r"<!-- investo:block event:([0-9a-f]{24}) -->\n(.*?)"
-    r"<!-- /investo:block event:\1 -->",
-    re.DOTALL,
-)
 _MARKER = re.compile(r"<!-- /?investo:block event:([^>]*?) -->")
 _SECTION = re.compile(r"(?m)^## ② 전일 핵심 이슈[ \t]*\n(.*?)(?=^## |\Z)", re.DOTALL)
 _URL = re.compile(r"\]\((https?://[^\s<>]+?)\)")
@@ -120,7 +116,8 @@ def _first_sentence(text: str) -> str:
 
 def _expected_blocks(payload: EventGenerationPayload) -> dict[str, str]:
     return {
-        match.group(1): match.group(2) for match in _BLOCK.finditer(render_event_blocks(payload))
+        match.group(1): match.group(2)
+        for match in EVENT_BLOCK_RE.finditer(render_event_blocks(payload))
     }
 
 
@@ -134,7 +131,7 @@ def event_hard_issue_codes(markdown: str, payload: EventGenerationPayload) -> tu
         return (code or "event.narrative_invalid",)
     codes: set[str] = set()
     section = _section(markdown)
-    blocks = tuple(_BLOCK.finditer(section))
+    blocks = tuple(EVENT_BLOCK_RE.finditer(section))
     ids = tuple(match.group(1) for match in blocks)
     if len(set(ids)) != len(ids) or not set(ids) <= set(expected):
         codes.add("event.evidence_invalid")
@@ -207,7 +204,9 @@ def terminal_events(
     a marker or source link alone cannot count as a surviving event.
     """
     expected = _expected_blocks(payload)
-    actual = {match.group(1): match.group(2) for match in _BLOCK.finditer(_section(markdown))}
+    actual = {
+        match.group(1): match.group(2) for match in EVENT_BLOCK_RE.finditer(_section(markdown))
+    }
     allowed = set(expected if surviving_event_ids is None else surviving_event_ids)
     events: list[TerminalEvent] = []
     for candidate in payload.plan.selected:
@@ -337,7 +336,7 @@ def reconcile_event_blocks(
     kept = set(ids)
     section = _SECTION.search(markdown)
     if section is not None:
-        body = _BLOCK.sub(
+        body = EVENT_BLOCK_RE.sub(
             lambda match: match.group(0) if match.group(1) in kept else "", section.group(1)
         )
         if not events:

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Final
 
 from investo._internal.disclaimer import DISCLAIMER, DISCLAIMER_CRYPTO, append_disclaimer
+from investo._internal.event_rendering import EVENT_BLOCK_RE
 from investo.models.briefing import Briefing
 from investo.models.segments import SEGMENT_LABELS, MarketSegment
 
@@ -17,6 +19,32 @@ _SECTION_HEADERS: Final[tuple[str, str, str, str, str, str]] = (
     "## ⑤ 주요 종목",
     "## ⑥ 오늘의 관전 포인트",
 )
+
+
+def edition_quality_counts(text: str) -> tuple[bool, int] | None:
+    """Read native source availability and the number of complete article blocks."""
+    if "<!-- investo:edition schema=3 -->" not in text:
+        return None
+    availability = re.search(
+        r"(?m)^<!-- investo:availability (normal|quiet|source_limited) -->$", text
+    )
+    source_limited = availability is None or availability[1] == "source_limited"
+    # The native renderer puts the headline, body and source line inside the
+    # same matched event block. An orphan marker or a reference cannot count.
+    articles = sum(
+        bool(re.match(r"## [^\n]+\n\n\S", match[2]))
+        and bool(re.search(r"(?m)^출처(?:: | 위치 확인 불가$)", match[2]))
+        for match in EVENT_BLOCK_RE.finditer(text)
+    )
+    return source_limited, articles
+
+
+def is_data_limited_markdown(text: str) -> bool:
+    """A limited native edition is a fallback only when it has no articles."""
+    edition = edition_quality_counts(text)
+    if edition is not None:
+        return edition == (True, 0)
+    return any(marker in text for marker in ("[데이터부족]", "데이터 부족 안내", "실시간 안내"))
 
 
 def _section_values(target_date: date, segment: MarketSegment) -> tuple[str, ...]:
@@ -80,4 +108,9 @@ def build_data_limited_briefing(target_date: date, segment: MarketSegment) -> Br
     )
 
 
-__all__ = ["build_data_limited_body", "build_data_limited_briefing"]
+__all__ = [
+    "build_data_limited_body",
+    "build_data_limited_briefing",
+    "edition_quality_counts",
+    "is_data_limited_markdown",
+]

@@ -22,6 +22,12 @@ from investo._internal.text import bound_at_sentence
 from investo.models.event_narratives import EventGenerationPayload, EventNarrative
 from investo.models.events import EventCandidate, EventFact, EvidenceDocument, EvidenceRef
 
+EVENT_BLOCK_RE = re.compile(
+    r"<!-- investo:block event:([0-9a-f]{24}) -->\n(.*?)"
+    r"<!-- /investo:block event:\1 -->",
+    re.DOTALL,
+)
+
 EVENTS_MARKER = "<!-- investo:events version=2 -->"
 NO_SELECTED_EVENTS = "수집된 근거에서 주요 사건을 선정하지 못했습니다."
 COLLECTION_LIMITED_EVENTS = "뉴스 수집이 제한되어 중요 사건을 판단하기 어렵습니다."

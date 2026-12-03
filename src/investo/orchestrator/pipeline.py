@@ -2317,40 +2317,44 @@ def _build_quality_snapshot(
             evidence_by_segment[segment] = RenderedEvidenceCounts(
                 len(hrefs), len(hrefs), figures, len(public.edition.events)
             )
-    data_limited_markers = (
-        "[데이터부족]",
-        "데이터 부족 안내",
-        "실시간 안내",
-        "<!-- investo:availability source_limited -->",
-    )
-    data_limited_count = sum(
-        1 for body in bodies if any(marker in body for marker in data_limited_markers)
-    )
-    non_limited = max(len(bodies) - data_limited_count, 0)
+    status_blocks = {
+        segment: parse_segment_status_block(briefings[segment].rendered_markdown, segment)
+        for segment in published_segments
+    }
+    non_limited_segments = [
+        segment for segment, block in status_blocks.items() if not block.data_limited
+    ]
+    non_limited = len(non_limited_segments)
+    data_limited_count = len(bodies) - non_limited
     figures_count = sum(
-        1 for body in bodies if "데이터 부족 안내" not in body and extract_flaggable_numbers(body)
+        bool(extract_flaggable_numbers(briefings[segment].rendered_markdown))
+        for segment in non_limited_segments
     )
     verified_figures_count = sum(
-        1 for segment in published_segments if evidence_by_segment[segment].verified_figure_mentions
+        bool(evidence_by_segment[segment].verified_figure_mentions)
+        for segment in non_limited_segments
     )
-    worst_severity: str | None = None
-    if severities_by_segment:
-        rank = {"normal": 0, "partial": 1, "limited": 2, "failed": 3}
-        worst_severity = max(severities_by_segment.values(), key=lambda s: rank.get(s, -1))
-    current_run_core_missing_segments = (
-        sum(1 for severity in severities_by_segment.values() if severity in ("limited", "failed"))
-        if severities_by_segment
-        else 0
+    source_severities = severities_by_segment or {}
+    rank = {"normal": 0, "partial": 1, "limited": 2, "failed": 3}
+    document_severities = [block.status for block in status_blocks.values() if block.status]
+    worst_severity = max(
+        (*source_severities.values(), *document_severities),
+        key=lambda s: rank.get(s, -1),
+        default=None,
     )
-    status_block_limited_or_worse = sum(
-        1
-        for segment in published_segments
-        if parse_segment_status_block(briefings[segment].rendered_markdown, segment).status
-        in ("limited", "failed")
-    )
-    current_run_segments_limited_or_worse = max(
-        current_run_core_missing_segments,
-        status_block_limited_or_worse,
+    core_missing_segments = {
+        segment
+        for segment, severity in source_severities.items()
+        if severity in ("limited", "failed")
+    }
+    current_run_core_missing_segments = len(core_missing_segments)
+    current_run_segments_limited_or_worse = len(
+        core_missing_segments
+        | {
+            segment
+            for segment, block in status_blocks.items()
+            if block.status in ("limited", "failed")
+        }
     )
     diagnostic_items = items if raw_items is None else raw_items
     domestic_verdicts = (

@@ -8502,3 +8502,7 @@ privateHEADaef573a7, previewpin386d1390·preparationpin4737ec42만 필요한 범
 11월 26일 공시에서 실패한 점 표기 날짜와 328자 주석을 새 미리보기 프로필로 지원했다. 격리 브랜치에서 코드 검수, 전체 CI 46242359327, 비공개 본문 준비와 두 대상일 기사 검증을 진행했다. 기사 모델에 공시 주석 전체가 전달됐다. 11월 29일자 분류 실패는 별도 기록했다. 준비와 기사 미리보기용 코드 버전 두 개를 갱신했고, 모델 호출 2회·게시 0건이었다.
 
 [교차검수](../docs/cross-checks/2026-11-29-dart-trust-notes.md)
+
+## 2026-12-02 · u201 총괄 편집 설계와 구현
+
+사용자가 기사형 시황의 총괄 편집 설계·AIDLC 유닛·구현을 요청하고 기존 v3와 비교하는 방법을 확인했다. 하나의 v3 생성 경로에 편집 정책을 추가하고 비공개 비교 시에만 두 결과를 만든다. 기능·비기능 설계, 구현, 별도 검수와 재생 검증을 수행했다. [설계](construction/u201-chief-editor/design-brief.md) · [인수 기준](construction/plans/u201-chief-editor-code-generation-plan.md) · [검증 기록](../docs/cross-checks/2026-12-02-u201-chief-editor.md)

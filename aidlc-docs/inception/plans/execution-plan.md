@@ -240,3 +240,7 @@ User requested a month calendar and graphs with meaningful axes/scales, then aut
 ## 2026-10-30 — u188–u190 additional macro sources
 
 Source additions approved in TGA→GSCPI→OFR order. Functional Design and NFR Requirements required and completed in `construction/macro-sources-20261030/`; dedicated infrastructure/NFR-design stages reuse existing shared retry/registry/aggregator/publication contracts. Code Generation and local Build & Test complete (per-unit plans5/5). Release and first scheduled execution are separate; previous units and runtime acceptance states unchanged.
+
+### u201 · 시황 총괄 편집 (2026-12-02)
+
+기능·비기능 설계 → 기존 v3 경로의 선정·집필·독립 검토 정책 → 비공개 동일 입력 비교 → 원본 호환·독립 검수. 모델·사람 품질 수용 및 시장별 출시 결정은 u172로 연결한다. [유닛 설계](../../construction/u201-chief-editor/design-brief.md) · [코드 생성 계획](../../construction/plans/u201-chief-editor-code-generation-plan.md)

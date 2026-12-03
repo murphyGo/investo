@@ -451,11 +451,19 @@ async def classify_context(
     observed_at: datetime,
     observation: Callable[[int, int, float], None] | None = None,
     assertion_hints: bool = False,
+    chief_editor: bool = False,
 ) -> ContextClassificationResult:
     """Schema-three replacement for Stage 1, with the existing CLI/budget owner."""
-    prompt = render_context_classification_prompt(
-        buffer.text, segment=segment, assertion_hints=assertion_hints
+    from investo.briefing.chief_editor import (
+        parse_chief_classification,
+        render_chief_classification_prompt,
     )
+
+    render = (
+        render_chief_classification_prompt if chief_editor else render_context_classification_prompt
+    )
+    parse = parse_chief_classification if chief_editor else parse_context_classification
+    prompt = render(buffer.text, segment=segment, assertion_hints=assertion_hints)
     prompt += "\nRequired actual item IDs: " + json.dumps(sorted(buffer.required_prompt_item_ids))
     cause: ContextEvidenceError | None = None
     for attempt in range(policy.max_attempts):
@@ -490,7 +498,7 @@ async def classify_context(
             cause = ContextEvidenceError("context.invalid_schema")
             continue
         try:
-            return parse_context_classification(
+            return parse(
                 outcome.stdout,
                 buffer.documents,
                 observed_at=observed_at,

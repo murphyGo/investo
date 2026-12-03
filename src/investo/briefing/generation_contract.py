@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -17,6 +17,7 @@ from investo.briefing.segments import MarketSegment
 from investo.briefing.watchlist import WatchlistConfig
 from investo.models import Briefing, BriefingCarryover, NormalizedItem, SourceOutcome
 from investo.models.bundle_context import BundleContext
+from investo.models.chief_editor import ChiefEditorialAgenda
 from investo.models.event_config import EventGenerationPolicy
 from investo.models.event_context import (
     ContextClassificationResult,
@@ -24,13 +25,15 @@ from investo.models.event_context import (
     EventContextDocument,
     EventSupportVector,
 )
-from investo.models.event_document import EventEditionDraft
+from investo.models.event_document import EditorialPlan, EventEditionDraft
 from investo.models.event_identity import CanonicalEventReceipt
 from investo.models.event_narratives import EventGenerationPayload
 from investo.models.event_quality import EventStageReceipt
 from investo.models.event_story import StoryRecord
 from investo.models.events import EventIdentityReceipt, EventSelectionPlan
 from investo.models.news_window import NewsWindowConsumption, NewsWindowPlan
+
+EditorialPlanObserver = Callable[[EditorialPlan, ChiefEditorialAgenda | None], None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,6 +62,8 @@ class GenerationInput:
     news_window_consumptions: tuple[NewsWindowConsumption, ...] = ()
     news_window_plan: NewsWindowPlan | None = None
     event_generation_policy: EventGenerationPolicy | None = None
+    match_editor_candidates: bool = False
+    observe_editorial_plan: EditorialPlanObserver | None = None
     event_context_documents: tuple[EventContextDocument, ...] = ()
     canonical_event_baseline: tuple[CanonicalEventReceipt, ...] = ()
     story_baseline: tuple[StoryRecord, ...] = ()
@@ -90,12 +95,16 @@ class GenerationInput:
         news_window_consumptions: Sequence[NewsWindowConsumption] = (),
         news_window_plan: NewsWindowPlan | None = None,
         event_generation_policy: EventGenerationPolicy | None = None,
+        match_editor_candidates: bool = False,
+        observe_editorial_plan: EditorialPlanObserver | None = None,
         event_context_documents: Sequence[EventContextDocument] = (),
         canonical_event_baseline: Sequence[CanonicalEventReceipt] = (),
         story_baseline: Sequence[StoryRecord] = (),
     ) -> None:
         object.__setattr__(self, "news_window_plan", news_window_plan)
         object.__setattr__(self, "event_generation_policy", event_generation_policy)
+        object.__setattr__(self, "match_editor_candidates", match_editor_candidates)
+        object.__setattr__(self, "observe_editorial_plan", observe_editorial_plan)
         object.__setattr__(self, "event_context_documents", tuple(event_context_documents))
         object.__setattr__(self, "canonical_event_baseline", tuple(canonical_event_baseline))
         object.__setattr__(self, "story_baseline", tuple(story_baseline))
@@ -166,6 +175,8 @@ class NativeEventGenerationResult:
     event_plan: EventSelectionPlan | None = None
     event_observation: CandidateObservation | None = None
     event_payload: EventGenerationPayload | None = None
+
+    chief_agenda: ChiefEditorialAgenda | None = None
 
     @property
     def briefing(self) -> Briefing:

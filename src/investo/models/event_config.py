@@ -9,7 +9,8 @@ from typing import Literal, cast
 from investo.models.segments import CRYPTO, DOMESTIC_EQUITY, US_EQUITY, MarketSegment
 
 EventMode = Literal["off", "shadow", "preview", "active"]
-EventProfile = Literal["role_v1", "article_v2"]
+EventProfile = Literal["role_v1", "article_v2", "chief_editor"]
+EVENT_PROFILES: tuple[EventProfile, ...] = ("role_v1", "article_v2", "chief_editor")
 EVENT_MODE_ENV = "INVESTO_EVENT_BRIEFING_MODE"
 EVENT_DOCUMENT_SCHEMA_ENV = "INVESTO_EVENT_DOCUMENT_SCHEMA"
 EVENT_PROFILE_ENV = "INVESTO_EVENT_GENERATION_PROFILE"
@@ -38,10 +39,12 @@ class EventExecutionConfig:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "active_segments", tuple(self.active_segments))
-        if self.profile not in ("role_v1", "article_v2") or (
-            self.profile == "article_v2" and self.document_schema != 3
+        if self.profile not in EVENT_PROFILES or (
+            self.profile != "role_v1" and self.document_schema != 3
         ):
             raise ValueError("article profile requires schema three")
+        if self.profile == "chief_editor" and self.mode != "preview" and not self.article_trial:
+            raise ValueError("chief editor requires isolated preview or the scoped article trial")
         if self.mode not in ("off", "shadow", "preview", "active"):
             raise ValueError("event mode must be off, shadow, preview or active")
         if type(self.document_schema) is not int or self.document_schema not in (2, 3):
@@ -53,10 +56,12 @@ class EventExecutionConfig:
         if self.article_trial and (
             self.mode != "active"
             or self.document_schema != 3
-            or self.profile != "article_v2"
+            or self.profile not in ("article_v2", "chief_editor")
             or self.active_segments != EVENT_ACTIVE_SEGMENTS
         ):
-            raise ValueError("article trial requires the existing active markets and article_v2")
+            raise ValueError(
+                "article trial requires the existing active markets and a trial article profile"
+            )
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> EventExecutionConfig:
@@ -71,13 +76,13 @@ class EventExecutionConfig:
         if schema not in ("2", "3"):
             raise ValueError("event document schema must be two or three")
         profile = env.get(EVENT_PROFILE_ENV, "article_v2" if article_trial else "role_v1").strip()
-        if profile not in ("role_v1", "article_v2"):
+        if profile not in EVENT_PROFILES:
             raise ValueError("invalid event generation profile")
         return cls(
             mode=cast("EventMode", raw),
             document_schema=cast("Literal[2, 3]", int(schema)),
             active_segments=EVENT_ACTIVE_SEGMENTS if article_trial else (),
-            profile=cast("EventProfile", profile),
+            profile=profile,
             article_trial=article_trial,
         )
 

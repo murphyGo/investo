@@ -46,6 +46,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
+from investo._internal.data_limited_segment import edition_quality_counts, is_data_limited_markdown
 from investo.models.event_quality import EventCoverage, parse_public_event_coverage
 from investo.models.segments import (
     COVERAGE_STATUS_LABELS,
@@ -81,12 +82,6 @@ _LABEL_TO_STATUS: Final[dict[str, CoverageStatus]] = {
 _STATUS_BLOCK_RE: Final[re.Pattern[str]] = re.compile(r"\*\*데이터 상태\*\*\s*:\s*([^\s—·\n]+)")
 # ``> **소스 카운트**: 수집 대상 5 / 성공 1 / 0건 0 / 실패 3 / 본문 사용 2``
 _FAILED_COUNT_RE: Final[re.Pattern[str]] = re.compile(r"실패\s+(\d+)")
-_DATA_LIMITED_MARKERS: Final[tuple[str, ...]] = (
-    "[데이터부족]",
-    "데이터 부족 안내",
-    "실시간 안내",
-)
-
 _SEGMENTS: Final[tuple[MarketSegment, ...]] = (DOMESTIC_EQUITY, US_EQUITY, CRYPTO)
 
 # Error codes — stable, machine-greppable.
@@ -163,12 +158,17 @@ class CanonicalQualitySnapshot:
 
 def parse_segment_status_block(text: str, segment: MarketSegment) -> SegmentStatusBlock:
     """Extract the canonical status + failed-source count from one segment body."""
-    if "<!-- investo:edition schema=3 -->" in text:
-        match = re.search(r"<!-- investo:availability (normal|quiet|source_limited) -->", text)
-        limited = match is None or match[1] == "source_limited"
-        count = len(re.findall(r"<!-- investo:block event:[0-9a-f]{24} -->", text))
+    edition = edition_quality_counts(text)
+    if edition is not None:
+        source_limited, count = edition
         return SegmentStatusBlock(
-            segment, "limited" if limited else "normal", 0, count, True, count, limited
+            segment,
+            "limited" if source_limited else "normal",
+            0,
+            count,
+            True,
+            count,
+            data_limited=source_limited and count == 0,
         )
     status: CoverageStatus | None = None
     match = _STATUS_BLOCK_RE.search(text)
@@ -185,7 +185,7 @@ def parse_segment_status_block(text: str, segment: MarketSegment) -> SegmentStat
         body_used_count=body_used_count,
         body_used_observed=body_used_observed,
         known_body_evidence_count=known_body_evidence_count,
-        data_limited=any(marker in text for marker in _DATA_LIMITED_MARKERS),
+        data_limited=is_data_limited_markdown(text),
     )
 
 
@@ -550,10 +550,11 @@ def _check_quality_page(
             )
     fallback_line = _dashboard_metric_value(quality_page_text, "데이터 부족 폴백")
     fallback_denominator = _dashboard_metric_denominator(quality_page_text, "데이터 부족 폴백")
+    # The page covers a trailing window. Today's known limited documents are
+    # a floor on its numerator, compared using the page's own denominator.
+    window_size = _metric_int(fallback_denominator) if fallback_denominator is not None else 0
     expected_fallback_pct = (
-        snapshot.current_run_data_limited_briefings / snapshot.current_run_briefings_observed * 100
-        if snapshot.current_run_briefings_observed > 0
-        else 0.0
+        snapshot.current_run_data_limited_briefings / window_size * 100 if window_size else 0.0
     )
     if (
         snapshot.current_run_data_limited_briefings > 0
@@ -571,8 +572,8 @@ def _check_quality_page(
         )
     if (
         snapshot.current_run_briefings_observed > 0
-        and fallback_denominator is not None
-        and _metric_int(fallback_denominator) < snapshot.current_run_briefings_observed
+        and fallback_line is not None
+        and window_size < snapshot.current_run_briefings_observed
     ):
         findings.append(
             ConsistencyFinding(

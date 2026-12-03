@@ -30,18 +30,10 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Final
 
+from investo._internal.data_limited_segment import is_data_limited_markdown
 from investo.briefing.numeric_self_check import extract_flaggable_numbers
 from investo.models.event_quality import parse_public_event_coverage
 from investo.models.quality_history import QualityHistoryRow
-
-# Marker the data-limited body emits in the boilerplate text. Updating
-# the boilerplate copy without updating this marker silently invalidates
-# the fallback-ratio KPI — keep them aligned.
-_DATA_LIMITED_MARKERS: Final[tuple[str, ...]] = (
-    "[데이터부족]",
-    "데이터 부족 안내",
-    "실시간 안내",
-)
 
 # u55 — marker the numeric_verify gate inserts at the top of a briefing
 # whose core-fact verification produced ``downgrade`` actions. Presence
@@ -465,7 +457,7 @@ def _is_data_limited(path: Path) -> bool:
         text = path.read_text(encoding="utf-8")
     except OSError:
         return False
-    return any(marker in text for marker in _DATA_LIMITED_MARKERS)
+    return is_data_limited_markdown(text)
 
 
 def _carries_numeric_figure(path: Path) -> bool:

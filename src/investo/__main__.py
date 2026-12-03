@@ -55,12 +55,13 @@ from investo.models.news_window import NewsWindowConfig
 from investo.notifier import BriefingPublisher, OperatorAlerter
 from investo.notifier._telegram import send_message as _telegram_send
 from investo.orchestrator import boot_alert_dedup, weekly_ops_digest
-from investo.orchestrator.date_resolution import validate_target_date_sanity
+from investo.orchestrator.date_resolution import resolve_target_date, validate_target_date_sanity
 from investo.orchestrator.errors import ConfigError
 from investo.orchestrator.pipeline import run_pipeline
 
 
 class _EventPipelineOptions(TypedDict, total=False):
+    run_started_at: datetime
     event_config: EventExecutionConfig
     event_enrichment_policy: EnrichmentPolicy
     news_window_config: NewsWindowConfig
@@ -345,7 +346,9 @@ def _redact_diagnostic_text(text: str) -> str:
 def _pipeline_exit_code(result: PipelineResult) -> int:
     """Map typed public-content disposition to the process contract."""
     if result.content_completeness == "partial":
-        return 2
+        return (
+            1 if result.status == PipelineStatus.FAILED and not result.publication_committed else 2
+        )
     if result.status == PipelineStatus.FAILED or result.content_completeness == "none":
         return 1
     return 0
@@ -602,15 +605,27 @@ async def _async_main(
 
             try:
                 validate_private_context(dict(os.environ))
-                if (
-                    config.provider != "codex"
-                    or os.environ.get("GITHUB_EVENT_NAME") != "schedule"
-                    or target_date_override is not None
-                ):
+                event = os.environ.get("GITHUB_EVENT_NAME")
+                if config.provider != "codex":
+                    raise AuthPersistenceError()
+                if event_config.profile == "chief_editor":
+                    # Use one clock for the operator's confirmation and the live pipeline.
+                    # Passing an override to run_pipeline would turn off live receipt writes.
+                    clock = datetime.now(UTC)
+                    live_date = resolve_target_date(clock)
+                    if os.environ.get("INVESTO_CONFIRMED_EDITION_DATE") != live_date.isoformat():
+                        raise AuthPersistenceError()
+                    if event == "workflow_dispatch" and target_date_override == live_date:
+                        target_date_override = None
+                    elif event != "schedule" or target_date_override is not None:
+                        raise AuthPersistenceError()
+                    event_options["run_started_at"] = clock
+                elif event != "schedule" or target_date_override is not None:
                     raise AuthPersistenceError()
             except AuthPersistenceError:
                 raise ConfigError.for_bad_value(
-                    EVENT_ARTICLE_TRIAL_ENV, "requires the private scheduled Codex runtime"
+                    EVENT_ARTICLE_TRIAL_ENV,
+                    "requires the private Codex runtime and its confirmed edition",
                 ) from None
         try:
             enrichment_policy = EnrichmentPolicy.from_env(os.environ)

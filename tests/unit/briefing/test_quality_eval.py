@@ -57,6 +57,19 @@ def test_no_data_returns_n_a_kpis(tmp_path: Path) -> None:
     assert kpis.fallback_ratio is None
 
 
+def test_weekly_archive_counts_prior_source_limited_editions(tmp_path: Path) -> None:
+    archive = tmp_path / "archive"
+    marker = "<!-- investo:edition schema=3 -->\n"
+    _write_archive(
+        archive, "us-equity", "2026-05-07", marker + "<!-- investo:availability source_limited -->"
+    )
+    _write_archive(archive, "crypto", "2026-05-08", marker + "<!-- investo:availability quiet -->")
+    kpis = compute_quality_kpis(
+        date(2026, 5, 9), coverage_path=tmp_path / "coverage", archive_root=archive
+    )
+    assert kpis.fallback_ratio == 0.5
+
+
 def test_source_liveness_counts_runs_without_failed_outcome(tmp_path: Path) -> None:
     coverage = tmp_path / "coverage.jsonl"
     archive = tmp_path / "archive"
