@@ -146,9 +146,7 @@ async def generate_event_document(request: GenerationInput) -> NativeEventGenera
         if chief_editor or request.match_editor_candidates:
             chief_overhead = len(render_chief_classification_prompt("", segment=segment).encode())
             overhead = max(overhead, chief_overhead)
-        # Reserve the bounded scoped correction as well as the required-ID suffix.
-        suffix_bytes = 1024 if chief_editor or request.match_editor_candidates else 512
-        context_bytes = min(context_bytes, 32 * 1024 - overhead - suffix_bytes)
+        context_bytes = min(context_bytes, 32 * 1024 - overhead - 512)
     buffer = build_context_prompt_buffer(
         documents,
         required_item_ids=frozenset(

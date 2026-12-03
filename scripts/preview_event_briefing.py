@@ -13,6 +13,7 @@ import re
 import subprocess
 import threading
 import time
+from collections.abc import Mapping
 from dataclasses import asdict
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -25,6 +26,7 @@ from investo.briefing.claude_code import ClaudeRunner
 from investo.briefing.codex_cli import CodexRunner
 from investo.briefing.context import load_recent_briefings, resolve_recent_days
 from investo.briefing.errors import BriefingGenerationError
+from investo.briefing.event_article_review import ArticleCompositionError
 from investo.briefing.event_context import ContextEvidenceError, prepare_context_documents
 from investo.briefing.event_input import select_event_input_items
 from investo.briefing.event_narrative import event_synthesis_diagnostics
@@ -79,6 +81,8 @@ _MAX_MARKDOWN_BYTES = 256 * 1024
 _MAX_MANIFEST_BYTES = 16 * 1024
 _MAX_MODEL_RECORDING_BYTES = 1024 * 1024
 _MAX_MODEL_RECORDING_CALLS = 12
+_MAX_SOURCE_FILE_BYTES = 256 * 1024
+MAX_FROZEN_SOURCE_BYTES = 1024 * 1024
 _CONTEXT_RULES = frozenset(get_args(ContextRule))
 _FAILURE_STAGES = {
     "run_preview": "preview",
@@ -452,11 +456,29 @@ def _write_private(output: Path, name: str, content: bytes) -> None:
         )
     ):
         raise PreviewInputError
+
     with os.fdopen(
         os.open(output / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600),
         "wb",
     ) as stream:
         stream.write(content)
+
+
+class SourceSnapshotTooLargeError(PreviewInputError):
+    def __init__(self, size: int, limit: int) -> None:
+        self.size = size
+        self.limit = limit
+        super().__init__("source snapshot exceeds byte limit")
+
+
+def _write_source_snapshot(
+    output: Path, snapshot: Mapping[str, object], *, chief_recording: bool
+) -> None:
+    content = json.dumps(snapshot, ensure_ascii=False, sort_keys=True).encode()
+    limit = MAX_FROZEN_SOURCE_BYTES if chief_recording else _MAX_SOURCE_FILE_BYTES
+    if len(content) > limit:
+        raise SourceSnapshotTooLargeError(len(content), limit)
+    _write_private(output, "source-evidence.json", content)
 
 
 def _failure_manifest(exc: Exception) -> dict[str, object]:
@@ -498,6 +520,9 @@ def _failure_manifest(exc: Exception) -> dict[str, object]:
         cause = str(exc.cause) if isinstance(exc.cause, ValueError) else ""
         if cause in ARTICLE_FAILURE_CODES:
             manifest["failure_code"] = cause
+            if isinstance(exc.cause, ArticleCompositionError):
+                manifest["composition_rule"] = exc.cause.rule
+                manifest["composition_field"] = exc.cause.field_name
         elif cause in known_causes:
             manifest["failure_code"] = known_causes[cause]
         elif re.fullmatch(
@@ -546,6 +571,13 @@ def _failure_manifest(exc: Exception) -> dict[str, object]:
         manifest["error_type"] = "timeout"
     elif isinstance(exc, OSError):
         manifest["error_type"] = "io"
+    elif isinstance(exc, SourceSnapshotTooLargeError):
+        manifest.update(
+            error_type="validation",
+            failure_code="preview.source_snapshot_too_large",
+            byte_count=exc.size,
+            byte_limit=exc.limit,
+        )
     elif isinstance(exc, ValueError):
         manifest["error_type"] = "validation"
     else:
@@ -827,10 +859,13 @@ async def run_preview(
             "contexts": [context.model_dump(mode="json") for context in contexts],
             "enrichment_outcomes": [row.model_dump(mode="json") for row in prepared.outcomes],
         }
-        snapshot_bytes = json.dumps(source_snapshot, ensure_ascii=False, sort_keys=True).encode()
-        if len(snapshot_bytes) > 256 * 1024:
-            raise PreviewInputError
-        _write_private(output, "source-evidence.json", snapshot_bytes)
+        _write_source_snapshot(
+            output,
+            source_snapshot,
+            chief_recording=article_profile == "chief_editor"
+            and not official_body_preview
+            and not dart_body_preview,
+        )
     request = GenerationInput(
         event_context_documents=contexts,
         target_date=target_date,

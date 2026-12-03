@@ -202,3 +202,18 @@ def test_scoped_correction_keeps_approved_sibling_and_protected_actual(repair_ki
         }
         with pytest.raises(ContextEvidenceError, match=expected[repair_kind]):
             parse()
+
+
+def test_text_status_correction_suggests_only_validator_vocabulary():
+    from investo._internal.event_text_proof import literal_action_examples
+    from investo.briefing.chief_editor import ChiefStatusCorrectionError
+
+    doc = document()
+    row = classification((draft(doc),), ("material_change",))
+    row["events"][0]["facts"][0].update(predicate="decision", value_kind="text", status_refs=[])
+    with pytest.raises(ChiefStatusCorrectionError) as rejected:
+        parse_chief_classification(json.dumps(row), (doc,), observed_at=NOW)
+    guidance = rejected.value.feedback()
+    assert "For decision/actual" in guidance
+    assert ", ".join(literal_action_examples("decision", "actual")) in guidance
+    assert "Never substitute these words into source text" in guidance

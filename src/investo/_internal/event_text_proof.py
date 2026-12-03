@@ -250,6 +250,16 @@ def listing_decision_spans(assertion: str) -> dict[str, tuple[int, int]]:
     return {field: match.span(field) for field in ("subject", "action", "value", "body")}
 
 
+def literal_action_examples(predicate: str, status: str) -> tuple[str, ...]:
+    """Show accepted source verbs for a correction; words alone do not prove the assertion."""
+    if status == "actual":
+        verbs = _ACTIONS.get(predicate, ())
+        if predicate == "decision":
+            return (*verbs, *_EASING_DECISIONS)
+        return verbs
+    return _BASE_ACTIONS.get(predicate, ()) if status == "forecast" else ()
+
+
 def action_equivalents(action: str) -> tuple[str, ...]:
     return next((group for group in _ACTION_EQUIVALENTS if action.casefold() in group), (action,))
 

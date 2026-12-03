@@ -81,6 +81,44 @@ def test_tampered_capture_and_timezone_are_rejected(tmp_path):
         pairing.FrozenInput.read(path)
 
 
+def test_large_chief_snapshot_is_plain_json_and_replays_all_inputs(tmp_path):
+    preview = pairing.private_preview
+    path = tmp_path / "source-evidence.json"
+    original = snapshot(path, [article_case()[0]])
+    obj = json.loads(path.read_bytes())
+    repetitions = 300_000 // len(json.dumps(obj["contexts"]).encode()) + 1
+    obj["contexts"] *= repetitions
+    path.unlink()
+    with pytest.raises(preview.SourceSnapshotTooLargeError) as failure:
+        preview._write_source_snapshot(tmp_path, obj, chief_recording=False)
+    manifest = preview._failure_manifest(failure.value)
+    assert manifest["failure_code"] == "preview.source_snapshot_too_large"
+    assert manifest["byte_count"] > 256 * 1024 and manifest["byte_limit"] == 256 * 1024
+    assert not path.exists()
+    preview._write_source_snapshot(tmp_path, obj, chief_recording=True)
+    assert json.loads(path.read_bytes()) == obj
+    frozen = pairing.FrozenInput.read(path)
+    assert frozen.items == original.items and frozen.contexts == original.contexts * repetitions
+    assert frozen.items_sha256 == original.items_sha256
+    assert frozen.snapshot_sha256 == pairing._sha(path.read_bytes())
+
+
+def test_large_chief_snapshot_checks_credentials_and_replay_limit_before_writing(
+    tmp_path, monkeypatch
+):
+    preview = pairing.private_preview
+    monkeypatch.setenv("OPENDART_API_KEY", "SECRET_KEY")
+    with pytest.raises(preview.PreviewInputError):
+        preview._write_source_snapshot(
+            tmp_path, {"input": "x" * (256 * 1024), "token": "SECRET_KEY"}, chief_recording=True
+        )
+    oversized = {"input": "x" * preview.MAX_FROZEN_SOURCE_BYTES}
+    with pytest.raises(preview.SourceSnapshotTooLargeError) as caught:
+        preview._write_source_snapshot(tmp_path, oversized, chief_recording=True)
+    assert caught.value.limit == preview.MAX_FROZEN_SOURCE_BYTES
+    assert not (tmp_path / "source-evidence.json").exists()
+
+
 @pytest.mark.parametrize("chief_outcome", ["article", "zero", "malformed", "bad_composition"])
 @pytest.mark.asyncio
 async def test_shared_material_and_seals_blinded_with_failures_counted(

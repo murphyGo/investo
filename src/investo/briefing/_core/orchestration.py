@@ -483,21 +483,29 @@ async def classify_context(
         if attempt:
             await asyncio.sleep(backoff)
             budget.record(accounted)
-        feedback = "\nRetry rule: " + cause.rule_code if cause is not None else ""
+        attempt_prompt = prompt
         if correction is not None:
-            feedback += correction.feedback()
-            if len((prompt + feedback).encode()) > 32 * 1024:
-                raise BriefingGenerationError(
-                    stage="budget", attempt_count=attempt, last_stderr=None, cause=cause
-                )
+            attempt_prompt = render_chief_classification_prompt(
+                buffer.text,
+                segment=segment,
+                assertion_hints=assertion_hints,
+                correction=correction,
+            )
+            attempt_prompt += "\nRequired actual item IDs: " + json.dumps(
+                sorted(buffer.required_prompt_item_ids & correction.item_ids)
+            )
+        if cause is not None:
+            attempt_prompt += "\nRetry rule: " + cause.rule_code
+        if correction is not None and len(attempt_prompt.encode()) > 32 * 1024:
+            raise BriefingGenerationError(
+                stage="budget", attempt_count=attempt, last_stderr=None, cause=cause
+            )
         attempts += 1
-        outcome = await call_claude_code(
-            prompt + feedback, timeout_s=policy.timeout_s, runner=runner
-        )
+        outcome = await call_claude_code(attempt_prompt, timeout_s=policy.timeout_s, runner=runner)
         budget.record(outcome.elapsed_s)
         if observation is not None:
             observation(
-                len((prompt + feedback).encode("utf-8")),
+                len(attempt_prompt.encode("utf-8")),
                 len(outcome.stdout.encode("utf-8")),
                 outcome.elapsed_s,
             )
@@ -505,7 +513,7 @@ async def classify_context(
             "llm context segment=%s stage=classification attempt=%d prompt_bytes=%d returncode=%d",
             segment,
             attempt + 1,
-            len((prompt + feedback).encode("utf-8")),
+            len(attempt_prompt.encode("utf-8")),
             outcome.returncode,
         )
         if outcome.returncode != 0 or not outcome.stdout.strip():

@@ -103,8 +103,8 @@ class FrozenInput:
     @classmethod
     def read(cls, path: Path, *, history_checkout: Path | None = None) -> FrozenInput:
         with path.open("rb") as stream:
-            raw = stream.read(1024 * 1024 + 1)
-        if len(raw) > 1024 * 1024:
+            raw = stream.read(private_preview.MAX_FROZEN_SOURCE_BYTES + 1)
+        if len(raw) > private_preview.MAX_FROZEN_SOURCE_BYTES:
             raise ValueError("oversized source snapshot")
         obj = json.loads(raw)
         fields = {key: obj[key] for key in ("clock", "segment", "target_date", "items")}

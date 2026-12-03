@@ -182,5 +182,11 @@ async def test_chief_status_correction_is_counted_and_cannot_publish_unproven_fa
             failure.value.stage == "classification"
             and failure.value.attempt_count == len(prompts) == 2
         )
+    assert "For every transmitted item_id" in prompts[0]
     assert "Correction scope: item IDs [1] only" in prompts[1]
+    assert "For every transmitted item_id" not in prompts[1]
+    assert (
+        prompts[0].split("Transmitted context:\n")[1].split("\nRequired actual")[0]
+        == prompts[1].split("Transmitted context:\n")[1].split("\nRequired actual")[0]
+    )
     assert all(len(prompt.encode()) <= 32 * 1024 for prompt in prompts[:2])
