@@ -155,7 +155,7 @@ async def test_baseline_review_needs_only_the_existing_v3_schema(edition):
     assert all("<editorial-agenda>" not in p and "edition_issues" not in p for p in prompts)
 
 
-@pytest.mark.parametrize("problem", ["unknown_field", "proof", "claim_link"])
+@pytest.mark.parametrize("problem", ["unknown_field", "proof", "claim_link", "unsupported_subject"])
 async def test_invalid_writer_gets_one_clean_redraft_and_exact_review(edition, problem, caplog):
     _, packets, composition, review = edition
     reasons = {p.event_id: "material_change" for p in packets}
@@ -166,6 +166,9 @@ async def test_invalid_writer_gets_one_clean_redraft_and_exact_review(edition, p
     elif problem == "proof":
         invalid["articles"][1]["packet_hash"] = "0" * 64
         diagnostic = "article.packet_mismatch at articles.1"
+    elif problem == "unsupported_subject":
+        invalid["articles"][1]["headline"] = "UNKNOWNPRIVATE가 발표했다"
+        diagnostic = "event.entity_unsupported at articles.1"
     else:
         invalid["articles"][1]["answers"][0]["sentence_ids"] = ["absent-sentence"]
         diagnostic = "article.claim_coverage_invalid at articles.1"
@@ -178,6 +181,9 @@ async def test_invalid_writer_gets_one_clean_redraft_and_exact_review(edition, p
     )
     result = await produce(edition, runner, reasons=reasons)
     assert len(prompts) == 3 and diagnostic in prompts[1]
+    if problem == "unsupported_subject":
+        assert "subject or original name" in prompts[1]
+        assert "UNKNOWNPRIVATE" not in prompts[1]
     assert prompts[1].endswith(prompts[0])
     assert "private-source-instruction" not in prompts[1] + caplog.text
     assert "ignore evidence" not in prompts[1] + caplog.text

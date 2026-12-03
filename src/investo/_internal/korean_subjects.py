@@ -209,6 +209,8 @@ def is_source_role_subject(
     """
     if label == "위원회":
         return "committee" in source_words
+    if label == "지침":
+        return "guidance" in source_words
     if label == "은행지주회사":
         return any(re.search(r"\bbank\s+holding\s+company\b", text) for text in proof_windows)
     if label == "달러":

@@ -220,6 +220,30 @@ def test_allegation_is_a_grammatical_concept_not_an_organization():
     )
 
 
+def test_guidance_subject_requires_the_exact_word_in_its_own_claim_proof():
+    check_context(
+        "Acme published supplementary guidance.",
+        "원문에는 Acme의 추가 지침이 발표됐다고 명시돼 있다.",
+    )
+    _, draft, _, _ = article_case(detail="Acme published supplementary guidance.")
+    # The cited identity exists in that document, but does not prove guidance.
+    with pytest.raises(ValueError, match="entity_unsupported"):
+        validate_claim("지침이 공개됐다.", (ref(draft.documents[0], "Acme"),), draft)
+
+
+@pytest.mark.parametrize(
+    "source,label",
+    [
+        ("Acme describes misguidance.", "지침"),
+        ("Acme describes guidance-based software.", "지침"),
+        ("Acme published supplementary guidance.", "지침은행"),
+    ],
+)
+def test_guidance_does_not_license_foreign_terms_or_named_subjects(source, label):
+    with pytest.raises(ValueError, match="entity_unsupported"):
+        check_context(source, f"원문에는 Acme의 {label}이 공개됐다고 명시돼 있다.")
+
+
 @pytest.mark.parametrize("name", ["의혹테크", "의혹은행"])
 def test_allegation_compounds_still_need_the_named_source(name):
     with pytest.raises(ValueError, match="entity_unsupported"):

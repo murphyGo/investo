@@ -360,11 +360,21 @@ async def compose_and_review(
                     cause=rejection,
                 ) from None
             redrafted = True
+            subject_hint = (
+                " Rewrite the rejected sentence or headline with a subject or original name "
+                "explicitly present in that claim's own cited spans. Avoid unverified aliases "
+                "and translated subjects; do not add a new attribution."
+                if rule == "event.entity_unsupported"
+                else ""
+            )
             prompt = (
                 f"Your previous composition failed {rule} at {field_name}. "
                 "Draft again from the identical evidence and agenda. Match every required "
                 "field, event, question and proof span. Omit any unsupported explanation, "
-                "number, entity or causal link; never invent a substitute.\n" + original_prompt
+                "number, entity or causal link; never invent a substitute."
+                + subject_hint
+                + "\n"
+                + original_prompt
             )
             if len(prompt.encode()) > 64 * 1024:
                 raise _failure(

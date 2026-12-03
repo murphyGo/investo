@@ -718,11 +718,13 @@ async def run_preview(
         discovery = DartDiscoveryAdapter(
             enrichment_qualification.dart.parser_version, transport=discovery_capture
         )
-    collection_options = {"dart_discovery": discovery} if discovery is not None else {}
     try:
-        report = await collect_sources(
-            target_date, evidence_received_at=clock, **collection_options
-        )
+        if discovery is None:
+            report = await collect_sources(target_date, evidence_received_at=clock)
+        else:
+            report = await collect_sources(
+                target_date, evidence_received_at=clock, dart_discovery=discovery
+            )
     finally:
         if discovery_capture is not None:
             await discovery_capture.aclose()
