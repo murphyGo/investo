@@ -250,7 +250,7 @@ def prepare_event_v3_publication(
                 )
             ):
                 raise ValueError(
-                    "sealed recovery requires matching capture clocks and no cursor or story changes"
+                    "capture clocks or cursor/story changes invalid for sealed recovery"
                 )
             # The draft was observed earlier. Its facts and occurrence identity
             # stay sealed, while new publication records start at this transaction.
