@@ -8,14 +8,28 @@
 <details class="investo-archive-month-nav" markdown="1">
 <summary>보관 월 바로가기</summary>
 
-[2026-11 (14)](#month-2026-11) · [2026-10 (15)](#month-2026-10) · [2026-09 (17)](#month-2026-09) · [2026-08 (19)](#month-2026-08) · [2026-07 (19)](#month-2026-07) · [2026-06 (21)](#month-2026-06) · [2026-05 (16)](#month-2026-05)
+[2026-12 (1)](#month-2026-12) · [2026-11 (14)](#month-2026-11) · [2026-10 (15)](#month-2026-10) · [2026-09 (17)](#month-2026-09) · [2026-08 (19)](#month-2026-08) · [2026-07 (19)](#month-2026-07) · [2026-06 (21)](#month-2026-06) · [2026-05 (16)](#month-2026-05)
 
 </details>
 <form class="investo-archive-controls" hidden>
-<label>보관 월<select name="month" aria-label="보관 월"><option value="">전체 기간</option><option value="2026-11">2026-11</option><option value="2026-10">2026-10</option><option value="2026-09">2026-09</option><option value="2026-08">2026-08</option><option value="2026-07">2026-07</option><option value="2026-06">2026-06</option><option value="2026-05">2026-05</option></select></label>
+<label>보관 월<select name="month" aria-label="보관 월"><option value="">전체 기간</option><option value="2026-12">2026-12</option><option value="2026-11">2026-11</option><option value="2026-10">2026-10</option><option value="2026-09">2026-09</option><option value="2026-08">2026-08</option><option value="2026-07">2026-07</option><option value="2026-06">2026-06</option><option value="2026-05">2026-05</option></select></label>
 <label>날짜 찾기<input type="search" name="date" placeholder="예: 2026-10-07"></label>
 <button type="reset">전체 목록</button></form>
 <p class="investo-archive-result" role="status" aria-live="polite"></p>
+
+<section class="investo-archive-month" data-month="2026-12" markdown="1">
+
+## 2026년 12월 { #month-2026-12 tabindex="-1" }
+
+<div class="investo-archive-entry" data-date="2026-12-02" markdown="1">
+
+[2026-12-02](2026/12/2026-12-02.md){ .investo-archive-link }
+
+<p class="investo-archive-snippet" markdown="0">SEC, 투자자문업자의 대리 의결권 행사 책임에 관한 보충 지침 발행</p>
+<p class="investo-archive-limitation" markdown="0">출처 수집 제한</p>
+</div>
+
+</section>
 
 <section class="investo-archive-month" data-month="2026-11" markdown="1">
 
