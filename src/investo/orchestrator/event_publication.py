@@ -220,6 +220,7 @@ def prepare_event_v3_publication(
     run_id: str,
     observed_at: datetime,
     preserve_segments: tuple[MarketSegment, ...] = (),
+    capture_clocks: Mapping[MarketSegment, datetime] | None = None,
 ) -> tuple[PublicationRequest, dict[Path, bytes]]:
     if baseline is None or not baseline.stories.available:
         raise PublisherGitError(
@@ -235,9 +236,33 @@ def prepare_event_v3_publication(
             raise PublisherGitError(
                 attempt_count=0, last_stderr="event baseline unavailable", cause=None
             )
+        survivors = document.canonical_event_receipts
+        if capture_clocks is not None:
+            captured_at = capture_clocks[document.segment]
+            if (
+                captured_at.utcoffset() is None
+                or captured_at > observed_at
+                or document.story_publication_deltas
+                or document.news_window_consumptions
+                or any(
+                    r.first_published_at != captured_at or r.last_evidence_at != captured_at
+                    for r in survivors
+                )
+            ):
+                raise ValueError(
+                    "sealed recovery requires matching capture clocks and no cursor or story changes"
+                )
+            # The draft was observed earlier. Its facts and occurrence identity
+            # stay sealed, while new publication records start at this transaction.
+            survivors = tuple(
+                r.model_copy(
+                    update={"first_published_at": observed_at, "last_evidence_at": observed_at}
+                )
+                for r in survivors
+            )
         metadata[event_identity_v3_path(document.segment)] = event_identity_v3_bytes(
             identity.segment_receipts,
-            document.canonical_event_receipts,
+            survivors,
             segment=document.segment,
             published_at=observed_at,
         )

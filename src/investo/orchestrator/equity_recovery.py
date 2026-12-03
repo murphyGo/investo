@@ -95,6 +95,7 @@ class ArchivedCryptoEdition:
 class EquityEditionRecovery:
     crypto: ArchivedCryptoEdition
     quality_row: dict[str, Any]
+    captured_collection_total: int | None = None
 
     @classmethod
     def load(cls, sha: str, target: date) -> EquityEditionRecovery:
@@ -133,6 +134,10 @@ class EquityEditionRecovery:
         """Keep the original measurements for crypto; the two equity observations are fresh."""
         if new.published_segments != 2 or new.current_run_briefings_observed != 2:
             raise ValueError("two finalized equities required for recovery")
+        # Routed snapshots contain a subset of the global collection. Its recorded
+        # source outcomes retain the original total across all three markets.
+        if self.captured_collection_total is not None:
+            new = replace(new, total_items=self.captured_collection_total)
         old = self.quality_row
         old_limited = int(old["current_run_data_limited_briefings"])
         equity_count = 2 - new.current_run_data_limited_briefings

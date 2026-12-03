@@ -4819,15 +4819,59 @@ def _build_finalized_bundle(
     documents: Sequence[FinalizedPublicDocument],
     segment_outcomes: Sequence[SegmentFinalizationOutcome],
 ) -> FinalizedPublicBundle:
+    return _bundle_from_documents(
+        target_date=context.target_date,
+        expected=context.expected_segments,
+        input_absences=context.input_absences,
+        staged_artifacts=context.staged_artifacts_by_segment,
+        documents=documents,
+        segment_outcomes=segment_outcomes,
+    )
+
+
+def combine_sealed_market_bundles(
+    bundles: Sequence[FinalizedPublicBundle],
+    *,
+    target_date: date,
+    expected: tuple[MarketSegment, ...],
+) -> FinalizedPublicBundle:
+    """Combine already-sealed independent market editions for one atomic publication."""
+    if not expected or expected != tuple(s for s in _CANONICAL_SEGMENT_ORDER if s in expected):
+        raise ValueError("expected markets must be unique and in canonical order")
+    for market, bundle in zip(expected, bundles, strict=True):
+        if (
+            bundle.target_date != target_date
+            or bundle.expected_segments != (market,)
+            or tuple(doc.segment for doc in bundle.documents) != (market,)
+        ):
+            raise ValueError("one complete matching edition is required for each market")
+    return _bundle_from_documents(
+        target_date=target_date,
+        expected=expected,
+        input_absences={},
+        staged_artifacts={s: b.promotion_manifest for s, b in zip(expected, bundles, strict=True)},
+        documents=tuple(d for b in bundles for d in b.documents),
+        segment_outcomes=tuple(o for b in bundles for o in b.segment_outcomes),
+    )
+
+
+def _bundle_from_documents(
+    *,
+    target_date: date,
+    expected: tuple[MarketSegment, ...],
+    input_absences: Mapping[MarketSegment, SegmentInputAbsence],
+    staged_artifacts: Mapping[MarketSegment, tuple[StagedArtifact, ...]],
+    documents: Sequence[FinalizedPublicDocument],
+    segment_outcomes: Sequence[SegmentFinalizationOutcome],
+) -> FinalizedPublicBundle:
     canonical_documents = tuple(documents)
     outcomes = tuple(segment_outcomes)
-    expected = context.expected_segments
     if not canonical_documents:
         raise ValueError("finalized bundle must contain at least one document")
     if tuple(outcome.segment for outcome in outcomes) != expected:
         raise ValueError("segment_outcomes must cover expected_segments in order")
     for outcome in outcomes:
-        known_absence = outcome.segment in context.input_absences
+        known_absence = outcome.segment in input_absences
         if known_absence != (outcome.state == "generation_absent"):
             raise ValueError("generation_absent outcomes must exactly match E1 input_absences")
     finalized_segments = tuple(
@@ -4837,7 +4881,7 @@ def _build_finalized_bundle(
     )
     if tuple(document.segment for document in canonical_documents) != finalized_segments:
         raise ValueError("documents must match finalized outcomes in expected order")
-    if any(document.target_date != context.target_date for document in canonical_documents):
+    if any(document.target_date != target_date for document in canonical_documents):
         raise ValueError("all finalized documents must share context target_date")
     document_outcomes = tuple(
         outcome for outcome in outcomes if outcome.state in {"finalized", "finalized_degraded"}
@@ -4849,7 +4893,7 @@ def _build_finalized_bundle(
     artifact_by_id = {
         artifact.artifact_id: artifact
         for segment in expected
-        for artifact in context.staged_artifacts_by_segment.get(segment, ())
+        for artifact in staged_artifacts.get(segment, ())
     }
     manifest: list[StagedArtifact] = []
     for document in canonical_documents:
@@ -4864,7 +4908,7 @@ def _build_finalized_bundle(
     )
 
     bundle = object.__new__(FinalizedPublicBundle)
-    object.__setattr__(bundle, "target_date", context.target_date)
+    object.__setattr__(bundle, "target_date", target_date)
     object.__setattr__(bundle, "documents", canonical_documents)
     object.__setattr__(bundle, "expected_segments", expected)
     object.__setattr__(bundle, "segment_outcomes", outcomes)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 from dataclasses import replace
+from datetime import timedelta
 
 import pytest
 from pydantic import HttpUrl
@@ -27,7 +28,7 @@ from investo.orchestrator.event_publication import (
 )
 from investo.orchestrator.event_story import STORY_LEDGER_PATH
 from investo.publisher.event_archive_reader import read_published_event_edition
-from investo.publisher.public_document import finalize_public_bundle
+from investo.publisher.public_document import combine_sealed_market_bundles, finalize_public_bundle
 from investo.publisher.publication_receipts import PublicationReceiptError
 from tests._helpers.event_article_v2 import article_case
 from tests._helpers.event_context_v3 import NOW
@@ -219,3 +220,33 @@ async def test_article_trial_publishes_native_editions_with_legacy_crypto(
             "archive/_meta/event_editions_v3",
         ).stdout.splitlines()
     )
+
+
+def test_sealed_recovery_publishes_at_transaction_clock_without_changing_source_time(repository):
+    baseline = load_event_v3_baseline(
+        target_date=TARGET, observed_at=NOW, baseline_sha=repository.baseline
+    )
+    item, draft = native_case()
+    bundle = finalize_public_bundle({draft.segment: draft}, context=native_context((item, draft)))
+    sealed = combine_sealed_market_bundles((bundle,), target_date=TARGET, expected=(draft.segment,))
+    later = NOW + timedelta(minutes=10)
+    _, metadata = prepare_event_v3_publication(
+        baseline, sealed, run_id="replay", observed_at=later, capture_clocks={draft.segment: NOW}
+    )
+    identity_path = next(path for path in metadata if path.parent.name == "event_identity_v3")
+    row = json.loads(metadata[identity_path])["records"][0]
+    assert row["first_published_at"] == later.isoformat().replace("+00:00", "Z")
+    assert sealed.documents[0].canonical_event_receipts[0].first_published_at == NOW
+    assert sealed.documents[0].rendered_markdown == bundle.documents[0].rendered_markdown
+    with pytest.raises(ValueError, match="capture clocks"):
+        prepare_event_v3_publication(
+            baseline,
+            sealed,
+            run_id="replay",
+            observed_at=later,
+            capture_clocks={draft.segment: NOW - timedelta(seconds=1)},
+        )
+    with pytest.raises(ValueError):
+        combine_sealed_market_bundles(
+            (bundle, bundle), target_date=TARGET, expected=(draft.segment,)
+        )
