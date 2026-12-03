@@ -236,6 +236,22 @@ async def test_no_redraft_without_capacity_for_independent_review(edition):
     assert len(prompts) == 1 and limited_budget.calls == 4
 
 
+async def test_terminal_composition_diagnostic_is_available_to_the_private_preview(edition):
+    from scripts.preview_event_briefing import _failure_manifest
+
+    _, packets, composition, _ = edition
+    invalid = composition.model_dump(mode="json")
+    invalid["articles"][1]["PRIVATE_SOURCE_KEY"] = "PRIVATE_SOURCE_SENTENCE"
+    _, runner = calls_for([invalid, invalid])
+    with pytest.raises(BriefingGenerationError) as failure:
+        await produce(edition, runner, reasons={p.event_id: "material_change" for p in packets})
+    manifest = _failure_manifest(failure.value)
+    assert manifest["failure_code"] == "article.composition_invalid"
+    assert manifest["composition_rule"] == "schema.extra_forbidden"
+    assert manifest["composition_field"] == "articles.1"
+    assert "PRIVATE_SOURCE" not in json.dumps(manifest)
+
+
 @pytest.mark.parametrize("repeat_issue", [True, False])
 async def test_repair_must_change_the_affected_article_and_pass_independent_rereview(
     edition, repeat_issue

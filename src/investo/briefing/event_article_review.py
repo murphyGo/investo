@@ -99,6 +99,14 @@ def _composition_diagnostic(exc: ValueError) -> tuple[str, str]:
     return code, ".".join(parts) or "batch"
 
 
+class ArticleCompositionError(ValueError):
+    """Public disposition with a source-free rule and field for the private rehearsal."""
+
+    def __init__(self, failure: ValueError) -> None:
+        self.rule, self.field_name = _composition_diagnostic(failure)
+        super().__init__("article.composition_invalid")
+
+
 def _failure(code: str, *, calls: int, budget: bool = False) -> BriefingGenerationError:
     return BriefingGenerationError(
         stage="budget" if budget else "post_validation",
@@ -327,7 +335,8 @@ async def compose_and_review(
             _validate_batch(batch, packets, draft, observed_at)
             break
         except ValueError as exc:
-            rule, field_name = _composition_diagnostic(exc)
+            rejection = ArticleCompositionError(exc)
+            rule, field_name = rejection.rule, rejection.field_name
             _logger.warning(
                 "article composition rejected segment=%s calls=%d rule=%s field=%s",
                 draft.segment,
@@ -344,7 +353,12 @@ async def compose_and_review(
                 or budget.calls + 2 > 5
                 or budget.remaining <= 900 + 600 + 60
             ):
-                raise _failure("article.composition_invalid", calls=budget.calls) from None
+                raise BriefingGenerationError(
+                    stage="post_validation",
+                    attempt_count=budget.calls,
+                    last_stderr=None,
+                    cause=rejection,
+                ) from None
             redrafted = True
             prompt = (
                 f"Your previous composition failed {rule} at {field_name}. "
