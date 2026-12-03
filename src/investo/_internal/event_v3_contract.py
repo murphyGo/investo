@@ -105,6 +105,69 @@ class ClaimEntityProofError(EventEditionValidationError):
         super().__init__("event.entity_unsupported")
 
 
+_EXCERPT_DAY_REPORT = re.compile(
+    r"(?<![가-힣])원문은 [^.!?;,]{0,160}?시점을 [\u2018'\"](?P<day>당일|오늘|전날|어제)"
+    r"[\u2019'\"]로 표현했으며, 정확한 (?:(?:달력|발표) )?(?P<field>날짜)는 "
+    r"(?:제공된 발췌|제시된 본문)에서 확인되지 않는다[.!。]?$"
+)
+_MONTH = (
+    r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+    r"Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+)
+_CALENDAR_DAY = re.compile(
+    rf"\b{_MONTH}\.?\s+\d{{1,2}}\b|\b\d{{1,2}}(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH}\b"
+    r"|(?<!\d)(?:\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-/]\d{1,2})(?!\d)"
+    r"|\d{1,2}월\s*\d{1,2}일",
+    re.I,
+)
+
+
+def is_excerpt_time_field(
+    error: ClaimEntityProofError,
+    text: str,
+    refs: Sequence[ContextRef],
+    documents: Sequence[EventContextDocument],
+    event: ContextEventDraft,
+) -> bool:
+    """Recognize a temporal field in an attributed, excerpt-scoped uncertainty clause."""
+    if len(error.spans) != 1 or error.spans[0].kind != "korean_subject":
+        return False
+    normalized = _entity_normal(text)
+    clause = _EXCERPT_DAY_REPORT.search(normalized)
+    if clause is None or clause.span("field") != (error.spans[0].start, error.spans[0].end):
+        return False
+    owners = {(ref.document_id, ref.revision_id) for ref in refs}
+    if len(owners) != 1:
+        return False
+    doc = context_lookup(documents)[next(iter(owners))]
+    if doc.time.announced_at.value is not None or doc.time.occurred_at.value is not None:
+        return False
+    # A timestamp on the feed item is not an announcement date in the passage.
+    # Compare against all captured text from this revision, including datelines.
+    content_chunks = {c.chunk_id for c in doc.chunks if c.source_locator != "source_metadata"}
+    if any(_CALENDAR_DAY.search(c.text) for c in doc.chunks if c.chunk_id in content_chunks):
+        return False
+    content_refs = [r for r in refs if r.chunk_id in content_chunks]
+    ranges = _proof_ranges(content_refs, (doc,))
+    source_day = "today" if clause["day"] in ("당일", "오늘") else "yesterday"
+    # Use the same proved event action and inflections as the fact validator.
+    # A relative day beside some other action in this article is insufficient.
+    for action_ref in event.action_refs:
+        if (action_ref.document_id, action_ref.revision_id) not in owners:
+            continue
+        verbs = "|".join(
+            re.escape(v) for v in action_equivalents(resolve_context_ref(action_ref, documents))
+        )
+        timed = re.compile(rf"\b{source_day}\s+(?:(?:has|have)\s+)?(?:{verbs})\b", re.I)
+        if any(
+            lo <= match.start() and match.end() <= hi
+            for chunk, lo, hi in ranges
+            for match in timed.finditer(chunk)
+        ):
+            return True
+    return False
+
+
 def _normal(text: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", text).split())
 

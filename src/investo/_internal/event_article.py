@@ -10,10 +10,11 @@ from investo._internal.event_v3_contract import (
     ClaimEntityProofError,
     EventEditionValidationError,
     RejectedEntitySpan,
+    is_excerpt_time_field,
     validate_claim,
 )
 from investo.models.event_article import ArticleComposition, ArticleReview, EventEvidencePacket
-from investo.models.event_context import ContextRef
+from investo.models.event_context import ContextEventDraft, ContextRef
 from investo.models.event_document import EventEditionDraft
 
 
@@ -29,12 +30,22 @@ class ArticleSubjectProofError(EventEditionValidationError):
 
 
 def _validate_article_claim(
-    text: str, refs: tuple[ContextRef, ...], draft: EventEditionDraft, sentence_index: int | None
-) -> None:
+    text: str,
+    refs: tuple[ContextRef, ...],
+    draft: EventEditionDraft,
+    sentence_index: int | None,
+    *,
+    attributed_when: ContextEventDraft | None = None,
+) -> bool:
     try:
         validate_claim(text, refs, draft)
     except ClaimEntityProofError as exc:
+        if attributed_when is not None and is_excerpt_time_field(
+            exc, text, refs, draft.documents, attributed_when
+        ):
+            return True
         raise ArticleSubjectProofError(exc.code, sentence_index, exc.spans) from exc
+    return False
 
 
 def validate_composition(
@@ -124,13 +135,29 @@ def validate_composition(
             baseline_unit = observed_unit(observation.baseline_ref)
             if baseline_unit is None or baseline_unit != observed_unit(observation.value_ref):
                 raise ValueError("article.observation_unbound")
+    when_sentences = {
+        sid
+        for answer in composition.answers
+        if answer.question_id == "when"
+        for sid in answer.sentence_ids
+    }
     for sentence_index, sentence in enumerate(composition.narrative.sentences):
         refs = tuple(
             dict.fromkeys(
                 r for claim_id in sentence.claim_ids for r in claims[claim_id].source_refs
             )
         )
-        _validate_article_claim(sentence.text, refs, draft, sentence_index)
+        attributed_excerpt_timing = _validate_article_claim(
+            sentence.text,
+            refs,
+            draft,
+            sentence_index,
+            attributed_when=plan.source_event
+            if sentence.sentence_id in when_sentences
+            and len(sentence.claim_ids) == 1
+            and claims[sentence.claim_ids[0]].kind == "attributed_explanation"
+            else None,
+        )
         validate_fact_roles(
             sentence.text,
             binding,
@@ -147,10 +174,18 @@ def validate_composition(
             if claim.kind == "attributed_explanation":
                 assert claim.attributed_actor_ref is not None
                 actor = resolve_context_ref(claim.attributed_actor_ref, draft.documents)
-                if actor not in sentence.text or not re.search(
-                    r"설명|밝혔|언급|따르면|평가|말했|전했|주장|발표(?:했|하|한|됐|되|돼)"
-                    r"|명시(?:돼|되|됐|했)|기재(?:돼|되|됐|했)|(?<!\S)전한다(?=[.!?。\uff01\uff1f]|$)",
-                    sentence.text,
+                if actor not in sentence.text or not (
+                    (
+                        attributed_excerpt_timing
+                        and any(
+                            f"{actor}의 {source}원문은" in sentence.text for source in ("", "발표 ")
+                        )
+                    )
+                    or re.search(
+                        r"설명|밝혔|언급|따르면|평가|말했|전했|주장|발표(?:했|하|한|됐|되|돼)"
+                        r"|명시(?:돼|되|됐|했)|기재(?:돼|되|됐|했)|(?<!\S)전한다(?=[.!?。\uff01\uff1f]|$)",
+                        sentence.text,
+                    )
                 ):
                     raise ValueError("article.attribution_missing")
             if claim.kind == "observation":
