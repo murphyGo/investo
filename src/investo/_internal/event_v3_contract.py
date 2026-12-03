@@ -5,9 +5,10 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from datetime import datetime
-from itertools import pairwise
+from itertools import islice, pairwise
+from typing import Literal, NamedTuple
 
 from investo._internal.event_context import (
     context_lookup,
@@ -25,7 +26,7 @@ from investo._internal.event_text_proof import (
     performed_actions,
     prove_text_assertion,
 )
-from investo._internal.korean_subjects import is_source_role_subject, korean_entity_subjects
+from investo._internal.korean_subjects import is_source_role_subject, korean_entity_subject_matches
 from investo._internal.text import bound_at_sentence
 from investo.models.event_context import (
     ContextEventDraft,
@@ -86,6 +87,85 @@ class EventEditionValidationError(ValueError):
     def __init__(self, code: str) -> None:
         self.code = code
         super().__init__(code)
+
+
+class RejectedEntitySpan(NamedTuple):
+    """Location in normalized claim text. No model-supplied words are retained."""
+
+    kind: Literal["korean_subject", "latin_identifier", "initial_name"]
+    start: int
+    end: int
+    word_index: int
+    particle: str | None = None
+
+
+class ClaimEntityProofError(EventEditionValidationError):
+    def __init__(self, spans: tuple[RejectedEntitySpan, ...]) -> None:
+        self.spans = spans
+        super().__init__("event.entity_unsupported")
+
+
+_EXCERPT_DAY_REPORT = re.compile(
+    r"(?<![가-힣])원문은 [^.!?;,]{0,160}?시점을 [\u2018'\"](?P<day>당일|오늘|전날|어제)"
+    r"[\u2019'\"]로 표현했으며, 정확한 (?:(?:달력|발표) )?(?P<field>날짜)는 "
+    r"(?:제공된 발췌|제시된 본문)에서 확인되지 않는다[.!。]?$"
+)
+_MONTH = (
+    r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+    r"Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
+)
+_CALENDAR_DAY = re.compile(
+    rf"\b{_MONTH}\.?\s+\d{{1,2}}\b|\b\d{{1,2}}(?:st|nd|rd|th)?\s+(?:of\s+)?{_MONTH}\b"
+    r"|(?<!\d)(?:\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-/]\d{1,2})(?!\d)"
+    r"|\d{1,2}월\s*\d{1,2}일",
+    re.I,
+)
+
+
+def is_excerpt_time_field(
+    error: ClaimEntityProofError,
+    text: str,
+    refs: Sequence[ContextRef],
+    documents: Sequence[EventContextDocument],
+    event: ContextEventDraft,
+) -> bool:
+    """Recognize a temporal field in an attributed, excerpt-scoped uncertainty clause."""
+    if len(error.spans) != 1 or error.spans[0].kind != "korean_subject":
+        return False
+    normalized = _entity_normal(text)
+    clause = _EXCERPT_DAY_REPORT.search(normalized)
+    if clause is None or clause.span("field") != (error.spans[0].start, error.spans[0].end):
+        return False
+    owners = {(ref.document_id, ref.revision_id) for ref in refs}
+    if len(owners) != 1:
+        return False
+    doc = context_lookup(documents)[next(iter(owners))]
+    if doc.time.announced_at.value is not None or doc.time.occurred_at.value is not None:
+        return False
+    # A timestamp on the feed item is not an announcement date in the passage.
+    # Compare against all captured text from this revision, including datelines.
+    content_chunks = {c.chunk_id for c in doc.chunks if c.source_locator != "source_metadata"}
+    if any(_CALENDAR_DAY.search(c.text) for c in doc.chunks if c.chunk_id in content_chunks):
+        return False
+    content_refs = [r for r in refs if r.chunk_id in content_chunks]
+    ranges = _proof_ranges(content_refs, (doc,))
+    source_day = "today" if clause["day"] in ("당일", "오늘") else "yesterday"
+    # Use the same proved event action and inflections as the fact validator.
+    # A relative day beside some other action in this article is insufficient.
+    for action_ref in event.action_refs:
+        if (action_ref.document_id, action_ref.revision_id) not in owners:
+            continue
+        verbs = "|".join(
+            re.escape(v) for v in action_equivalents(resolve_context_ref(action_ref, documents))
+        )
+        timed = re.compile(rf"\b{source_day}\s+(?:(?:has|have)\s+)?(?:{verbs})\b", re.I)
+        if any(
+            lo <= match.start() and match.end() <= hi
+            for chunk, lo, hi in ranges
+            for match in timed.finditer(chunk)
+        ):
+            return True
+    return False
 
 
 def _normal(text: str) -> str:
@@ -162,30 +242,38 @@ def validate_claim(text: str, refs: Sequence[ContextRef], draft: EventEditionDra
     proof_windows = tuple(
         _entity_normal(source[start:end]).casefold() for source, start, end in ranges
     )
+    entity_text = _entity_normal(text)
+    spans = tuple(islice(_unproved_entities(entity_text, ranges, proof_windows), 6))
+    if spans:
+        raise ClaimEntityProofError(spans)
+
+
+def _unproved_entities(
+    entity_text: str, ranges: Sequence[tuple[str, int, int]], proof_windows: Sequence[str]
+) -> Iterator[RejectedEntitySpan]:
     source_normal = " ".join(proof_windows)
+    role_words: set[str] | None = None
+    for match in korean_entity_subject_matches(entity_text):
+        if match[1].casefold() in source_normal:
+            continue
+        if role_words is None:
+            role_words = _whole_source_words(ranges)
+        if not is_source_role_subject(match[1], role_words, proof_windows=proof_windows):
+            start, end = match.span(1)
+            yield RejectedEntitySpan(
+                "korean_subject", start, end, entity_text.count(" ", 0, start), match[0][-1]
+            )
     source_words = {
         token
         for word in re.findall(r"[A-Za-z0-9_.-]+", source_normal)
         if (token := _identifier_key(word))
     }
-    entity_text = _entity_normal(text)
-    unresolved = [
-        label
-        for label in korean_entity_subjects(entity_text)
-        if label.casefold() not in source_normal
-    ]
-    if unresolved:
-        role_words = _whole_source_words(ranges)
-        if any(
-            not is_source_role_subject(label, role_words, proof_windows=proof_windows)
-            for label in unresolved
-        ):
-            raise EventEditionValidationError("event.entity_unsupported")
-    if any(
-        _identifier_key(match.group()) not in source_words | _ORDINARY_WORDS
-        for match in _IDENTIFIERS.finditer(entity_text)
-    ):
-        raise EventEditionValidationError("event.entity_unsupported")
+    for match in _IDENTIFIERS.finditer(entity_text):
+        if _identifier_key(match.group()) not in source_words | _ORDINARY_WORDS:
+            start, end = match.span()
+            yield RejectedEntitySpan(
+                "latin_identifier", start, end, entity_text.count(" ", 0, start)
+            )
     for match in _INITIAL_NAME.finditer(entity_text):
         parts = _normal(match.group()).casefold().split()
         while parts and parts[0] in _ORDINARY_WORDS:
@@ -197,7 +285,11 @@ def validate_claim(text: str, refs: Sequence[ContextRef], draft: EventEditionDra
             + r"(?:['\u2019]s)?(?![A-Za-z0-9_'\u2019-]|\.[A-Za-z0-9])"
         )
         if not any(literal_name.search(window) for window in proof_windows):
-            raise EventEditionValidationError("event.entity_unsupported")
+            # NFKC input already has single spaces. The proof excludes ordinary
+            # leading words and trailing punctuation/possessives from the name.
+            start = match.end() - len(" ".join(parts))
+            end = start + len(name)
+            yield RejectedEntitySpan("initial_name", start, end, entity_text.count(" ", 0, start))
 
 
 def validate_text_actions(

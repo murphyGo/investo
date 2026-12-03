@@ -185,8 +185,8 @@ _MODIFIER = re.compile(
 )
 
 
-def korean_entity_subjects(text: str) -> Iterator[str]:
-    """Yield unresolved noun subjects, without treating verb modifiers as names."""
+def korean_entity_subject_matches(text: str) -> Iterator[re.Match[str]]:
+    """Keep the exact regex span of each subject that needs source proof."""
     for match in _SUBJECT.finditer(text):
         token = match.group().strip()
         label = match.group(1)
@@ -196,7 +196,12 @@ def korean_entity_subjects(text: str) -> Iterator[str]:
         )
         if _MODIFIER.fullmatch(token) or concept:
             continue
-        yield label
+        yield match
+
+
+def korean_entity_subjects(text: str) -> Iterator[str]:
+    """Yield unresolved noun subjects, without treating verb modifiers as names."""
+    return (match[1] for match in korean_entity_subject_matches(text))
 
 
 def is_source_role_subject(

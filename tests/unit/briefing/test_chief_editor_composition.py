@@ -111,7 +111,11 @@ async def test_edition_agenda_order_and_why_reach_writer_reviewer_and_single_rep
                 "published_at": {"value": NOW.isoformat(), "precision": "exact", "span_ids": []},
             }
         ]
-    assert all("정확한 발표 시점은 원문에서 확인되지 않는다" in prompt for prompt in prompts)
+    assert all("정확한 날짜는 제공된 발췌에서 확인되지 않는다" in prompt for prompt in prompts)
+    assert all(
+        "Do not assert that the issuer or the full release omitted a date" in prompt
+        for prompt in prompts
+    )
     assert "Mark it missing for a bare action" in prompts[1]
     assert "the edition lead" in prompts[0]
     assert "Independently read the entire ordered edition" in prompts[1]
