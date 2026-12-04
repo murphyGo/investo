@@ -2,6 +2,15 @@
 
 _자동 생성된 페이지 — 매 게시 직후 갱신됩니다._
 
+<!-- u33 entry 2026-12-03 begin -->
+
+## 2026-12-03
+
+- [coingecko-price] **ticker**: 조회 시점 가격 · SOL $67.02 (+3.95%)
+- [defillama-market-structure] **ticker**: DeFi TVL $62.2B; leader Ethereum
+- [theblock-crypto] **ticker**: Solana, Ethereum and other major blockchains advance post-quantum roadmaps amid fresh cryptography scares
+
+<!-- u33 entry 2026-12-03 end -->
 <!-- u33 entry 2026-12-02 begin -->
 
 ## 2026-12-02

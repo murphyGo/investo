@@ -2,6 +2,26 @@
 
 _자동 생성된 페이지 — 매 게시 직후 갱신됩니다._
 
+<!-- u33 entry 2026-12-03 begin -->
+
+## 2026-12-03
+
+- [cftc-cot-positioning] **ticker**: CFTC Bitcoin CME leveraged_money net -941 contracts
+- [coingecko-global-market] **ticker**: Global crypto market cap $1,838,744,094,730; BTC dominance 55.98%
+- [coingecko-price] **ticker**: 조회 시점 가격 · BTC $51,127.00 (-3.15%)
+- [coinmetrics-exchange-flows] **ticker**: BTC 거래소 일별 순유입 (2026-12-02, UTC)
+- [coinmetrics-network-activity] **ticker**: BTC 일별 거래 건수 (2026-12-03, UTC)
+- [coinmetrics-network-activity] **ticker**: BTC 일별 활성 주소 수 (2026-12-03, UTC)
+- [okx-derivatives] **ticker**: BTC 미결제약정 $755,411,360 (OKX, UTC 24h)
+- [okx-derivatives] **ticker**: BTC 펀딩비 0.0001000000000000 (OKX, UTC 24h)
+- [theblock-crypto] **ticker**: Bitcoin plunges 15% amid renewed cryptography warnings as liquidations top $2 billion
+- [theblock-crypto] **ticker**: Elon Musk says Bitcoin is safe ‘for now’ as cryptography concerns spread
+- [theblock-crypto] **ticker**: JPMorgan says bitcoin short covering has begun after ‘extreme’ bearish positioning
+- [theblock-crypto] **ticker**: Mark Cuban says ‘BTC and most of crypto have lost their way,’ calls smart contracts a bust
+- [theblock-crypto] **ticker**: Strategy, Coinbase shares plunge as bitcoin hits realized price for first time since 2023
+- [theblock-crypto] **ticker**: ‘No need to panic’: CZ, Saylor and crypto leaders push back against post-quantum fears as bitcoin tumbles
+
+<!-- u33 entry 2026-12-03 end -->
 <!-- u33 entry 2026-12-02 begin -->
 
 ## 2026-12-02
