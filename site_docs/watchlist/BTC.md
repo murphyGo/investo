@@ -2,6 +2,30 @@
 
 _자동 생성된 페이지 — 매 게시 직후 갱신됩니다._
 
+<!-- u33 entry 2026-12-04 begin -->
+
+## 2026-12-04
+
+- [cftc-cot-positioning] **ticker**: CFTC Bitcoin CME leveraged_money net -868 contracts
+- [coingecko-global-market] **ticker**: Global crypto market cap $1,678,188,086,979; BTC dominance 53.36%
+- [coingecko-price] **ticker**: 조회 시점 가격 · BTC $44,654.00 (-14.65%)
+- [coinmetrics-exchange-flows] **ticker**: BTC 거래소 일별 순유입 (2026-12-03, UTC)
+- [coinmetrics-network-activity] **ticker**: BTC 일별 거래 건수 (2026-12-04, UTC)
+- [coinmetrics-network-activity] **ticker**: BTC 일별 활성 주소 수 (2026-12-04, UTC)
+- [okx-derivatives] **ticker**: BTC 미결제약정 $640,809,510 (OKX, UTC 24h)
+- [okx-derivatives] **ticker**: BTC 펀딩비 0.0000702783144560 (OKX, UTC 24h)
+- [theblock-crypto] **ticker**: Bitcoin ETFs shed $716 million as volume spikes amid ‘largest capitulation day ever’
+- [theblock-crypto] **ticker**: Bitcoin falls under $49,000 for the first time since February 2024 as liquidations top $1 billion
+- [theblock-crypto] **ticker**: Elon Musk says bitcoin’s future is ‘good,’ sees ‘no immediate risk’ to crypto from AI
+- [theblock-crypto] **ticker**: Espresso reveals ‘quantum-safe’ Bitcoin method behind unusual mainnet transaction
+- [theblock-crypto] **ticker**: F2Pool cofounder backs post-quantum bitcoin upgrade as developers target January proposals
+- [theblock-crypto] **ticker**: JPMorgan sees bitcoin short covering, crypto leaders address post-quantum fears, and more
+- [theblock-crypto] **ticker**: Metaplanet opens door to sell 15% of bitcoin holdings, scraps year-end 100,000 BTC target
+- [theblock-crypto] **ticker**: Standard Chartered halves bitcoin price targets through 2030 on AI and quantum risks
+- [theblock-crypto] **ticker**: Strategy’s MSTR stock continues fall as unrealized bitcoin losses near $23 billion
+- [theblock-crypto] **ticker**: Twenty One Capital leapfrogs Metaplanet as second-largest bitcoin treasury as BTC sinks to $48,000
+
+<!-- u33 entry 2026-12-04 end -->
 <!-- u33 entry 2026-12-03 begin -->
 
 ## 2026-12-03

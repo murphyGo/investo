@@ -2,6 +2,18 @@
 
 _자동 생성된 페이지 — 매 게시 직후 갱신됩니다._
 
+<!-- u33 entry 2026-12-04 begin -->
+
+## 2026-12-04
+
+- [coingecko-price] **ticker**: 조회 시점 가격 · ETH $1,402.70 (-10.50%)
+- [coinmetrics-exchange-flows] **ticker**: ETH 거래소 일별 순유입 (2026-12-03, UTC)
+- [coinmetrics-network-activity] **ticker**: ETH 일별 거래 건수 (2026-12-04, UTC)
+- [coinmetrics-network-activity] **ticker**: ETH 일별 활성 주소 수 (2026-12-04, UTC)
+- [defillama-market-structure] **ticker**: DeFi TVL $57.9B; leader Ethereum
+- [theblock-crypto] **ticker**: ‘Big comms failure’: Ethlabs researchers say opaque quantum warnings would never fly on Ethereum
+
+<!-- u33 entry 2026-12-04 end -->
 <!-- u33 entry 2026-12-03 begin -->
 
 ## 2026-12-03

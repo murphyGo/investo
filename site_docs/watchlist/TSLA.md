@@ -2,6 +2,13 @@
 
 _자동 생성된 페이지 — 매 게시 직후 갱신됩니다._
 
+<!-- u33 entry 2026-12-04 begin -->
+
+## 2026-12-04
+
+- [theblock-crypto] **ticker**: Elon Musk says bitcoin’s future is ‘good,’ sees ‘no immediate risk’ to crypto from AI
+
+<!-- u33 entry 2026-12-04 end -->
 <!-- u33 entry 2026-11-27 begin -->
 
 ## 2026-11-27

@@ -8,7 +8,7 @@
 <details class="investo-archive-month-nav" markdown="1">
 <summary>보관 월 바로가기</summary>
 
-[2026-12 (2)](#month-2026-12) · [2026-11 (18)](#month-2026-11) · [2026-10 (21)](#month-2026-10) · [2026-09 (22)](#month-2026-09) · [2026-08 (19)](#month-2026-08) · [2026-07 (18)](#month-2026-07) · [2026-06 (20)](#month-2026-06) · [2026-05 (13)](#month-2026-05)
+[2026-12 (3)](#month-2026-12) · [2026-11 (18)](#month-2026-11) · [2026-10 (21)](#month-2026-10) · [2026-09 (22)](#month-2026-09) · [2026-08 (19)](#month-2026-08) · [2026-07 (18)](#month-2026-07) · [2026-06 (20)](#month-2026-06) · [2026-05 (13)](#month-2026-05)
 
 </details>
 <form class="investo-archive-controls" hidden>
@@ -21,11 +21,16 @@
 
 ## 2026년 12월 { #month-2026-12 tabindex="-1" }
 
+<div class="investo-archive-entry" data-date="2026-12-04" markdown="1">
+
+[2026-12-04](2026/12/2026-12-04.md){ .investo-archive-link }
+
+<p class="investo-archive-snippet" markdown="0">전체 시장 시가총액이 -12.64% 감소한 가운데 BTC 도미넌스(시가총액 점유율)는 53.36%로 관측됐다. 본문 참고.</p>
+</div>
 <div class="investo-archive-entry" data-date="2026-12-03" markdown="1">
 
 [2026-12-03](2026/12/2026-12-03.md){ .investo-archive-link }
 
-<p class="investo-archive-snippet" markdown="0">확인된 요약이 부족합니다.</p>
 </div>
 <div class="investo-archive-entry" data-date="2026-12-02" markdown="1">
 
