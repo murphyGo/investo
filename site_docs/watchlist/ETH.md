@@ -2,6 +2,18 @@
 
 _자동 생성된 페이지 — 매 게시 직후 갱신됩니다._
 
+<!-- u33 entry 2026-12-07 begin -->
+
+## 2026-12-07
+
+- [coingecko-price] **ticker**: 조회 시점 가격 · ETH $1,433.84 (-3.85%)
+- [coinmetrics-exchange-flows] **ticker**: ETH 거래소 일별 순유입 (2026-12-06, UTC)
+- [coinmetrics-network-activity] **ticker**: ETH 일별 거래 건수 (2026-12-07, UTC)
+- [coinmetrics-network-activity] **ticker**: ETH 일별 활성 주소 수 (2026-12-07, UTC)
+- [defillama-market-structure] **ticker**: DeFi TVL $59.1B; leader Ethereum
+- [theblock-crypto] **ticker**: Tom Lee calls crypto selloff over AI and quantum fears a ‘fire, ready, aim’ reaction as Bitmine adds 8,623 ETH
+
+<!-- u33 entry 2026-12-07 end -->
 <!-- u33 entry 2026-12-04 begin -->
 
 ## 2026-12-04

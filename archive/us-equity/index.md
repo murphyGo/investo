@@ -8,7 +8,7 @@
 <details class="investo-archive-month-nav" markdown="1">
 <summary>보관 월 바로가기</summary>
 
-[2026-12 (3)](#month-2026-12) · [2026-11 (14)](#month-2026-11) · [2026-10 (15)](#month-2026-10) · [2026-09 (17)](#month-2026-09) · [2026-08 (19)](#month-2026-08) · [2026-07 (19)](#month-2026-07) · [2026-06 (21)](#month-2026-06) · [2026-05 (16)](#month-2026-05)
+[2026-12 (4)](#month-2026-12) · [2026-11 (14)](#month-2026-11) · [2026-10 (15)](#month-2026-10) · [2026-09 (17)](#month-2026-09) · [2026-08 (19)](#month-2026-08) · [2026-07 (19)](#month-2026-07) · [2026-06 (21)](#month-2026-06) · [2026-05 (16)](#month-2026-05)
 
 </details>
 <form class="investo-archive-controls" hidden>
@@ -21,6 +21,13 @@
 
 ## 2026년 12월 { #month-2026-12 tabindex="-1" }
 
+<div class="investo-archive-entry" data-date="2026-12-07" markdown="1">
+
+[2026-12-07](2026/12/2026-12-07.md){ .investo-archive-link }
+
+<p class="investo-archive-snippet" markdown="0">출처 수집 제한</p>
+<p class="investo-archive-limitation" markdown="0">출처 수집 제한</p>
+</div>
 <div class="investo-archive-entry" data-date="2026-12-04" markdown="1">
 
 [2026-12-04](2026/12/2026-12-04.md){ .investo-archive-link }

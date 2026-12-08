@@ -2,6 +2,15 @@
 
 _자동 생성된 페이지 — 매 게시 직후 갱신됩니다._
 
+<!-- u33 entry 2026-12-07 begin -->
+
+## 2026-12-07
+
+- [coingecko-price] **ticker**: 조회 시점 가격 · SOL $59.15 (-4.57%)
+- [defillama-market-structure] **ticker**: DeFi TVL $59.1B; leader Ethereum
+- [theblock-crypto] **ticker**: DeFi Development extends Solana buying streak to 13 weeks as DFDV shares fall
+
+<!-- u33 entry 2026-12-07 end -->
 <!-- u33 entry 2026-12-04 begin -->
 
 ## 2026-12-04

@@ -2,6 +2,27 @@
 
 _자동 생성된 페이지 — 매 게시 직후 갱신됩니다._
 
+<!-- u33 entry 2026-12-07 begin -->
+
+## 2026-12-07
+
+- [cftc-cot-positioning] **ticker**: CFTC Bitcoin CME leveraged_money net -868 contracts
+- [coingecko-global-market] **ticker**: Global crypto market cap $1,720,557,642,693; BTC dominance 55.23%
+- [coingecko-price] **ticker**: 조회 시점 가격 · BTC $47,333.00 (-1.61%)
+- [coinmetrics-exchange-flows] **ticker**: BTC 거래소 일별 순유입 (2026-12-06, UTC)
+- [coinmetrics-network-activity] **ticker**: BTC 일별 거래 건수 (2026-12-07, UTC)
+- [coinmetrics-network-activity] **ticker**: BTC 일별 활성 주소 수 (2026-12-07, UTC)
+- [okx-derivatives] **ticker**: BTC 미결제약정 $587,799,320 (OKX, UTC 24h)
+- [okx-derivatives] **ticker**: BTC 펀딩비 0.0000256163631747 (OKX, UTC 24h)
+- [theblock-crypto] **ticker**: Bitcoin treasury firm Empery Digital sells remaining BTC to prioritize AI investments
+- [theblock-crypto] **ticker**: BlackRock, Coinbase and Strategy back Bitcoin developers’ quantum security push
+- [theblock-crypto] **ticker**: Elon Musk says Bitcoin has ‘plenty of time’ to address cryptographic threats as Tesla-SpaceX merger talks end
+- [theblock-crypto] **ticker**: Michael Saylor’s Strategy buys another 500 BTC despite $24 billion in unrealized bitcoin losses amid AI fears
+- [theblock-crypto] **ticker**: Smarter Web sells 805 BTC, cutting bitcoin treasury by 28% to clear Coinbase debt
+- [theblock-crypto] **ticker**: Spot bitcoin ETFs shed $1.8 billion in second-largest weekly outflow on record
+- [theblock-crypto] **ticker**: Strive scoops up another 758 BTC for $35 million, becomes largest public company bitcoin holder after Strategy
+
+<!-- u33 entry 2026-12-07 end -->
 <!-- u33 entry 2026-12-04 begin -->
 
 ## 2026-12-04
